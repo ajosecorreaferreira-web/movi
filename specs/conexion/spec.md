@@ -1,7 +1,8 @@
 # conexion.md — La primera vez y la siguiente
 
-**Versión:** 0.9
+**Versión:** 0.10
 **Fecha:** 2026-11-29
+**Cambios 0.10:** «Hecho» propone el plan de la semana que mejor encaja con tu horario; el sí mutuo usa «REPETIR · VIE 8:00»; el total de quien organiza no lleva denominador y solo sale con 4 respuestas o más (R29).
 **Cambios 0.9:** después de entrenar (flujo 4): una sola pantalla obligatoria y menos de 20 s (R30); versión de grupo (R29); compatibilidad con cinco teclas; sí mutuo con la misma hora y el mismo sitio a un toque. El chat se archiva por inactividad, nunca según las respuestas (R18).
 **Cambios 0.8:** fuera se ve «Foto verificada», nunca «Verificada»: la app no presupone el género de nadie (ver `docs/voice.md`).
 **Cambios 0.7:** la ubicación en directo es para tu persona de confianza, nunca para la otra persona (R28); el plantón se registra solo (R28); menú «···» con Bloquear y Algo no fue bien en todas las pantallas con otra persona (R7); la señal de encuentro también vibra (R26).
@@ -56,10 +57,10 @@ Menos de 20 s. Solo la primera pantalla es obligatoria (R30).
 2. **01b · ¿Volverías a este plan?** (grupo). «Repetiría», «Mejor otro plan», «No era lo mío» y, opcional, «¿Con quién repetirías?» con las personas del grupo como teclas enclavadas (R29).
 3. **02 · Compatibilidad y sellos** (opcional, «SALTAR»). Cinco teclas del 1 al 5, privadas y solo para emparejar (R11), y de 0 a 3 sellos, que se publican cuando las dos personas han valorado o a las 48 h (R20).
 4. **03 · Una pregunta de la ficha** (opcional, R17). Con teclas (R25).
-5. **04 · Hecho.** No dice nada de la otra persona.
-6. **05 · Sí mutuo** (más tarde, con notificación). «Ana también repetiría». Tecla principal con la misma hora y el mismo sitio a un toque («¿EL VIERNES QUE VIENE, A LAS 8:00?»); secundaria, «OTRA HORA». Desde aquí se pueden compartir el teléfono y el correo (R6).
+5. **04 · Hecho.** No dice nada de la otra persona. Debajo de las cifras, «ESTA SEMANA, CERCA DE TI» con la tarjeta del plan que mejor encaja con tu horario; tecla principal «VER EL PLAN» y secundaria «VOLVER A CERCA».
+6. **05 · Sí mutuo** (más tarde, con notificación). «Ana también repetiría». Tecla principal con la misma hora y el mismo sitio a un toque («REPETIR · VIE 8:00»); secundaria, «OTRA HORA». Desde aquí se pueden compartir el teléfono y el correo (R6).
 7. **06 · Sellos en «Yo»** a las 48 h, con su recuento (R20).
-8. **07 · Quien organiza** un plan de grupo solo ve un total privado («6 VOLVERÍAN»), nunca quién ni las otras respuestas (R29).
+8. **07 · Quien organiza** un plan de grupo solo ve un total privado («6 VOLVERÍAN», sin «de cuántas»), nunca quién ni las otras respuestas, y solo cuando han contestado al menos 4 personas (R29).
 
 ---
 
@@ -223,7 +224,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 26. **R26 —** Ninguna persona ve la cara de otra antes de conocerse. Se reconocen con la señal de encuentro: cuando las dos pulsan «Estoy aquí», los dos móviles encienden el mismo patrón en el anillo de 40 luces, suena el mismo acorde y vibran con el mismo ritmo (`navigator.vibrate` con el patrón de la quedada; con movimiento reducido también vibran; donde no se puede vibrar, quedan la luz y el acorde). Debajo, la pista opcional que deja cada persona («Llevo un carrito azul»). Ver `C · Señal de encuentro` en `specs/foundations/instrumento.md`.
 27. **R27 —** Foto sin verificar a tiempo. El equipo revisa las fotos en 2 horas como máximo, en horario diurno. Si a 2 horas de una quedada en pareja la foto sigue sin verificar, la quedada pasa a `pospuesta_verificacion`: no se cancela. Las dos personas reciben un aviso sin culpa, «Aún estamos verificando la foto. Os proponemos otro día.», con la tarjeta de otra hora. Si hay un plan de grupo cerca a esa hora, se les ofrece como alternativa; nunca se cambia solo. Si alguien se apunta a un plan en pareja con menos de 2 horas de margen, se le avisa antes de apuntarse: «Para quedar hoy en pareja necesitamos verificarte antes de las HH:MM».
 28. **R28 —** Llegar y terminar. «Ya voy» manda el aviso de inicio; la otra persona solo ve cuánto te falta, nunca tu posición ni un mapa. El mapa en directo es solo para tu persona de confianza: «Compartir con alguien de confianza» abre el menú de compartir del móvil con un enlace que caduca en 1 hora o con «Hemos terminado». Apagado por defecto y sin guardar su teléfono ni su contacto. Si la otra persona no llega, primero «Avisar a Ana» (respuesta rápida). El plantón se registra solo cuando la otra persona no pulsa «Estoy aquí»: nadie tiene que denunciarlo. A los 10 minutos, la tecla principal es «¿Otro día?»; «Algo no fue bien» queda como enlace de texto, para comportamientos, por el canal privado (R7). «Hemos terminado» manda el aviso de fin, apaga el enlace y avisa a la persona de confianza de que todo fue bien.
-29. **R29 —** Después de un plan de grupo: «¿Volverías a este plan?» («Repetiría · Mejor otro plan · No era lo mío») y, opcional, «¿Con quién repetirías?», con las personas del grupo como teclas enclavadas. Un sí mutuo entre dos personas del grupo hace que más adelante se les proponga quedar en pareja. Quien organiza solo ve un total privado («6 VOLVERÍAN»).
+29. **R29 —** Después de un plan de grupo: «¿Volverías a este plan?» («Repetiría · Mejor otro plan · No era lo mío») y, opcional, «¿Con quién repetirías?», con las personas del grupo como teclas enclavadas. Un sí mutuo entre dos personas del grupo hace que más adelante se les proponga quedar en pareja. Quien organiza solo ve un total privado («6 VOLVERÍAN»), sin denominador y solo cuando han contestado al menos 4 personas, para que no se pueda adivinar quién contestó qué.
 30. **R30 —** Después de entrenar dura menos de 20 s: solo «¿Repetirías?» es obligatoria; compatibilidad y sellos van juntos en una pantalla opcional con «SALTAR», y la pregunta de la ficha también es opcional. El sí mutuo propone la misma hora y el mismo sitio con un toque.
 
 ---
