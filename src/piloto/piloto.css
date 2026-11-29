@@ -1,0 +1,60 @@
+/* Piloto en el móvil: el marco de 390 px de Paper, centrado en pantallas anchas. Solo tokens. */
+@layer components {
+  .piloto-fondo { min-height: 100dvh; background: var(--color-aluminio); display: flex; justify-content: center; }
+  .movil { position: relative; width: 100%; max-width: 430px; min-height: 100dvh; display: flex; flex-direction: column; background: var(--color-aluminio); }
+  @media (min-width: 760px) { .movil { border-inline: 1px solid var(--color-linea); } }
+  .movil-cabecera { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 0; padding-top: calc(10px + env(safe-area-inset-top)); min-height: 54px; }
+  .movil-cabecera .hueco { width: 44px; height: 44px; flex-shrink: 0; }
+  .boton-icono { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; cursor: pointer; color: var(--color-tinta); border-radius: var(--radio-tecla); }
+  .boton-icono:focus-visible { outline: 2px solid var(--color-tinta); }
+  .movil-titulo { display: flex; align-items: center; gap: 8px; text-align: center; }
+  .movil-contenido { flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; padding: 4px 20px 0; }
+  .movil-pie { display: flex; flex-direction: column; gap: 10px; padding: 14px 20px calc(22px + env(safe-area-inset-bottom)); position: sticky; bottom: 0; background: var(--color-aluminio); }
+  .movil-pie.con-nav { padding-bottom: 14px; }
+  .movil-nav { position: sticky; bottom: 0; }
+
+  .modulo { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+  .modulo-fila { display: flex; align-items: center; gap: 10px; }
+  .punto-exacto { display: flex; overflow: clip; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+  .punto-exacto .foto { width: 96px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--color-pista); color: var(--color-tinta-3); }
+  .punto-exacto.grande { flex-direction: column; }
+  .punto-exacto.grande .foto { width: 100%; height: 150px; }
+  .aviso-movil { margin: 12px 12px 0; margin-top: calc(12px + env(safe-area-inset-top)); padding: 10px 14px; background: var(--color-pantalla); color: var(--color-pantalla-texto); border-radius: var(--radio-modulo); display: flex; flex-direction: column; gap: 2px; text-align: left; border: 0; cursor: pointer; font: inherit; }
+  .aviso-movil .eti { color: var(--color-pantalla-texto-3); }
+
+  .pasos-registro { display: flex; gap: 6px; }
+  .pasos-registro span { width: 28px; height: 4px; background: var(--color-pista); }
+  .pasos-registro span.hecho { background: var(--color-tinta); }
+  .pasos-registro span.actual { background: var(--color-gente); box-shadow: var(--brillo-led); }
+
+  .tecla-nivel { justify-content: flex-start; height: 52px; gap: 12px; text-transform: none; letter-spacing: 0; font-family: var(--font-display); font-size: 16px; font-weight: 400; }
+  .tecla-nivel .desc { margin-left: auto; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .selfie { position: relative; width: 156px; height: 156px; border-radius: 50%; overflow: clip; background: var(--color-pantalla); display: flex; align-items: center; justify-content: center; color: var(--color-pantalla-apagado); }
+  .selfie video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .selfie .cifra { position: relative; color: var(--color-pantalla-texto); font-size: 64px; }
+
+  .burbuja { max-width: 78%; padding: 12px 14px; border-radius: var(--radio-modulo); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); font-size: 15px; line-height: 1.45; }
+  .burbuja.mia { align-self: flex-end; background: var(--color-aluminio-pulsado); }
+  .burbuja.no-sale { border-style: dashed; background: transparent; }
+  .meta-burbuja { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: var(--color-tinta-3); }
+  .chat-entrada { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 6px 0 16px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); }
+  .chat-entrada input { flex: 1; border: 0; background: transparent; font-family: var(--font-display); font-size: 16px; color: var(--color-tinta); min-width: 0; }
+  .chat-entrada input:focus-visible { outline: none; }
+  .chat-entrada:focus-within { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  .respuestas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .respuestas .tecla { width: auto; height: 44px; }
+
+  .tachado { text-decoration: line-through; color: var(--color-tinta-3); }
+  .enlace { color: var(--color-tinta); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; min-height: 44px; }
+
+  .menu-puntos { min-width: 230px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); padding: 4px; z-index: 50; }
+  .menu-puntos [role="menuitem"] { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: var(--radio-tecla); cursor: pointer; outline: none; }
+  .menu-puntos [role="menuitem"][data-highlighted] { background: var(--color-aluminio-pulsado); }
+
+  .demo-fondo { position: fixed; inset: 0; background: color-mix(in srgb, var(--color-pantalla) 45%, transparent); z-index: 60; }
+  .demo-panel { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(430px, 100%); max-height: 86dvh; overflow-y: auto; z-index: 61; background: var(--color-aluminio); border-top: 1px solid var(--color-linea); border-radius: var(--radio-modulo) var(--radio-modulo) 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+  .demo-rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .demo-rejilla .tecla { font-size: 10px; letter-spacing: 0.06em; padding: 0 10px; }
+  .demo-boton { position: fixed; top: auto; left: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 40; width: auto; height: 44px; padding: 0 12px; }
+}

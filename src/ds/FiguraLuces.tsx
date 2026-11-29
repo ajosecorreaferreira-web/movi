@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { encuadrar, figura, fotogramaEn, type Encuadre, type Modo, type Pose } from './figura'
+import { encuadrar, figura, fotogramaEn, fotogramaParcial, type Encuadre, type Modo, type Pose } from './figura'
 import { token, useMovimientoReducido } from './movimiento'
 
 export type FiguraProps = {
@@ -24,6 +24,8 @@ export type FiguraProps = {
   espejo?: boolean
   /** Para compartir escala entre dos figuras en pareja. */
   encuadre?: Encuadre
+  /** Bucle que baja solo hasta esta fracción de la bajada (0,55 = «a la silla»). */
+  profundidad?: number
   /** Cambia para repetir la animación de «una repetición» (▶ OTRA VEZ). */
   repeticion?: number
   etiqueta?: string
@@ -47,6 +49,7 @@ export function FiguraLuces({
   espejo,
   encuadre,
   repeticion = 0,
+  profundidad,
   etiqueta,
 }: FiguraProps) {
   const lienzo = useRef<HTMLCanvasElement>(null)
@@ -107,13 +110,13 @@ export function FiguraLuces({
     }
 
     if (modoReal === 'quieta' || pausada) {
-      dibujar(fotograma ?? (pausada ? fotogramaEn(pose, 0, 'quieta') : pose.fotogramaClave))
+      dibujar(fotograma ?? pose.fotogramaClave)
       return
     }
     let raf = 0
     const t0 = performance.now()
     const bucle = (t: number) => {
-      const fi = fotogramaEn(pose, t - t0, modoReal, velocidad)
+      const fi = profundidad !== undefined && modoReal === 'bucle' ? fotogramaParcial(pose, t - t0, profundidad, velocidad) : fotogramaEn(pose, t - t0, modoReal, velocidad)
       dibujar(fi)
       // Una repetición: se para abajo, en el fotograma clave (R21, R23).
       if (modoReal === 'una_repeticion' && fi >= pose.fotogramaClave) return
@@ -121,7 +124,7 @@ export function FiguraLuces({
     }
     raf = requestAnimationFrame(bucle)
     return () => cancelAnimationFrame(raf)
-  }, [pose, e, p, r, ancho, alto, modoReal, fotograma, velocidad, pausada, apagada, malla, suelo, silla, espejo, repeticion])
+  }, [pose, e, p, r, ancho, alto, modoReal, fotograma, velocidad, pausada, apagada, malla, suelo, silla, espejo, repeticion, profundidad])
 
   return <canvas ref={lienzo} role="img" aria-label={etiqueta ?? `Figura: ${pose.ejercicio}`} style={{ width: ancho, height: alto, display: 'block' }} />
 }

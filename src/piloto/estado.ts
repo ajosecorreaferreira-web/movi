@@ -1,0 +1,64 @@
+import { create } from 'zustand'
+
+/**
+ * Estado del piloto (specs/prototipo-piloto/spec.md). Todo vive en memoria; en localStorage
+ * solo se guarda el punto en el que te quedaste (la ruta). Ningún dato sale del móvil (R1).
+ */
+export type Modo = 'pareja' | 'grupo'
+
+type Estado = {
+  modo: Modo
+  sinPlanes: boolean
+  /** Qué hace Ana al llegar a la señal de encuentro. */
+  anaLlega: 'llega' | 'no'
+  anaAPunto: boolean
+  anaRepetiria: boolean
+  nivel: string | null
+  pista: string
+  variante: string
+  /** Número de serie en curso (flujo 3). */
+  serie: number
+  avisoEnviado: boolean
+  set: (p: Partial<Omit<Estado, 'set' | 'reiniciar'>>) => void
+  reiniciar: () => void
+}
+
+const INICIAL = {
+  modo: 'pareja' as Modo,
+  sinPlanes: false,
+  anaLlega: 'llega' as const,
+  anaAPunto: true,
+  anaRepetiria: true,
+  nivel: null,
+  pista: 'Llevo una mochila amarilla',
+  variante: 'CON PESO',
+  serie: 2,
+  avisoEnviado: false,
+}
+
+export const usePiloto = create<Estado>((set) => ({
+  ...INICIAL,
+  set: (p) => set(p),
+  reiniciar: () => set(INICIAL),
+}))
+
+export const CLAVE_PUNTO = 'movi.piloto.punto'
+
+export function guardarPunto(ruta: string) {
+  try {
+    localStorage.setItem(CLAVE_PUNTO, ruta)
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+export function leerPunto(): string | null {
+  try {
+    return localStorage.getItem(CLAVE_PUNTO)
+  } catch {
+    return null
+  }
+}
+
+/** Fecha fija del piloto, la de Paper: jueves 26 de noviembre de 2026 (HOY 26, VIE 27). */
+export const HOY = new Date(2026, 10, 26)

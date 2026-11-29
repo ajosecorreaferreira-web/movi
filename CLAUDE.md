@@ -10,7 +10,8 @@ La marca vive en una sola constante: `MARCA` en `src/lib/marca.ts` (hoy «Movi»
 ## Estado (2026-11-29)
 - Migración a **Instrumento** en curso (rama `feat/ds-instrumento`).
 - Todo lo anterior (estilo Amanecer, shadcn, Plus Jakarta, las 25 pantallas viejas) está en la etiqueta **`antes-de-instrumento`**. Docs y specs históricos, en `docs/archivo/`.
-- Rutas: `/` (raíz provisional; será la web de la lista de espera), `/ds` (el DS en código) y `/piloto` (el piloto en el móvil).
+- Rutas: `/` (web de la lista de espera), `/gracias`, `/privacidad`, `/aviso-legal`, `/ds` (el DS en código) y `/piloto/<flujo>/<pantalla>` (el piloto; panel de demo con `?demo` o tres toques en el título).
+- `POST /api/apuntarse` (función de Vercel, `api/apuntarse.ts`): sin `BREVO_API_KEY` responde en modo demo. Guía en `docs/brevo.md`.
 
 | Pieza | Spec |
 |---|---|
@@ -72,8 +73,11 @@ docs/           ← contexto de producto y voz; docs/archivo/ = histórico (incl
 src/
 ├── index.css   ← tokens de Instrumento
 ├── lib/marca.ts← MARCA
-├── ds/         ← componentes de Instrumento (fase 2)
-└── piloto/     ← el piloto (fase 4)
+├── ds/         ← componentes de Instrumento
+├── paginas/    ← /ds y la web (web/)
+└── piloto/     ← el piloto (flujos 1 a 4)
+api/            ← funciones de Vercel (nada de tests aquí: todo archivo es una función)
+tests/          ← tests de api/
 ```
 
 ## Convención de Paper

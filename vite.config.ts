@@ -8,13 +8,15 @@ import { MARCA } from './src/lib/marca'
 
 export default defineConfig({
   plugins: [
+    { name: 'marca', transformIndexHtml: (html: string) => html.replaceAll('%MARCA%', MARCA) },
     tailwindcss(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp,json}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json}'],
+        globIgnores: ['**/fotos/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
@@ -29,9 +31,14 @@ export default defineConfig({
         background_color: '#EEEEEC',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
+        start_url: '/piloto',
+        scope: '/',
+        id: '/piloto',
+        description: 'Piloto',
+        lang: 'es',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
@@ -42,6 +49,6 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
   },
 })

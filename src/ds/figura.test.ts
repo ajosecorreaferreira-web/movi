@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { encuadrar, figura, fotogramaAlPorcentaje, fotogramaEn } from './figura'
+import { encuadrar, figura, fotogramaAlPorcentaje, fotogramaEn, fotogramaParcial } from './figura'
 import { POSES } from './poses'
 
 const lado = POSES.sentadilla_lado
@@ -29,6 +29,14 @@ describe('figura de luces', () => {
     expect(fotogramaAlPorcentaje(lado, 0.55)).toBe(18)
     expect(fotogramaAlPorcentaje(lado, 0)).toBe(0)
     expect(fotogramaAlPorcentaje(lado, 1)).toBe(33)
+  })
+
+  it('el bucle parcial baja solo hasta el 55 % y vuelve arriba', () => {
+    const fondo = fotogramaAlPorcentaje(lado, 0.55)
+    const vistos = Array.from({ length: 90 }, (_, i) => fotogramaParcial(lado, (i * 3000) / 90, 0.55))
+    expect(Math.max(...vistos)).toBe(fondo)
+    expect(vistos[0]).toBe(0)
+    expect(fotogramaParcial(lado, 1100, 0.55)).toBe(fondo)
   })
 
   it('todas las luces caben en el recuadro', () => {

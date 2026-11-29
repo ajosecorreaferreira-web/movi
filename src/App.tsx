@@ -1,40 +1,26 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
-import { MARCA } from '@/lib/marca'
-import DS from '@/paginas/DS'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import Web from '@/paginas/web/Web'
+import Gracias from '@/paginas/web/Gracias'
+import { AvisoLegal, Privacidad } from '@/paginas/web/Legal'
 
-function Inicio() {
-  return (
-    <main className="raiz">
-      <p className="raiz-etiqueta">{MARCA.toUpperCase()} · EN OBRAS</p>
-      <h1>{MARCA}</h1>
-      <p>Mientras llega la web de la lista de espera:</p>
-      <nav>
-        <Link to="/ds">/ds · el sistema de diseño</Link>
-        <Link to="/piloto">/piloto · el piloto en el móvil</Link>
-      </nav>
-    </main>
-  )
-}
-
-function Pendiente({ nombre }: { nombre: string }) {
-  return (
-    <main className="raiz">
-      <p className="raiz-etiqueta">PENDIENTE</p>
-      <h1>{nombre}</h1>
-      <Link to="/">Volver</Link>
-    </main>
-  )
-}
+const DS = lazy(() => import('@/paginas/DS'))
+const Piloto = lazy(() => import('@/piloto/Piloto'))
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Inicio />} />
-        <Route path="/ds" element={<DS />} />
-        <Route path="/piloto/*" element={<Pendiente nombre="Piloto" />} />
-        <Route path="*" element={<Inicio />} />
-      </Routes>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<Web />} />
+          <Route path="/gracias" element={<Gracias />} />
+          <Route path="/privacidad" element={<Privacidad />} />
+          <Route path="/aviso-legal" element={<AvisoLegal />} />
+          <Route path="/ds" element={<DS />} />
+          <Route path="/piloto/*" element={<Piloto />} />
+          <Route path="*" element={<Web />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }

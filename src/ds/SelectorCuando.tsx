@@ -1,27 +1,48 @@
 import { useRef } from 'react'
 import { Led } from './Tecla'
 import { suena } from './sonido'
-import { ATAJOS, atajoDeRango, enRango, horaDesdePosicion, HORAS, rangoEntre, resumen, type Atajo, type Dia, type Rango } from './cuando'
+import { atajoDeRango, atajosHasta, enRango, horaDesdePosicion, horasHasta, rangoEntre, resumen, type Dia, type Rango } from './cuando'
 
 export type Cuando = { dias: string[]; rango: Rango | null }
 
 /**
  * C · Selector de cuándo. Días como teclas enclavables con LED azul (R19), franja de 7 a 22
  * en un solo control de 44 px que se arrastra (R17), y atajos como alternativa accesible.
+ * `horaMax` 18 = «hasta la puesta de sol» (la primera vez, siempre de día). `plegado`: la franja
+ * aparece cuando se elige un día, como en «Cerca» de Paper.
  */
-export function SelectorCuando({ dias, valor, onCambio, planes }: { dias: Dia[]; valor: Cuando; onCambio: (v: Cuando) => void; planes?: number }) {
+export function SelectorCuando({
+  dias,
+  valor,
+  onCambio,
+  planes,
+  horaMax = 22,
+  plegado = false,
+}: {
+  dias: Dia[]
+  valor: Cuando
+  onCambio: (v: Cuando) => void
+  planes?: number
+  horaMax?: number
+  plegado?: boolean
+}) {
+  const sol = horaMax < 22
+  const horas = horasHasta(horaMax)
+  const atajos = atajosHasta(horaMax)
+  const marcas = sol ? [7, 10, 13, 16] : [7, 10, 13, 16, 19, 22]
+  const abierto = !plegado || valor.dias.length > 0 || !!valor.rango
   const franja = useRef<HTMLDivElement>(null)
   const inicio = useRef<number | null>(null)
   const elegidos = dias.filter((d) => valor.dias.includes(d.clave)).map((d) => d.etiqueta)
-  const atajo = atajoDeRango(valor.rango)
+  const atajo = atajoDeRango(valor.rango, horaMax)
 
   const horaEn = (clientX: number) => {
     const r = franja.current!.getBoundingClientRect()
-    return horaDesdePosicion(clientX - r.left - 6, r.width - 12)
+    return horaDesdePosicion(clientX - r.left - 6, r.width - 12, horaMax)
   }
   const pintar = (h: number) => {
     const desde = inicio.current ?? h
-    const nuevo = rangoEntre(desde, h)
+    const nuevo = rangoEntre(desde, h, horaMax)
     if (!valor.rango || nuevo[0] !== valor.rango[0] || nuevo[1] !== valor.rango[1]) {
       suena.clic()
       onCambio({ ...valor, rango: nuevo })
@@ -33,7 +54,7 @@ export function SelectorCuando({ dias, valor, onCambio, planes }: { dias: Dia[];
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>¿CUÁNDO TE VIENE BIEN?</span>
         <span className="eti eti-10" aria-live="polite" style={{ letterSpacing: '0.04em' }}>
-          {resumen(elegidos, valor.rango, elegidos.length || valor.rango ? planes : undefined)}
+          {resumen(elegidos, valor.rango, elegidos.length || valor.rango ? planes : undefined, sol ? 'HASTA LA PUESTA DE SOL' : 'CUALQUIER HORA')}
         </span>
       </div>
 
@@ -60,6 +81,8 @@ export function SelectorCuando({ dias, valor, onCambio, planes }: { dias: Dia[];
         })}
       </div>
 
+      {abierto && (
+      <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <div
           ref={franja}
@@ -68,7 +91,7 @@ export function SelectorCuando({ dias, valor, onCambio, planes }: { dias: Dia[];
           tabIndex={0}
           aria-label="Franja de horas"
           aria-valuemin={7}
-          aria-valuemax={22}
+          aria-valuemax={horaMax}
           aria-valuenow={valor.rango?.[1] ?? 7}
           aria-valuetext={valor.rango ? `de ${valor.rango[0]} a ${valor.rango[1]} horas` : 'cualquier hora'}
           onPointerDown={(e) => {
@@ -84,26 +107,27 @@ export function SelectorCuando({ dias, valor, onCambio, planes }: { dias: Dia[];
           onPointerCancel={() => (inicio.current = null)}
           onKeyDown={(e) => {
             const r = valor.rango ?? [7, 7]
-            if (e.key === 'ArrowRight') onCambio({ ...valor, rango: rangoEntre(r[0], r[1] + 1) })
-            if (e.key === 'ArrowLeft') onCambio({ ...valor, rango: rangoEntre(r[0], Math.max(r[0], r[1] - 1)) })
+            if (e.key === 'ArrowRight') onCambio({ ...valor, rango: rangoEntre(r[0], r[1] + 1, horaMax) })
+            if (e.key === 'ArrowLeft') onCambio({ ...valor, rango: rangoEntre(r[0], Math.max(r[0], r[1] - 1), horaMax) })
             if (e.key === 'Escape' || e.key === 'Delete') onCambio({ ...valor, rango: null })
           }}
         >
-          {HORAS.map((h) => {
+          {horas.map((h) => {
             const on = enRango(h, valor.rango)
             const borde = on && (h === valor.rango![0] || h === valor.rango![1])
             return <span key={h} className={`${on ? 'on' : ''} ${borde ? 'borde' : ''}`} />
           })}
         </div>
         <div className="franja-horas" aria-hidden>
-          {[7, 10, 13, 16, 19, 22].map((h) => (
+          {marcas.map((h) => (
             <span key={h} className="eti eti-10 eti-3">{h}</span>
           ))}
+          {sol && <span className="eti eti-10 eti-3">{horaMax} · PUESTA DE SOL</span>}
         </div>
       </div>
 
       <div className="selector-atajos">
-        {(Object.entries(ATAJOS) as [Atajo, (typeof ATAJOS)[Atajo]][]).map(([clave, a]) => {
+        {atajos.map(([clave, a]) => {
           const on = atajo === clave
           return (
             <button
@@ -126,6 +150,8 @@ export function SelectorCuando({ dias, valor, onCambio, planes }: { dias: Dia[];
           )
         })}
       </div>
+      </>
+      )}
     </div>
   )
 }

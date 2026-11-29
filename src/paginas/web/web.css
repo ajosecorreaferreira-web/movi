@@ -1,0 +1,73 @@
+/* Web de la lista de espera (specs/web-lista/spec.md). Solo tokens de Instrumento. */
+@layer components {
+  .web { min-height: 100vh; background: var(--color-aluminio); color: var(--color-tinta); }
+  .web a { color: var(--color-tinta); }
+  .web a.tecla-principal { color: var(--color-aluminio-claro); }
+  .web-consentimiento a, .web-legal a, .web-pie nav a { text-decoration: underline; text-underline-offset: 3px; }
+  .web-ancho { max-width: 1200px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 48px); }
+  .web-cabecera { border-bottom: 1px solid var(--color-linea); }
+  .web-cabecera .web-ancho { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .web-marca { text-decoration: none; font-weight: 300; font-size: 28px; letter-spacing: -0.02em; }
+  .web-nav { display: flex; align-items: center; gap: clamp(8px, 2.4vw, 28px); }
+  .web-nav a { text-decoration: none; min-height: 44px; display: flex; align-items: center; }
+  .web-nav .solo-ancho { display: none; }
+  @media (min-width: 760px) { .web-nav .solo-ancho { display: flex; } }
+  .web-tecla-mini { gap: 8px; padding: 0 14px; border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); background: var(--color-aluminio-claro); box-shadow: var(--sombra-tecla); }
+
+  .web-seccion { border-top: 1px solid var(--color-linea); }
+  .web-seccion > .web-ancho { padding-block: clamp(56px, 7vw, 96px); display: flex; flex-direction: column; gap: 40px; }
+  .web-h1 { margin: 0; font-weight: 250; font-size: clamp(44px, 7vw, 92px); line-height: 0.98; letter-spacing: -0.035em; text-wrap: balance; }
+  .web-h2 { margin: 0; font-weight: 250; font-size: clamp(34px, 4.6vw, 58px); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
+  .web-h3 { margin: 0; font-weight: 400; font-size: 22px; line-height: 1.2; }
+  .web-p { margin: 0; font-size: clamp(16px, 1.4vw, 18px); line-height: 1.5; color: var(--color-tinta-2); max-width: 34em; }
+  .web-p-15 { font-size: 15.5px; }
+
+  .web-portada { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px; align-items: center; padding-block: clamp(40px, 7vw, 96px) clamp(48px, 6vw, 80px); }
+  .web-portada-foto { position: relative; aspect-ratio: 4 / 5; overflow: clip; border-radius: var(--radio-modulo); background: var(--color-pantalla); }
+  .web-portada-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .web-acciones { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .web-acciones .tecla-principal { width: auto; gap: 14px; padding: 0 22px; text-decoration: none; }
+
+  .web-banda { position: relative; width: 100%; height: clamp(440px, 82vh, 860px); background: var(--color-pantalla); color: var(--color-pantalla-texto); overflow: clip; }
+  .web-banda img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .web-banda .degradado { position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--color-pantalla) 62%, transparent), transparent 38%); }
+  .web-banda .esquina { position: absolute; width: 28px; height: 28px; border: 0 solid var(--color-pantalla-texto); }
+  .web-banda .pie { position: absolute; left: clamp(20px, 3vw, 36px); bottom: clamp(20px, 3vw, 36px); }
+
+  .web-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 32px; }
+  .web-pasos li { display: flex; flex-direction: column; gap: 16px; border-top: 1px solid var(--color-tinta); padding-top: 18px; }
+  .web-num { font-weight: 200; font-size: 56px; line-height: 0.9; letter-spacing: -0.04em; }
+
+  .web-polaroids { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 36px 28px; }
+  .polaroid { margin: 0; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); box-shadow: var(--sombra-tecla); padding: 12px 12px 0; }
+  .polaroid .marco { aspect-ratio: 1; overflow: clip; background: var(--color-pantalla); }
+  .polaroid img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(0.25) contrast(1.4); transition: filter 1.6s ease-out; }
+  .web-polaroids.revelado img { filter: none; }
+  .polaroid figcaption { min-height: 56px; display: flex; align-items: center; }
+  @media (prefers-reduced-motion: reduce) { .polaroid img { filter: none; transition: none; } }
+
+  .web-seguridad { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 24px; }
+  .web-seguridad li { display: flex; flex-direction: column; gap: 10px; padding: 18px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+
+  .web-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 48px; align-items: start; }
+  .web-escucha { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .web-escucha .tecla { height: 64px; flex-direction: column; gap: 8px; }
+
+  .web-formulario { display: flex; flex-direction: column; gap: 22px; border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); padding: clamp(18px, 3vw, 28px); background: var(--color-aluminio-claro); }
+  .web-formulario .campo input { background: var(--color-aluminio); }
+  .web-teclas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .web-teclas .tecla { width: auto; height: 44px; }
+  .web-consentimiento { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-size: 14.5px; line-height: 1.45; }
+  .web-consentimiento input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--color-tinta); flex-shrink: 0; }
+  .web-trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+  .web-pie { border-top: 1px solid var(--color-tinta); }
+  .web-pie .web-ancho { padding-block: 32px 40px; display: flex; flex-direction: column; gap: 16px; }
+  .web-pie nav { display: flex; gap: 20px; flex-wrap: wrap; }
+  .web-pie nav a { min-height: 44px; display: flex; align-items: center; }
+
+  .web-legal { max-width: 720px; margin: 0 auto; padding: 32px 16px 80px; display: flex; flex-direction: column; gap: 18px; }
+  .web-legal h2 { margin: 12px 0 0; font-weight: 400; font-size: 22px; }
+  .web-legal p, .web-legal li { margin: 0; font-size: 16px; line-height: 1.55; color: var(--color-tinta-2); }
+  .pendiente { background: var(--color-aluminio-pulsado); padding: 0 4px; font-family: var(--font-mono); font-size: 0.85em; }
+}

@@ -1,0 +1,177 @@
+import { useEffect, type ReactElement } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import * as Dialogo from '@radix-ui/react-dialog'
+import { Tecla, useSonido } from '@/ds'
+import { MARCA } from '@/lib/marca'
+import { guardarPunto, leerPunto, usePiloto, CLAVE_PUNTO } from './estado'
+import { useDemo } from './demoEstado'
+import * as F1 from './Flujo1'
+import * as F2 from './Flujo2'
+import * as F3 from './Flujo3'
+import * as F4 from './Flujo4'
+
+type Ruta = { ruta: string; nombre: string; el: ReactElement }
+
+/** Las pantallas de Paper «Piloto 1» a «Piloto 4», en el orden del flujo. */
+const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
+  {
+    titulo: '1 · Primera interacción',
+    rutas: [
+      { ruta: '1/cerca', nombre: 'Cerca', el: <F1.Cerca /> },
+      { ruta: '1/plan-pareja', nombre: 'Plan en pareja', el: <F1.Plan modo="pareja" /> },
+      { ruta: '1/plan-grupo', nombre: 'Plan en grupo', el: <F1.Plan modo="grupo" /> },
+      { ruta: '1/ejercicio', nombre: 'Ejercicio abierto', el: <F1.EjercicioAbierto /> },
+      { ruta: '1/cuenta', nombre: 'Cuenta', el: <F1.Cuenta /> },
+      { ruta: '1/nivel', nombre: 'Nivel', el: <F1.Nivel /> },
+      { ruta: '1/selfie', nombre: 'Selfie', el: <F1.Selfie /> },
+      { ruta: '1/dentro', nombre: 'Estás dentro', el: <F1.Dentro /> },
+    ],
+  },
+  {
+    titulo: '2 · El encuentro',
+    rutas: [
+      { ruta: '2/verificada', nombre: 'Foto verificada', el: <F2.Verificada /> },
+      { ruta: '2/poco-margen', nombre: 'Poco margen', el: <F2.PocoMargen /> },
+      { ruta: '2/proximo', nombre: 'Tu próximo plan', el: <F2.Proximo /> },
+      { ruta: '2/pospuesta', nombre: 'Pospuesta', el: <F2.Pospuesta /> },
+      { ruta: '2/chat', nombre: 'Chat', el: <F2.Chat /> },
+      { ruta: '2/otro-dia', nombre: '¿Otro día? · propones', el: <F2.OtroDia /> },
+      { ruta: '2/otro-dia-recibes', nombre: '¿Otro día? · recibes', el: <F2.OtroDiaRecibes /> },
+      { ruta: '2/llamada', nombre: 'Llamada de voz', el: <F2.Llamada /> },
+      { ruta: '2/dia-antes', nombre: 'El día antes', el: <F2.DiaAntes /> },
+      { ruta: '2/ya-voy', nombre: 'Ya voy', el: <F2.YaVoy /> },
+      { ruta: '2/llegar', nombre: 'Al llegar', el: <F2.Llegar /> },
+      { ruta: '2/senal', nombre: 'Señal de encuentro', el: <F2.Senal /> },
+      { ruta: '2/no-llega', nombre: 'Ana no llega', el: <F2.NoLlega /> },
+      { ruta: '2/terminado', nombre: 'Hemos terminado', el: <F2.Terminado /> },
+    ],
+  },
+  {
+    titulo: '3 · Entrenar con Ana',
+    rutas: [
+      { ruta: '3/a-punto', nombre: '¿A punto?', el: <F3.APunto /> },
+      { ruta: '3/calentar', nombre: 'Calentar', el: <F3.Calentar /> },
+      { ruta: '3/serie', nombre: 'Serie', el: <F3.Serie /> },
+      { ruta: '3/descanso', nombre: 'Descanso', el: <F3.Descanso /> },
+      { ruta: '3/cambio', nombre: 'Cambio de ejercicio', el: <F3.Cambio /> },
+      { ruta: '3/variante', nombre: 'Variante', el: <F3.Variante /> },
+      { ruta: '3/pausa', nombre: 'Pausa', el: <F3.Pausa /> },
+      { ruta: '3/reto', nombre: 'Reto', el: <F3.Reto /> },
+      { ruta: '3/estirar', nombre: 'Estirar', el: <F3.Estirar /> },
+      { ruta: '3/fin', nombre: 'Fin', el: <F3.Fin /> },
+      { ruta: '3/terminar-antes', nombre: 'Terminar antes', el: <F3.TerminarAntes /> },
+    ],
+  },
+  {
+    titulo: '4 · Después de entrenar',
+    rutas: [
+      { ruta: '4/repetirias', nombre: '¿Repetirías?', el: <F4.Repetirias /> },
+      { ruta: '4/volverias', nombre: '¿Volverías? (grupo)', el: <F4.Volverias /> },
+      { ruta: '4/mas', nombre: 'Compatibilidad y sellos', el: <F4.Mas /> },
+      { ruta: '4/pregunta', nombre: 'Una pregunta', el: <F4.Pregunta /> },
+      { ruta: '4/hecho', nombre: 'Hecho', el: <F4.Hecho /> },
+      { ruta: '4/si-mutuo', nombre: 'Sí mutuo', el: <F4.SiMutuo /> },
+      { ruta: '4/sellos', nombre: 'Sellos en Yo', el: <F4.Sellos /> },
+      { ruta: '4/organiza', nombre: 'Quien organiza', el: <F4.Organiza /> },
+    ],
+  },
+]
+
+/** Panel de demo: solo con `?demo` o tres toques en el título (R4 del piloto). */
+function PanelDemo() {
+  const navegar = useNavigate()
+  const { activo, abierto, abrir, cerrar } = useDemo()
+  const p = usePiloto()
+  const [sonido, setSonido] = useSonido()
+  const ir = (r: string) => {
+    cerrar()
+    navegar(`/piloto/${r}`)
+  }
+  if (!activo) return null
+  const interruptor = (si: boolean, etiqueta: string, onCambio: () => void) => (
+    <Tecla key={etiqueta} led="apagado" enclavada={si} onClick={onCambio}>{etiqueta}</Tecla>
+  )
+  return (
+    <Dialogo.Root open={abierto} onOpenChange={(o) => (o ? abrir() : cerrar())}>
+      <Dialogo.Trigger asChild>
+        <button type="button" className="tecla demo-boton" aria-label="Abrir el panel de demo">DEMO</button>
+      </Dialogo.Trigger>
+      <Dialogo.Portal>
+        <Dialogo.Overlay className="demo-fondo" />
+        <Dialogo.Content className="demo-panel" aria-describedby={undefined}>
+          <Dialogo.Title className="titulo" style={{ fontSize: 28 }}>Panel de demo</Dialogo.Title>
+          <span className="eti eti-10 eti-3">LO QUE HACE ANA SE SIMULA AQUÍ · NADA SALE DEL MÓVIL</span>
+          <span className="eti">MODO</span>
+          <div className="demo-rejilla">
+            {interruptor(p.modo === 'pareja', 'En pareja', () => p.set({ modo: 'pareja' }))}
+            {interruptor(p.modo === 'grupo', 'En grupo', () => p.set({ modo: 'grupo' }))}
+          </div>
+          <span className="eti">ANA</span>
+          <div className="demo-rejilla">
+            {interruptor(p.anaLlega === 'llega', 'Ana llega', () => p.set({ anaLlega: 'llega' }))}
+            {interruptor(p.anaLlega === 'no', 'Ana no llega', () => p.set({ anaLlega: 'no' }))}
+            {interruptor(p.anaAPunto, 'Pulsa «A punto»', () => p.set({ anaAPunto: !p.anaAPunto }))}
+            {interruptor(p.anaRepetiria, 'Dice «repetiría»', () => p.set({ anaRepetiria: !p.anaRepetiria }))}
+          </div>
+          <span className="eti">SALTAR A</span>
+          <div className="demo-rejilla">
+            <Tecla onClick={() => ir('1/cerca')}>1 · Cerca</Tecla>
+            <Tecla onClick={() => ir('2/verificada')}>2 · Foto verificada</Tecla>
+            <Tecla onClick={() => ir('2/dia-antes')}>Día de la quedada</Tecla>
+            <Tecla onClick={() => ir('3/a-punto')}>3 · Entrenar</Tecla>
+            <Tecla onClick={() => ir(p.modo === 'grupo' ? '4/volverias' : '4/repetirias')}>4 · Después</Tecla>
+            <Tecla onClick={() => ir('4/si-mutuo')}>Sí mutuo</Tecla>
+            <Tecla onClick={() => ir('2/otro-dia-recibes')}>Ana propone hora</Tecla>
+            <Tecla onClick={() => ir('2/pospuesta')}>Foto sin verificar</Tecla>
+            <Tecla onClick={() => ir('2/poco-margen')}>Poco margen</Tecla>
+            <Tecla onClick={() => ir('4/organiza')}>Quien organiza</Tecla>
+          </div>
+          <span className="eti">CERCA</span>
+          <div className="demo-rejilla">
+            {interruptor(p.sinPlanes, 'Sin planes', () => p.set({ sinPlanes: !p.sinPlanes }))}
+            {interruptor(sonido, 'Sonido', () => setSonido(!sonido))}
+          </div>
+          <details>
+            <summary className="eti" style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' }}>TODAS LAS PANTALLAS</summary>
+            {FLUJOS.map((f) => (
+              <div key={f.titulo} style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 10 }}>
+                <span className="eti eti-10 eti-3">{f.titulo.toUpperCase()}</span>
+                <div className="demo-rejilla">
+                  {f.rutas.map((r) => <Tecla key={r.ruta} onClick={() => ir(r.ruta)}>{r.nombre}</Tecla>)}
+                </div>
+              </div>
+            ))}
+          </details>
+          <div className="demo-rejilla">
+            <Tecla onClick={() => { p.reiniciar(); try { localStorage.removeItem(CLAVE_PUNTO) } catch { /* nada */ } ir('1/cerca') }}>Reiniciar</Tecla>
+            <Tecla variante="principal" icono="check" onClick={cerrar}>Cerrar</Tecla>
+          </div>
+        </Dialogo.Content>
+      </Dialogo.Portal>
+    </Dialogo.Root>
+  )
+}
+
+function Recordar() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    guardarPunto(pathname)
+    window.scrollTo(0, 0)
+    document.title = `${MARCA} · Piloto`
+  }, [pathname])
+  return null
+}
+
+export default function Piloto() {
+  return (
+    <>
+      <Recordar />
+      <Routes>
+        <Route index element={<Navigate to={(leerPunto() ?? '/piloto/1/cerca').replace(/^\/piloto\/?$/, '/piloto/1/cerca')} replace />} />
+        {FLUJOS.flatMap((f) => f.rutas).map((r) => <Route key={r.ruta} path={r.ruta} element={r.el} />)}
+        <Route path="*" element={<Navigate to="/piloto/1/cerca" replace />} />
+      </Routes>
+      <PanelDemo />
+    </>
+  )
+}

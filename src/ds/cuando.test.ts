@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atajoDeRango, enRango, horaDesdePosicion, HORAS, proximosDias, rangoEntre, resumen } from './cuando'
+import { atajoDeRango, atajosHasta, enRango, horaDesdePosicion, HORAS, horasHasta, proximosDias, rangoEntre, resumen } from './cuando'
 
 describe('selector de cuándo', () => {
   it('la franja va de 7 a 22: 16 horas', () => {
@@ -35,6 +35,14 @@ describe('selector de cuándo', () => {
     expect(resumen(['VIE', 'SÁB'], null, 2)).toBe('VIE, SÁB · CUALQUIER HORA · 2 PLANES')
     expect(resumen(['VIE', 'SÁB'], [7, 10], 2)).toBe('VIE, SÁB · 7–10 H · 2 PLANES')
     expect(resumen([], [14, 19], 1)).toBe('CUALQUIER DÍA · 14–19 H · 1 PLAN')
+  })
+
+  it('la primera vez, la franja acaba con la puesta de sol (18 h) y sin noche', () => {
+    expect(horasHasta(18)).toHaveLength(12)
+    expect(atajosHasta(18).map(([k, a]) => [k, a.rango])).toEqual([['manana', [7, 13]], ['tarde', [14, 18]]])
+    expect(rangoEntre(9, 21, 18)).toEqual([9, 18])
+    expect(atajoDeRango([14, 18], 18)).toBe('tarde')
+    expect(resumen([], null, undefined, 'HASTA LA PUESTA DE SOL')).toBe('CUALQUIER DÍA · HASTA LA PUESTA DE SOL')
   })
 
   it('los 7 días empiezan por HOY', () => {

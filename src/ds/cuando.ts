@@ -34,27 +34,40 @@ export function proximosDias(hoy: Date, cuantos = 7): Dia[] {
   })
 }
 
+/** Horas de la franja, de 7 a `max` (22, o 18 «hasta la puesta de sol» la primera vez). */
+export function horasHasta(max = HORA_MAX): number[] {
+  return HORAS.filter((h) => h <= max)
+}
+
 /** Hora más cercana a una posición horizontal dentro de la franja (0..ancho). */
-export function horaDesdePosicion(x: number, ancho: number): number {
+export function horaDesdePosicion(x: number, ancho: number, max = HORA_MAX): number {
+  const horas = horasHasta(max)
   if (ancho <= 0) return HORA_MIN
   const t = Math.min(1, Math.max(0, x / ancho))
-  const indice = Math.min(HORAS.length - 1, Math.floor(t * HORAS.length))
-  return HORAS[indice]
+  const indice = Math.min(horas.length - 1, Math.floor(t * horas.length))
+  return horas[indice]
 }
 
 /** Rango ordenado a partir de dos horas (inicio y fin del arrastre). */
-export function rangoEntre(a: number, b: number): Rango {
-  const lim = (h: number) => Math.min(HORA_MAX, Math.max(HORA_MIN, Math.round(h)))
+export function rangoEntre(a: number, b: number, max = HORA_MAX): Rango {
+  const lim = (h: number) => Math.min(max, Math.max(HORA_MIN, Math.round(h)))
   return [Math.min(lim(a), lim(b)), Math.max(lim(a), lim(b))]
+}
+
+/** Atajos que caben en la franja, recortados a `max` (sin noche si la franja acaba a las 18). */
+export function atajosHasta(max = HORA_MAX): [Atajo, { etiqueta: string; rango: Rango }][] {
+  return (Object.entries(ATAJOS) as [Atajo, (typeof ATAJOS)[Atajo]][])
+    .filter(([, a]) => a.rango[0] <= max)
+    .map(([k, a]) => [k, { etiqueta: a.etiqueta, rango: [a.rango[0], Math.min(max, a.rango[1])] as Rango }])
 }
 
 export function enRango(hora: number, rango: Rango | null): boolean {
   return !!rango && hora >= rango[0] && hora <= rango[1]
 }
 
-export function atajoDeRango(rango: Rango | null): Atajo | null {
+export function atajoDeRango(rango: Rango | null, max = HORA_MAX): Atajo | null {
   if (!rango) return null
-  for (const [clave, a] of Object.entries(ATAJOS) as [Atajo, (typeof ATAJOS)[Atajo]][]) {
+  for (const [clave, a] of atajosHasta(max)) {
     if (a.rango[0] === rango[0] && a.rango[1] === rango[1]) return clave
   }
   return null
@@ -70,11 +83,11 @@ export function planes(n: number): string {
  * vacío → «CUALQUIER DÍA Y HORA»; días → «VIE, SÁB · CUALQUIER HORA · 2 PLANES»;
  * días y horas → «VIE, SÁB · 7–10 H · 2 PLANES»; solo horas → «CUALQUIER DÍA · 14–19 H · 1 PLAN».
  */
-export function resumen(dias: string[], rango: Rango | null, numPlanes?: number): string {
-  if (dias.length === 0 && !rango) return 'CUALQUIER DÍA Y HORA'
+export function resumen(dias: string[], rango: Rango | null, numPlanes?: number, sinHora = 'CUALQUIER HORA'): string {
+  if (dias.length === 0 && !rango) return sinHora === 'CUALQUIER HORA' ? 'CUALQUIER DÍA Y HORA' : `CUALQUIER DÍA · ${sinHora}`
   const partes = [
     dias.length ? dias.join(', ') : 'CUALQUIER DÍA',
-    rango ? `${rango[0]}–${rango[1]} H` : 'CUALQUIER HORA',
+    rango ? `${rango[0]}–${rango[1]} H` : sinHora,
   ]
   if (numPlanes !== undefined) partes.push(planes(numPlanes))
   return partes.join(' · ')

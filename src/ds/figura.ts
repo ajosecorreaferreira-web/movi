@@ -12,6 +12,10 @@ export type Pose = {
   duracionMs: number
   fotogramaClave: number
   fotogramas: number[][][]
+  /** Índices de la articulación clave (en naranja). Por defecto, la rodilla cercana de lado y las dos de frente. */
+  clave?: number[]
+  /** Pose dibujada a mano hasta el rodaje. */
+  provisional?: boolean
 }
 
 export type Modo = 'quieta' | 'una_repeticion' | 'bucle'
@@ -47,6 +51,19 @@ export function fotogramaEn(pose: Pose, ms: number, modo: Modo, velocidad = 1): 
   const f = Math.floor(((Math.max(0, ms) * velocidad) / pose.duracionMs) * n)
   if (modo === 'una_repeticion') return Math.min(f, pose.fotogramaClave)
   return f % n
+}
+
+/**
+ * Bucle que solo baja hasta `profundidad` (0..1) de la bajada: la variante «a la silla» en pareja
+ * va al mismo ritmo pero se queda en el 55 %. Baja con los fotogramas de bajada y sube con los mismos al revés.
+ */
+export function fotogramaParcial(pose: Pose, ms: number, profundidad: number, velocidad = 1): number {
+  const n = pose.fotogramas.length
+  const c = Math.max(1, pose.fotogramaClave)
+  const f = Math.floor(((Math.max(0, ms) * velocidad) / pose.duracionMs) * n) % n
+  const fondo = fotogramaAlPorcentaje(pose, profundidad)
+  if (f <= c) return Math.round((f / c) * fondo)
+  return Math.round(fondo * (1 - (f - c) / (n - c)))
 }
 
 function alturaCadera(fr: number[][]): number {
@@ -119,6 +136,6 @@ export function figura(pose: Pose, fi: number, e: Encuadre, paso: number, espejo
   // Quita luces casi superpuestas.
   const limpias: Punto[] = []
   for (const p of luces) if (limpias.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > paso * 0.5)) limpias.push(p)
-  const clave = (lado ? [I.rod[cerca]] : [25, 26]).map(P)
+  const clave = (pose.clave ?? (lado ? [I.rod[cerca]] : [25, 26])).map(P)
   return { luces: limpias, clave, cabeza: { c, r }, cadera: mc }
 }

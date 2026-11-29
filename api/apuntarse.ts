@@ -1,0 +1,84 @@
+/**
+ * POST /api/apuntarse — alta en la lista de espera (specs/web-lista/spec.md).
+ *
+ * Con BREVO_API_KEY: alta con doble confirmación de Brevo (R1 de web-lista). Nadie cuenta como
+ * apuntado ni recibe nada más que el correo de confirmación hasta que confirma.
+ *   POST https://api.brevo.com/v3/contacts/doubleOptinConfirmation
+ *   { email, attributes, includeListIds, templateId, redirectionUrl }
+ * Variables en Vercel (nunca en el repo): BREVO_API_KEY, BREVO_LISTA_ID, BREVO_PLANTILLA_ID.
+ *
+ * Sin BREVO_API_KEY: modo demo. Valida igual, no guarda nada y lo dice.
+ */
+import { createHash } from 'node:crypto'
+
+type Cuerpo = {
+  email?: string
+  cp?: string
+  formato?: string
+  franja?: string[]
+  ref?: string
+  consentimiento?: boolean
+  web?: string // campo trampa: las personas no lo ven ni lo rellenan
+}
+
+const FORMATOS = ['EN PAREJA', 'EN GRUPO', 'CON UNA CLASE', 'AÚN NO LO SÉ']
+const FRANJAS = ['MAÑANAS', 'TARDES', 'FINES DE SEMANA']
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+const json = (datos: unknown, estado = 200) =>
+  new Response(JSON.stringify(datos), { status: estado, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
+
+/** Código de invitación: los 8 primeros caracteres del SHA-256 del correo. No hace falta guardarlo. */
+export function codigoDe(email: string): string {
+  return createHash('sha256').update(email.trim().toLowerCase()).digest('hex').slice(0, 8)
+}
+
+export async function POST(peticion: Request): Promise<Response> {
+  let c: Cuerpo
+  try {
+    c = (await peticion.json()) as Cuerpo
+  } catch {
+    return json({ ok: false, error: 'No hemos entendido el formulario.' }, 400)
+  }
+
+  const email = (c.email ?? '').trim().toLowerCase()
+  if (!EMAIL.test(email) || email.length > 254) return json({ ok: false, error: 'Revisa el correo.' }, 400)
+  if (c.consentimiento !== true) return json({ ok: false, error: 'Falta tu consentimiento para escribirte.' }, 400)
+  const cp = (c.cp ?? '').trim()
+  if (cp && !/^\d{5}$/.test(cp)) return json({ ok: false, error: 'El código postal son 5 cifras.' }, 400)
+
+  const codigo = codigoDe(email)
+  // Campo trampa relleno: respondemos como si todo fuera bien y no hacemos nada.
+  if (c.web) return json({ ok: true, codigo })
+
+  const formato = FORMATOS.includes(c.formato ?? '') ? c.formato! : ''
+  const franja = (c.franja ?? []).filter((f) => FRANJAS.includes(f)).join(', ')
+  const ref = /^[0-9a-f]{8}$/.test(c.ref ?? '') && c.ref !== codigo ? c.ref! : ''
+
+  const clave = process.env.BREVO_API_KEY
+  if (!clave) return json({ ok: true, demo: true, codigo })
+
+  const origen = new URL(peticion.url).origin
+  const respuesta = await fetch('https://api.brevo.com/v3/contacts/doubleOptinConfirmation', {
+    method: 'POST',
+    headers: { 'api-key': clave, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({
+      email,
+      attributes: { CP: cp, FORMATO: formato, FRANJA: franja, REF: ref },
+      includeListIds: [Number(process.env.BREVO_LISTA_ID)],
+      templateId: Number(process.env.BREVO_PLANTILLA_ID),
+      redirectionUrl: `${origen}/gracias?codigo=${codigo}`,
+    }),
+  })
+
+  // 201/204: correo de confirmación enviado. Un contacto que ya existe también es «ok»:
+  // no decimos a nadie si un correo está o no en la lista.
+  if (respuesta.ok || respuesta.status === 400) {
+    if (!respuesta.ok) {
+      const error = (await respuesta.json().catch(() => ({}))) as { code?: string }
+      if (error.code !== 'duplicate_parameter') return json({ ok: false, error: 'No hemos podido apuntarte. Prueba otra vez en un rato.' }, 502)
+    }
+    return json({ ok: true, codigo })
+  }
+  return json({ ok: false, error: 'No hemos podido apuntarte. Prueba otra vez en un rato.' }, 502)
+}
