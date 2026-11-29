@@ -1,7 +1,8 @@
 # conexion.md — La primera vez y la siguiente
 
-**Versión:** 0.7
-**Fecha:** 2026-11-26
+**Versión:** 0.8
+**Fecha:** 2026-11-29
+**Cambios 0.8:** fuera se ve «Foto verificada», nunca «Verificada»: la app no presupone el género de nadie (ver `docs/voice.md`).
 **Cambios 0.7:** la ubicación en directo es para tu persona de confianza, nunca para la otra persona (R28); el plantón se registra solo (R28); menú «···» con Bloquear y Algo no fue bien en todas las pantallas con otra persona (R7); la señal de encuentro también vibra (R26).
 **Cambios 0.6:** la llamada previa es solo de voz (R5); el teléfono y el correo no salen hasta después de la primera quedada con un «repetiría» de las dos (R6); la ubicación en directo, apagada de partida (R28); en la cuenta, el aviso legal con enlaces. El encuentro (flujo 2): «Ya voy», ubicación en directo opcional, señal de encuentro, «Hemos terminado» y qué pasa si alguien no llega (R28). Foto sin verificar a tiempo: la quedada se pospone, no se cancela (R27). En la cuenta, primero la tecla de la plataforma.
 **Cambios 0.5:** registro sin barreras: cuenta con Google, Apple o correo con enlace mágico, sin teléfono. La verificación la revisa el equipo y ninguna otra persona ve el selfie; tres estados. Nadie ve la cara de otra persona antes de conocerse: se reconocen con la señal de encuentro (R26).
@@ -69,7 +70,7 @@ type Registro = {
   zona: { lat: number; lng: number } | { barrio: string }
   nivel: 'activo' | 'en_marcha' | 'en_forma' | 'potencia' | 'elite'
   cuenta: 'google' | 'apple' | 'correo'  // el correo, con enlace mágico; nunca visible para otras personas
-  verificacion: 'sin_verificar' | 'en_revision' | 'verificada'   // obligatoria solo para quedar en pareja; fuera solo se ve «Verificada»
+  verificacion: 'sin_verificar' | 'en_revision' | 'verificada'   // obligatoria solo para quedar en pareja; fuera solo se ve «Foto verificada»
   avisos: 'notificacion' | 'correo'      // el SMS queda opcional y para más adelante
 }
 
@@ -194,7 +195,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 13. **R13 —** A quien está solo, primero se le ofrece lo gratis: puntos Movi e instalaciones municipales.
 14. **R14 —** La clase en compañía es para dos: Movi empareja antes de reservar.
 15. **R15 —** Se puede ver quién entrena cerca sin registrarse: iniciales, nivel, hora y sitio aproximado. Nunca el sitio exacto ni la cara. Antes de apuntarte, del punto Movi solo se ve el nombre, el tipo y los minutos andando; el punto exacto y su foto se ven al apuntarte.
-16. **R16 —** Antes de quedar hay 2 pasos obligatorios, la cuenta y el nivel, y un tercero, la verificación, solo para quedar en pareja (en grupo es opcional). La zona sale de la ubicación y se cambia desde la cabecera de Cerca. El selfie no lo ve ninguna otra persona: lo revisa el equipo para confirmar que es una persona real y se borra después. Fuera solo se ve «Verificada». Es obligatoria para quedar en pareja porque sin ella el filtro «solo mujeres» no protege.
+16. **R16 —** Antes de quedar hay 2 pasos obligatorios, la cuenta y el nivel, y un tercero, la verificación, solo para quedar en pareja (en grupo es opcional). La zona sale de la ubicación y se cambia desde la cabecera de Cerca. El selfie no lo ve ninguna otra persona: lo revisa el equipo para confirmar que es una persona real y se borra después. Fuera solo se ve «Foto verificada» (sin género, ver `docs/voice.md`). Es obligatoria para quedar en pareja porque sin ella el filtro «solo mujeres» no protege.
 17. **R17 —** Después de cada sesión se hace una sola pregunta de la ficha, como mucho.
 18. **R18 —** El chat solo se abre cuando las dos personas aceptan una quedada, y se archiva si no hay un sí mutuo.
 19. **R19 —** La ficha del entreno se ve antes de quedar, con vídeo corto por ejercicio y la variante de cada persona.

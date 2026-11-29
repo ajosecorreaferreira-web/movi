@@ -37,8 +37,8 @@ Si la app fuera una persona, sería ese amigo que te llama a las 7am para salir 
 | Onboarding | Bienvenida cálida + expectativa | "Hoy es el día. No tiene que ser perfecto — solo tiene que empezar." |
 | Antes de entrenar | Energía, foco | "Tienes 30 minutos. Es suficiente. Vamos." |
 | Durante el entreno | Conciso, rítmico | "Venga. 10 más." / "Descansa. Lo mereces." |
-| Logro desbloqueado | Celebración genuina | "¡Lo conseguiste! Tu primer compañero de entreno." |
-| Sin actividad 3 días | Honesto, sin culpa | "Llevas unos días tranquilo. Sin presión. ¿Salimos hoy?" |
+| Logro desbloqueado | Celebración genuina | "¡Lo conseguiste! Ya tienes con quién entrenar." |
+| Sin actividad 3 días | Honesto, sin culpa | "Llevas unos días sin moverte. Sin presión. ¿Salimos hoy?" |
 | Error / problema | Claro, resolutivo | "Algo fue mal. Lo estamos arreglando." |
 | Resumen semanal | Orgulloso, motivador | "Esta semana te has movido. 3 sesiones. 2 personas nuevas. Eso es Movi." |
 | Notificación urgente | Directo | "Ana te espera en 10 minutos. ¿Vas?" |
@@ -49,7 +49,7 @@ Si la app fuera una persona, sería ese amigo que te llama a las 7am para salir 
 
 ### Botones CTA
 - Verbo de acción + contexto mínimo
-- ✓ "Empezar ahora" / "Buscar compañero" / "Unirme a la sesión"
+- ✓ "Empezar ahora" / "Buscar con quién entrenar" / "Unirme a la sesión"
 - ✗ "Haga clic aquí para comenzar su experiencia de entrenamiento"
 
 ### Títulos de pantalla
@@ -91,11 +91,34 @@ Si la app fuera una persona, sería ese amigo que te llama a las 7am para salir 
 
 ---
 
+## Género: nunca se presupone
+
+**Regla dura:** Movi nunca presupone el género de la otra persona, ni siquiera por su nombre. Tampoco el tuyo.
+
+- Se nombra a la persona o se dice «tú y Ana»: nada de «las dos», «juntas», «juntos», «cada una», «la otra» ni «¿Listas?».
+- Los estados de otra persona van con un sustantivo o un verbo, nunca con un adjetivo con género: «Foto verificada», no «Verificada»; «Acaba de llegar», no «Nueva en Movi»; «Pulsó «Lista»», no «Lista».
+- Los roles, con verbo: «Lucía organiza», no «Lucía, la anfitriona».
+- «Persona» y «personas» sí valen: concuerdan con el sustantivo, no con quien está detrás («las dos personas», «cada persona»).
+
+| ✗ | ✓ |
+|---|---|
+| Empezamos cuando las dos pulséis «Lista» | Empezamos cuando Ana y tú pulséis «Lista» |
+| Descanso para las dos | Descanso para ti y para Ana |
+| Estirar juntas | Estirar con Ana |
+| 30 minutos juntas | 30 minutos con Ana |
+| 0:18 / 0:30 · Juntas | 0:18 / 0:30 · A la vez |
+| Puede seguir sola | Puede seguir o terminar también |
+| Cualquiera de las dos puede colgar | Ana o tú podéis colgar cuando queráis |
+| Llevas unos días tranquilo | Llevas unos días sin moverte |
+
+---
+
 ## Palabras y frases prohibidas
 
 ### Nunca jamás
 - Insultos, diminutivos despectivos: "blando", "vago", "flojo"
 - Expresiones excluyentes o anticuadas
+- Presuponer el género de nadie (ver «Género: nunca se presupone»)
 - Comparaciones negativas con otros usuarios: "Pepe ya lleva 50 sesiones y tú solo 3"
 - Presión por culpa: "Llevas 5 días sin entrenar. ¿Qué te pasa?"
 - Corporativese: "Optimizar tu experiencia de usuario", "Soluciones de bienestar integral"
@@ -144,13 +167,13 @@ Si la app fuera una persona, sería ese amigo que te llama a las 7am para salir 
 > Esta semana hay 2 sesiones cerca →
 
 **Mensaje tras 5 días sin actividad (sin culpa):**
-> Llevas unos días tranquilo.
+> Llevas unos días sin moverte.
 > Sin presión. Cuando quieras.
 > ¿Salimos hoy?
 
 **Pantalla vacía (sin sesiones cerca):**
 > Todavía no hay nadie por aquí.
-> Sé el primero. Crea una sesión — alguien aparecerá.
+> Empieza tú. Crea una sesión — alguien aparecerá.
 
 ---
 
