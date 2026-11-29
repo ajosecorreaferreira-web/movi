@@ -1,8 +1,8 @@
 # Movi — Tech Stack
 
 > Este documento explica **qué** usamos y **por qué**. No lista versiones.
-> Las versiones exactas viven en un solo sitio: **`package.json`** (y `package-lock.json`).
-> La configuración real vive en `vite.config.ts`, `components.json` y `vercel.json`.
+> Las versiones exactas viven en `package.json` (y `package-lock.json`).
+> La configuración real vive en `vite.config.ts` y `vercel.json`.
 
 ---
 
@@ -12,46 +12,39 @@
 |---|---|
 | Framework | React + TypeScript, empaquetado con Vite |
 | Routing | React Router |
-| Estilos | Tailwind CSS v4 (`@tailwindcss/vite`) + tokens en `src/index.css` |
-| Componentes | shadcn/ui copiado en `src/components/ui/` (Radix debajo) |
-| Primitivas mobile | `src/components/mobile/` — react-modal-sheet, react-swipeable |
-| Animación | Motion |
-| Estado | Zustand con `persist` |
-| Iconos | Lucide React (strokeWidth 1.5, currentColor) |
-| Tipografía | Plus Jakarta Sans vía `@fontsource-variable/plus-jakarta-sans`, importada en `src/main.tsx` |
+| Estilos | Tailwind CSS v4 (`@tailwindcss/vite`) + tokens de Instrumento en `src/index.css` |
+| Componentes | Propios de Instrumento (`src/ds/`). Radix solo en primitivos sin estilo: Dialog, DropdownMenu y VisuallyHidden |
+| Animación | Motion (y CSS para lo simple) |
+| Estado | Zustand |
+| Iconos | Lucide React (trazo 1,5, `currentColor`) |
+| Tipografía | Archivo y Martian Mono con fontsource, importadas en `src/main.tsx` |
+| Dibujo | `<canvas>` para la figura de luces y la onda |
+| Sonido | Web Audio API y `navigator.vibrate`, en un solo módulo con interruptor general |
 | PWA | vite-plugin-pwa (`registerSW` en `src/main.tsx`) |
-| Mapas | `@vis.gl/react-google-maps` instalado; hoy la Home usa `MapStatic.tsx` (SVG) |
-| Calidad | ESLint, Storybook, Vitest + Playwright, `npm run audit:tokens` |
-| Deploy | Vercel (SPA con rewrite a `index.html`) |
+| Calidad | ESLint, Vitest, `npm run audit:tokens` |
+| Deploy | Vercel (SPA con rewrite a `index.html`; una preview por push) |
 
 ---
 
 ## Decisiones técnicas
 
 ### ¿Por qué Vite y no Next.js?
-Movi es una SPA PWA, así que no necesita SSR ni SSG. Vite da un HMR más rápido, un bundle más ligero y una configuración de PWA más sencilla.
+Movi es una SPA PWA: no necesita SSR. Vite da HMR rápido, bundle ligero y PWA sencilla.
 
 ### ¿Por qué Tailwind v4?
-La v4 usa variables CSS nativas como sistema de tokens, así que los tokens de `src/index.css` se pueden usar directamente en las clases. Reglas críticas: ver `CLAUDE.md` (`@import "tailwindcss"` en la primera línea, nada de base fuera de `@layer`).
+Los tokens se declaran en `@theme` y se usan como variables CSS y como utilidades. Reglas críticas en `CLAUDE.md`.
 
-### ¿Por qué shadcn/ui?
-Sus componentes son accesibles (llevan Radix por debajo) y no atan a nada: se copian al repo y se modifican. Además, usan variables CSS, así que encajan con los tokens de Movi.
-
-### ¿Por qué Motion además de CSS?
-Las celebraciones (trofeo, confetti, spring bounce) necesitan animaciones coordinadas que los keyframes no resuelven bien. Motion se usa para celebraciones y transiciones de página. El resto de transiciones son CSS.
-
-### ¿Por qué Zustand?
-Es mínimo y basta para el estado de Movi (`sessionStore`, `programStore`, `onboardingStore`). El middleware `persist` mantiene la demo entre recargas.
+### ¿Por qué componentes propios y no shadcn?
+Instrumento es un lenguaje físico (teclas con sombra, LED, pantallas OLED) que no se parece a ninguna librería. Radix se queda solo donde aporta accesibilidad sin estilo.
 
 ### ¿Por qué fontsource y no Google Fonts?
-La fuente va empaquetada con la app: funciona offline en la PWA, no hay petición a un tercero y no hay `@import url()` delante de `@import "tailwindcss"`. Decidido el 2026-11-23.
+La fuente va empaquetada: funciona sin conexión, sin peticiones a terceros.
 
 ---
 
-## Pendiente (sin decisión técnica todavía)
+## Pendiente
 
 - Backend: Supabase
 - Auth: Google / Apple
 - Notificaciones push reales
-- Google Maps real (API key con billing)
-- Mocks de red: hoy los datos son constantes en los componentes (`MOCK_SESSIONS`…). MSW se planteó pero no está instalado.
+- Lista de espera: Brevo (doble confirmación), con la clave solo en Vercel

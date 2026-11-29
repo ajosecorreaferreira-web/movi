@@ -1,0 +1,76 @@
+# prototipo-piloto/spec.md — El piloto en el móvil
+
+**Versión:** 0.1 · **Fecha:** 2026-11-29 · **Estado:** borrador (pendiente de aprobar)
+**Para qué:** que José pruebe en su móvil Android el ciclo completo (encontrar un plan, quedar, entrenar y repetir), con el ritmo, el sonido, la vibración y el muñeco reales. Después se usará para pruebas de uso con 5 personas del perfil principal, antes del piloto del 7 de enero.
+
+---
+
+## Principio
+
+Una PWA instalable que recorre las pantallas de Paper «Piloto 1» a «Piloto 4» con datos de ejemplo y sin servidor. Lo que se siente (sonido, vibración, muñeco, onda, tiempos) es real. Lo que depende de otras personas (Ana, Lucía, el equipo) se simula.
+
+---
+
+## Qué incluye
+
+| Flujo | Pantallas (Paper) | Qué es real | Qué se simula |
+|---|---|---|---|
+| 1 · Primera interacción | Cerca (los tres estados), selector de cuándo, plan en pareja y en grupo, ejercicio abierto, cuenta, nivel, verificación, Estás dentro | Selector con sonido, muñeco real, onda, cámara del selfie (`getUserMedia`, sin subir nada) | Google/Apple (la tecla da paso sin más) y la revisión de la foto |
+| 2 · El encuentro | Tu próximo plan, chat, ¿otro día?, llamada de voz, el día antes, Ya voy, Al llegar, señal de encuentro, Ana no llega, Hemos terminado | Señal: patrón de luces, acorde y vibración (`navigator.vibrate`) | Los mensajes de Ana, su llegada y su ubicación (solo el «faltan N min») |
+| 3 · Entrenar con Ana | ¿A punto?, calentar, serie, descanso, cambio de ejercicio, variante, pausa, reto, estirar, Bien hecho, terminar antes | Muñeco en bucle con poses JSON, voz que cuenta (`speechSynthesis` en es-ES), onda con cabezal, temporizadores | Que Ana pulse «A punto» o «Serie hecha» |
+| 4 · Después de entrenar | ¿Repetirías?, encajasteis y sellos, pregunta de la ficha, Hecho, sí mutuo, sellos en Yo, quien organiza | Todo el recorrido | El sí de Ana y el total del grupo |
+
+**Panel de demo:** se abre tocando tres veces el logo o con `?demo`. Desde ahí se puede:
+- saltar a cualquier flujo;
+- «avanzar al día de la quedada»;
+- hacer que Ana «llegue», «no llegue», «pulse A punto» o «diga repetiría»;
+- elegir pareja o grupo;
+- reiniciar.
+
+Todo el estado vive en memoria y en `localStorage` (solo el punto en el que te quedaste).
+
+---
+
+## Técnica
+
+- **Base:** Vite, React y TypeScript, con los tokens de Instrumento de la fase 2 (el DS en código).
+- **Rutas:** `/piloto` con subrutas por flujo.
+- **PWA (`vite-plugin-pwa`):** `manifest` con nombre `MARCA`, iconos, `display: standalone` y color de tema de aluminio. Funciona sin conexión.
+- **Muñeco:** `C · Figura de luces` en `<canvas>` a partir de los JSON de `design/instrumento/poses/`. Ejercicios sin pose real: la pose provisional, marcada.
+- **Onda:** `C · Onda` a partir de los tramos (`Tramo`) del entreno de ejemplo.
+- **Sonido:** clic de tecla, acorde de llegada y de fin, y cuenta por voz. Una tecla de sonido en Yo; respeta el modo silencio del sistema cuando se puede saber.
+- **Vibración:** en Android sí; en iPhone no existe y no pasa nada.
+- **Movimiento reducido:** fotogramas clave y el cabezal salta de tramo en tramo.
+- **Despliegue:** Vercel, en un proyecto propio o en la ruta `/piloto`. José abre la URL en su móvil y la añade a la pantalla de inicio.
+
+---
+
+## Reglas duras
+
+1. **R1 —** Ningún dato sale del móvil: ni el selfie, ni la ubicación, ni las respuestas.
+2. **R2 —** Mismo texto que en Paper. Si algo no cuadra, se apunta para la siguiente versión, no se improvisa.
+3. **R3 —** Tokens y componentes del DS en código; nada ad hoc.
+4. **R4 —** El panel de demo nunca aparece sin `?demo` o el triple toque.
+
+---
+
+## Criterios de aceptación
+
+- [ ] **C1 —** Con el panel de demo se recorren los cuatro flujos, en pareja y en grupo, en menos de 5 minutos.
+- [ ] **C2 —** Se instala como app en el Nothing Phone 1 y abre sin barra del navegador.
+- [ ] **C3 —** El muñeco se mueve a 60 fps en ese móvil, y la voz cuenta al ritmo de la repetición.
+- [ ] **C4 —** La señal de encuentro suena y vibra.
+- [ ] **C5 —** Sin conexión sigue funcionando.
+
+---
+
+## Fuera de alcance
+
+Cuentas reales, servidor, chat real, verificación real, ubicación real, notificaciones push reales (se simulan como un aviso dentro de la app) e iPhone (se puede probar, pero no se optimiza).
+
+---
+
+## Trazabilidad
+
+- **Diseño:** páginas de Paper «Piloto 1 · Primera interacción», «Piloto 2 · El encuentro», «Piloto 3 · Entrenar con Ana» y «Piloto 4 · Después de entrenar».
+- **Specs:** conexión v0.10, `specs/workout-engine.md` e instrumento.md.

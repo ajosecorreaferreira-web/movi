@@ -3,193 +3,81 @@
 ## Qué es Movi
 PWA mobile-first que combate la soledad a través del deporte.
 El deporte es la excusa. La conexión es el producto.
-URL producción: https://movi-neon-eight.vercel.app
-Repo: github.com/ajosecorreaferreira-web/movi
+Repo: github.com/ajosecorreaferreira-web/movi · Despliegue: Vercel (una preview por cada push).
+
+La marca vive en una sola constante: `MARCA` en `src/lib/marca.ts` (hoy «Movi»). El cambio a «Compás» será esa línea, cuando José confirme marca y dominio. Nunca escribas el nombre a mano en el código.
+
+## Estado (2026-11-29)
+- Migración a **Instrumento** en curso (rama `feat/ds-instrumento`).
+- Todo lo anterior (estilo Amanecer, shadcn, Plus Jakarta, las 25 pantallas viejas) está en la etiqueta **`antes-de-instrumento`**. Docs y specs históricos, en `docs/archivo/`.
+- Rutas: `/` (raíz provisional; será la web de la lista de espera), `/ds` (el DS en código) y `/piloto` (el piloto en el móvil).
+
+| Pieza | Spec |
+|---|---|
+| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.14) |
+| Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.10) |
+| Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.8) |
+| Web de la lista de espera | `specs/web-lista/spec.md` |
+| Piloto en el móvil | `specs/prototipo-piloto/spec.md` |
+| Producto | `specs/foundations/producto.md` |
+
+Diseño en Paper: «DS · Instrumento» y «Piloto 1» a «Piloto 4». Las páginas «Movi» y «Descartados» no se tocan nunca.
 
 ## Stack
-React + Vite + TypeScript + Tailwind CSS v4 + shadcn/ui
-Motion + react-modal-sheet + react-swipeable
-Zustand (persist) + React Router
-vite-plugin-pwa (PWA instalable)
-Lucide React (strokeWidth 1.5, currentColor)
-Plus Jakarta Sans Variable
+React + Vite + TypeScript · Tailwind CSS v4 · React Router · Zustand · Motion · vite-plugin-pwa · Vitest.
+Radix solo en primitivos sin estilo: Dialog, DropdownMenu y VisuallyHidden (menú «···», avisos, accesibilidad).
+Lucide para iconos: trazo 1,5 y `currentColor`.
+Fuentes con fontsource: **Archivo** (`@fontsource-variable/archivo`) y **Martian Mono** (`@fontsource-variable/martian-mono`), importadas en `src/main.tsx`.
 
-## Sistema de agentes
-6 agentes en .claude/agents/: orchestrator, ds-designer, builder, auditor, git-agent, reporter
-CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 activado en .claude/settings.json
-Flujo: Orchestrator genera specs → DS Designer diseña en Paper → Builder lee Paper antes de construir → Auditor verifica → Git Agent push
+## Reglas críticas de CSS
+1. `@import "tailwindcss"` es la primera línea absoluta de `src/index.css`.
+2. Nada de reset ni estilos base fuera de `@layer`.
+3. Colores solo por token (`var(--color-*)` o utilidades de Tailwind generadas desde `@theme`). Nunca hex en componentes.
 
-## Reglas críticas CSS
-1. @import "tailwindcss" PRIMERA línea absoluta — antes de cualquier comentario
-2. NUNCA reset manual fuera de @layer (rompe todas las utilities)
-3. MapStatic.tsx tiene colores hex cartográficos — excepción documentada
+## Tokens de Instrumento
+Fuente de verdad: `specs/foundations/instrumento.md` → copiados en `src/index.css`.
 
-## Rutas de la app
-/ → /onboarding/location
-/onboarding/location → Step1Location
-/onboarding/level → Step2Level
-/onboarding/done → OnboardingComplete
-/home → Home (mapa SVG Pinar Las Rozas + sesiones)
-/session/:id → SessionDetail
-/session/partner/:id → PartnerSession
-/celebration/first-session → PrimeraSesion
-/celebration/first-completed → PrimeraCompletada
-/celebration/streak-5 → Racha5Dias
-/celebration/session-published → SessionPublished
-/celebration/partner-reserved/:id → PartnerReserved
-/celebration/program-start → ProgramStart
-/create → CreateSession
-/create/categories → Categories
-/create/workouts/:category → WorkoutList
-/create/workout-detail/:id → WorkoutDetailCreate
-/workout/:id → WorkoutDetail
-/program → ProgramTimeline
-/program/proposal → ProgramProposal (?type=group|solo)
-/program/propose → ProposeSession
+| Grupo | Tokens |
+|---|---|
+| Aluminio | `--color-aluminio` #EEEEEC (fondo) · `-claro` #F7F7F5 (teclas, módulos) · `-pulsado` #E4E4E0 · `--color-linea` #CFCFCB · `--color-pista` #D6D6D2 |
+| Tinta | `--color-tinta` #111 · `-2` #3A3A3A · `-3` #5A5A5A |
+| Pantalla OLED | `--color-pantalla` #0F0E12 · `-texto` #F2F2F0 · `-texto-2` · `-texto-3` · `-apagado` · `--color-luz-apagada-pantalla` |
+| Funciones | `--color-tiempo` #2B4FD8 (azul = tiempo) · `--color-lugar` #E0A21C (ocre = lugar) · `--color-nivel` #9A9A96 (gris = nivel) · `--color-gente` #FF5B1A (naranja = personas y «ahora») |
+| Estado | `--color-error` #B42318 |
+| Forma | `--radio-tecla` 6px · `--radio-modulo` 10px (no hay otros) · `--sombra-tecla` · `--sombra-tecla-principal` · `--brillo-led` |
+| Movimiento | `--muelle` · `--duracion-tecla` 60ms · `--duracion-rueda` 160ms · `--duracion-interruptor` 180ms |
 
-## Stores Zustand
-- sessionStore: apuntadoIds, partnerReservedIds, isFirstSession
-- programStore: program, showFeelingSheet
-- onboardingStore: location, level, isComplete
+Tipografía: títulos en Archivo 250 (≥ 28 px), cifras en Archivo 200–300, texto en Archivo 400 (14,5–16 px, interlineado 1,45), etiquetas en Martian Mono 500 en mayúsculas (10–13 px, espaciado 0,06–0,1 em).
 
-## Flujos implementados y funcionando
-1. Onboarding: ubicación → nivel → bienvenida → /home
-2. Apuntarse: SessionDetail → CTA → celebración primera vez → Home con badge verde
-3. Partners: Home card azul → PartnerSession → reservarPartner → PartnerReserved → Home badge "Reservado"
-4. Crear sesión: FAB → CreateSession → categorías → workouts → detalle → guardar → publicar → celebración
-5. Programa 3 semanas: FeelingSheet → propuesta grupo/solo → ProgramStart → ProgramTimeline
-6. Cold start: 3 tipos de card — user (naranja), partner (azul), first (dorado)
+## Las 25 reglas de Instrumento (resumen; el texto completo está en la spec)
+1. Un color, una función. 2. El naranja nunca es texto sobre aluminio. 3. Una tecla negra por pantalla. 4. Las ruedas no se giran en círculo. 5. La escala de una rueda es un anillo de luces. 6. Anillo de cuenta atrás: una luz por segundo. 7. Como mucho una pantalla OLED por vista. 8. Letra fina solo a partir de 28 px; texto ≥ 14,5; etiquetas ≥ 10. 9. Modo asistido sin ruedas. 10. Sonido y vibración opcionales, cortos, nunca la única señal. 11. Teclas de radio 6 y alto 58/48; al pulsar bajan 3 px en 60 ms. 12. El nivel siempre con su nombre. 13. Contrato SDD: tokens, 44 × 44, etiquetas visibles, sin emoji, sin barra de estado dibujada. 14. En pareja y en grupo se entrena a la vez; variantes con su nombre, nunca «más fácil». 15. Grabadora de 20 s como máximo. 16. Figura de luces sobre pantalla, articulación clave en naranja. 17. El tiempo, en azul. 18. Nada negativo en público. 19. Tecla enclavada: aluminio pulsado con LED; la tinta es solo para la acción principal. 20. La onda es la sesión. 21. El muñeco es el ejercicio. 22. Una pantalla, un dibujo. 23. Nada se mueve solo más de 5 s. 24. Movimiento reducido: fotogramas clave. 25. Foco: 2 px en tinta (en luz de pantalla sobre negro), nunca azul.
 
-## Menú hamburguesa — Modo Demo
-Icono hamburguesa en el header del Home abre drawer con:
-- Simular sesión completada → activa FeelingSheet
-- Ver programa activo → /program
-- Reset demo → borra stores + navega a /home
+Al citar una regla, di siempre de qué spec es («R19 de Instrumento», «R18 de conexión»). Las reglas no se renumeran.
 
-## Tipos de sesión en Home
-sessionType: 'user' | 'partner' | 'first'
-- user: borde naranja, botón Apuntarme/Acompañarle
-- partner: borde azul, badge Partner, botón Reservar plaza
-- first: borde dorado, badge "✨ Sugerido por Movi", texto "Nadie lo ha propuesto aún"
-
-## Mock data
-MOCK_SESSIONS en Home.tsx — 6 sesiones (2 partners, 1 first, 3 users)
-MOCK_PARTNER_SESSIONS en PartnerSession.tsx — p1 (F45), p2 (CrossFit)
-MOCK_WORKOUT_BLOCKS en WorkoutDetail.tsx — calentamiento, 2 circuitos, finisher, enfriamiento
-
-## Audit
-npm run audit:tokens — 0 errores fuera de MapStatic
-MapStatic.tsx: 28 errores de colores cartográficos — excepción justificada y documentada
-
-## Pendiente
-- Supabase (base de datos real)
-- Auth Google/Apple
-- Notificaciones push reales
-- Google Maps real (API key con billing)
-- movi-admin (panel desktop)
-- Verificar flujo partner en móvil
-
----
-
-## Estado real del proyecto
-
-**Actualizado:** 2026-11-23
-
-| Pieza | Estado | Spec |
-|---|---|---|
-| Design system / tokens (`src/index.css`) | hecho | `specs/foundations/`, `specs/tokens/` |
-| Componentes shadcn (`src/components/ui/`) | copiados, 31 | `specs/components/` (10 de 31) |
-| Componentes mobile (`src/components/mobile/`) | hechos | `specs/components/mobile/` |
-| Flujo 1 — Onboarding | hecho | `specs/onboarding/` ✓ |
-| Flujo 2 — Apuntarse (SessionDetail + celebraciones) | hecho | **sin spec** |
-| Flujo 3 — Partners (PartnerSession, PartnerReserved) | hecho, sin verificar en móvil | **sin spec** |
-| Flujo 4 — Crear sesión (CreateSession → WorkoutDetailCreate) | hecho | **sin spec** |
-| Flujo 5 — Programa 3 semanas (FeelingSheet, ProgramTimeline v2) | hecho, FeelingSheet con cambios sin commitear | **sin spec** |
-| Flujo 6 — Home con cold start (3 tipos de card) | hecho | **sin spec** |
-| Supabase, auth, push, Google Maps real, movi-admin | pendiente | — |
-
-Todo lo que no tenga spec se considera **código heredado**: antes de cambiar su comportamiento, se escribe la spec (`/sdd:spec`).
-
----
-
-## Tokens clave
-
-```css
-/* Fuente de verdad completa: src/index.css */
---color-primary:      oklch(0.70 0.19 46);   /* Amanecer — naranja-ámbar */
---color-primary-text: var(--color-primary-800); /* texto ámbar sobre blanco, AA */
---color-background:   oklch(0.98 0.005 80);  /* blanco roto cálido */
---color-surface:      oklch(1 0 0);          /* cards */
---color-text:         oklch(0.18 0.03 50);
---color-border:       oklch(0.88 0.02 75);
---radius-md:          10px;
---radius-lg:          16px;
---space-4:            16px;
---touch-target-min:   44px;
---touch-target-ideal: 48px;
-```
-
----
+## Regla de género (dura)
+Nunca se presupone el género de la otra persona, ni por su nombre. Tampoco el tuyo.
+Nombre o «tú y Ana»: nada de «las dos», «juntas», «cada una», «¿Listas?». Estados con sustantivo o verbo: «Foto verificada», «Acaba de llegar», «Pulsó «A punto»». Roles con verbo: «Lucía organiza». Detalle y ejemplos en `docs/voice.md`.
 
 ## Método
-
-Este repo trabaja con **SDD (Spec-Driven Development)** mediante el plugin `sdd`:
-
-- `/sdd:method` — las seis fases y las doce reglas (contrato base)
-- `/sdd:spec` — escribir la spec antes de construir
-- `/sdd:paper` — traer un frame de Paper con valores exactos
-- `/sdd:build` — construir desde la spec
-- `/sdd:audit` — verificar antes del PR
-- `/sdd:ship` — rama, commit y PR con la spec enlazada
-
-**Las specs viven en `specs/` en la raíz — no en `docs/specs/`.** Ver `specs/decisions/specs-location.md`.
-**Al citar una regla, di siempre de qué spec es** («R19 de Instrumento», «R19 de conexión»). Las reglas no se renumeran.
-**Nada se construye sin spec.** Las reglas críticas CSS de arriba son reglas propias del repo y ganan sobre las doce del método.
-
----
+SDD (Spec-Driven Development) con el plugin `sdd`: `/sdd:spec`, `/sdd:paper`, `/sdd:build`, `/sdd:audit`, `/sdd:ship`.
+**Las specs viven en `specs/`**, no en `docs/specs/` (`specs/decisions/specs-location.md`). **Nada se construye sin spec.**
+Mismo texto que en Paper: si algo no cuadra, se apunta; no se improvisa.
 
 ## Estructura
-
 ```
-specs/
-├── foundations/    ← color, tipografía, spacing, radius, motion, sonido
-├── tokens/         ← referencia de tokens
-├── components/     ← una spec por componente (mobile/ aparte)
-├── <feature>/      ← requirements.md · design.md · tasks.md (p. ej. onboarding/)
-└── decisions/      ← decisiones transversales
-docs/               ← contexto de producto y marca (product, flows, voice…) — no son specs
+specs/          ← foundations/instrumento.md, conexion/, web-lista/, prototipo-piloto/, workout-engine.md, decisions/
+design/         ← instrumento/ (poses JSON, referencias), web/ (referencia y fotos)
+tools/poses/    ← extraer_pose.py (vídeo → JSON) y figura_svg.py (JSON → SVG para Paper)
+docs/           ← contexto de producto y voz; docs/archivo/ = histórico (incluye PNG de páginas viejas de Paper)
 src/
-├── index.css       ← tokens — fuente de verdad del DS
-├── components/
-│   ├── ui/         ← shadcn copiado
-│   ├── mobile/     ← primitivas mobile propias
-│   ├── home/ program/ ← componentes de producto
-├── pages/          ← una carpeta por flujo
-└── stores/         ← Zustand
+├── index.css   ← tokens de Instrumento
+├── lib/marca.ts← MARCA
+├── ds/         ← componentes de Instrumento (fase 2)
+└── piloto/     ← el piloto (fase 4)
 ```
-
----
 
 ## Convención de Paper
+`F ·` frames de fundamentos · `C ·` componentes · `CM ·` componentes móviles · `AppM ·` pantallas de 390 × 844.
 
-| Prefijo | Qué es |
-|---|---|
-| `F ·` | Frames / layout |
-| `C ·` | Componentes reutilizables |
-| `CM ·` | Componentes mobile |
-| `App ·` | Pantallas de la app |
-| `AppM ·` | Pantallas mobile |
-| `IA ·` | Componentes generados / dinámicos |
-| `Landing ·` | Landing / marketing |
-
----
-
-## Contradicciones abiertas (2026-11-23)
-
-**Superadas por `specs/foundations/instrumento.md`** (2026-11-24): la migración a Instrumento cambia fuente, tokens y pantallas, así que estas tres se resuelven con ella. No se arreglan por separado.
-
-1. **`specs/foundations/typography.md:10-11`** — dice que `--font-sans` es Geist Variable y `--font-mono` Geist Mono. Pero el código usa Plus Jakarta Sans Variable y Geist está desinstalado.
-2. **`docs/typography.md`** — sigue ofreciendo Google Fonts como "Opción 2" y pone `'Plus Jakarta Sans'` como familia. La decisión es fontsource y la familia es `'Plus Jakarta Sans Variable'`.
-3. **Sección Audit de este archivo** — dice "0 errores fuera de MapStatic". La realidad (2026-11-23) es 81 errores y 62 warnings: 30 en MapStatic y 51 repartidos por las pantallas (PartnerReserved 39, ProgramTimeline 15, Home 11, SessionDetail 11…).
-
-Resueltas el 2026-11-23: tailwind en la primera línea de `index.css`, `html`/`body` en `@layer base`, fuente por fontsource, `docs/CLAUDE.md` borrado, `docs/tech-stack.md` sin versiones, tools de Paper de los agentes.
+## Seguridad
+Nunca metas secretos en el repo (`.env`, claves). `BREVO_API_KEY` vive solo en Vercel.

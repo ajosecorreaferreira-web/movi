@@ -16,4 +16,4 @@ La plantilla del método SDD propone `docs/specs/` y `docs/decisions/`. En Movi 
 ## Consecuencias
 
 - Cualquier skill, agente o plantilla que diga `docs/specs/` se lee como `specs/`.
-- Specs de feature: `specs/<feature>/requirements.md · design.md · tasks.md`, igual que `specs/onboarding/`.
+- Specs de feature: `specs/<feature>/spec.md` (p. ej. `specs/conexion/`, `specs/web-lista/`). La antigua `specs/onboarding/` está en `docs/archivo/specs/`.
