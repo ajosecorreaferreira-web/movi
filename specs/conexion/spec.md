@@ -1,7 +1,8 @@
 # conexion.md — La primera vez y la siguiente
 
-**Versión:** 0.8
+**Versión:** 0.9
 **Fecha:** 2026-11-29
+**Cambios 0.9:** después de entrenar (flujo 4): una sola pantalla obligatoria y menos de 20 s (R30); versión de grupo (R29); compatibilidad con cinco teclas; sí mutuo con la misma hora y el mismo sitio a un toque. El chat se archiva por inactividad, nunca según las respuestas (R18).
 **Cambios 0.8:** fuera se ve «Foto verificada», nunca «Verificada»: la app no presupone el género de nadie (ver `docs/voice.md`).
 **Cambios 0.7:** la ubicación en directo es para tu persona de confianza, nunca para la otra persona (R28); el plantón se registra solo (R28); menú «···» con Bloquear y Algo no fue bien en todas las pantallas con otra persona (R7); la señal de encuentro también vibra (R26).
 **Cambios 0.6:** la llamada previa es solo de voz (R5); el teléfono y el correo no salen hasta después de la primera quedada con un «repetiría» de las dos (R6); la ubicación en directo, apagada de partida (R28); en la cuenta, el aviso legal con enlaces. El encuentro (flujo 2): «Ya voy», ubicación en directo opcional, señal de encuentro, «Hemos terminado» y qué pasa si alguien no llega (R28). Foto sin verificar a tiempo: la quedada se pospone, no se cancela (R27). En la cuenta, primero la tecla de la plataforma.
@@ -46,6 +47,19 @@ Es la pantalla que decide si Movi funciona. **Objetivo: que en menos de 2 minuto
 3. **Al salir:** «Ya voy» manda el aviso de inicio. La otra persona solo ve el tiempo que te falta («DE CAMINO · 3 MIN»), nunca tu posición ni un mapa. Si quieres, «Compartir con alguien de confianza» abre el menú de compartir del móvil con un enlace a tu ubicación en directo que caduca en 1 hora o con «Hemos terminado». Apagado por defecto.
 4. **Al llegar:** «Estoy aquí» en el punto exacto. Cuando las dos lo pulsan, la señal de encuentro (R26).
 5. **Al terminar:** «Hemos terminado» manda el aviso de fin, apaga el enlace y avisa a tu persona de confianza de que todo fue bien («Se apaga tu ubicación y avisamos a quien elegiste de que todo fue bien.»). Después, «Después de entrenar».
+
+### Después de entrenar (flujo 4)
+
+Menos de 20 s. Solo la primera pantalla es obligatoria (R30).
+
+1. **01 · ¿Repetirías con Ana?** (pareja). Tres teclas privadas: «Repetiría», «Mejor con otra persona», «No era lo mío». Ana no ve tu respuesta (R8).
+2. **01b · ¿Volverías a este plan?** (grupo). «Repetiría», «Mejor otro plan», «No era lo mío» y, opcional, «¿Con quién repetirías?» con las personas del grupo como teclas enclavadas (R29).
+3. **02 · Compatibilidad y sellos** (opcional, «SALTAR»). Cinco teclas del 1 al 5, privadas y solo para emparejar (R11), y de 0 a 3 sellos, que se publican cuando las dos personas han valorado o a las 48 h (R20).
+4. **03 · Una pregunta de la ficha** (opcional, R17). Con teclas (R25).
+5. **04 · Hecho.** No dice nada de la otra persona.
+6. **05 · Sí mutuo** (más tarde, con notificación). «Ana también repetiría». Tecla principal con la misma hora y el mismo sitio a un toque («¿EL VIERNES QUE VIENE, A LAS 8:00?»); secundaria, «OTRA HORA». Desde aquí se pueden compartir el teléfono y el correo (R6).
+7. **06 · Sellos en «Yo»** a las 48 h, con su recuento (R20).
+8. **07 · Quien organiza** un plan de grupo solo ve un total privado («6 VOLVERÍAN»), nunca quién ni las otras respuestas (R29).
 
 ---
 
@@ -161,8 +175,9 @@ type Encuentro = {
 
 // Valoraciones: tres capas separadas
 type Valoracion = {
-  respuesta: 'repetiria' | 'otra_persona' | 'no_era_lo_mio'   // privada
-  compatibilidad?: 1 | 2 | 3 | 4 | 5                          // privada, solo emparejamiento
+  respuesta: 'repetiria' | 'otra_persona' | 'no_era_lo_mio'   // privada; en grupo, 'otra_persona' es «Mejor otro plan»
+  conQuienRepetiria?: string[]                                 // solo en grupo, privada; un sí mutuo entre dos personas propone quedar en pareja más adelante
+  compatibilidad?: 1 | 2 | 3 | 4 | 5                          // privada, solo emparejamiento; cinco teclas
   sellos?: ('puntual' | 'buena_conversacion' | 'me_motivo' | 'paciencia' | 'buen_humor' | 'me_enseno')[]
 }
 
@@ -197,7 +212,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 15. **R15 —** Se puede ver quién entrena cerca sin registrarse: iniciales, nivel, hora y sitio aproximado. Nunca el sitio exacto ni la cara. Antes de apuntarte, del punto Movi solo se ve el nombre, el tipo y los minutos andando; el punto exacto y su foto se ven al apuntarte.
 16. **R16 —** Antes de quedar hay 2 pasos obligatorios, la cuenta y el nivel, y un tercero, la verificación, solo para quedar en pareja (en grupo es opcional). La zona sale de la ubicación y se cambia desde la cabecera de Cerca. El selfie no lo ve ninguna otra persona: lo revisa el equipo para confirmar que es una persona real y se borra después. Fuera solo se ve «Foto verificada» (sin género, ver `docs/voice.md`). Es obligatoria para quedar en pareja porque sin ella el filtro «solo mujeres» no protege.
 17. **R17 —** Después de cada sesión se hace una sola pregunta de la ficha, como mucho.
-18. **R18 —** El chat solo se abre cuando las dos personas aceptan una quedada, y se archiva si no hay un sí mutuo.
+18. **R18 —** El chat solo se abre cuando las dos personas aceptan una quedada. Se archiva por inactividad, a los 7 días sin mensajes y para todo el mundo, nunca según las respuestas de después de entrenar: así nadie puede deducir un «no» (R8).
 19. **R19 —** La ficha del entreno se ve antes de quedar, con vídeo corto por ejercicio y la variante de cada persona.
 20. **R20 —** Nada negativo es público: ni medias, ni estrellas, ni comentarios. Los sellos son solo positivos y se publican cuando las dos personas han valorado, o a las 48 h.
 21. **R21 —** Cada punto Movi tiene su punto exacto de encuentro, una foto y etiquetas, y el entreno usa su equipamiento.
@@ -205,9 +220,11 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 23. **R23 —** La primera pantalla al abrir la app muestra planes concretos (hoy, mañana, esta semana), nunca un formulario ni un tutorial.
 24. **R24 —** Si no hay planes cerca esta semana, se ofrece crear uno en un punto Movi o unirse a una sesión municipal gratuita, nunca una pantalla vacía.
 25. **R25 —** Cada paso del registro y de la ficha se responde con una tecla o una rueda, con su sonido y su respuesta inmediata; ningún campo de texto salvo el correo, si no se entra con Google o Apple.
-26. **R26 —** Ninguna persona ve la cara de otra antes de conocerse. Se reconocen con la señal de encuentro: cuando las dos pulsan «Estoy aquí», los dos móviles encienden el mismo patrón en el anillo de 40 luces, suena el mismo acorde y vibran con el mismo ritmo (`navigator.vibrate` con el patrón de la quedada; con movimiento reducido también vibran; donde no se puede vibrar, quedan la luz y el acorde). Debajo, la pista opcional que deja cada una («Llevo un carrito azul»). Ver `C · Señal de encuentro` en `specs/foundations/instrumento.md`.
+26. **R26 —** Ninguna persona ve la cara de otra antes de conocerse. Se reconocen con la señal de encuentro: cuando las dos pulsan «Estoy aquí», los dos móviles encienden el mismo patrón en el anillo de 40 luces, suena el mismo acorde y vibran con el mismo ritmo (`navigator.vibrate` con el patrón de la quedada; con movimiento reducido también vibran; donde no se puede vibrar, quedan la luz y el acorde). Debajo, la pista opcional que deja cada persona («Llevo un carrito azul»). Ver `C · Señal de encuentro` en `specs/foundations/instrumento.md`.
 27. **R27 —** Foto sin verificar a tiempo. El equipo revisa las fotos en 2 horas como máximo, en horario diurno. Si a 2 horas de una quedada en pareja la foto sigue sin verificar, la quedada pasa a `pospuesta_verificacion`: no se cancela. Las dos personas reciben un aviso sin culpa, «Aún estamos verificando la foto. Os proponemos otro día.», con la tarjeta de otra hora. Si hay un plan de grupo cerca a esa hora, se les ofrece como alternativa; nunca se cambia solo. Si alguien se apunta a un plan en pareja con menos de 2 horas de margen, se le avisa antes de apuntarse: «Para quedar hoy en pareja necesitamos verificarte antes de las HH:MM».
 28. **R28 —** Llegar y terminar. «Ya voy» manda el aviso de inicio; la otra persona solo ve cuánto te falta, nunca tu posición ni un mapa. El mapa en directo es solo para tu persona de confianza: «Compartir con alguien de confianza» abre el menú de compartir del móvil con un enlace que caduca en 1 hora o con «Hemos terminado». Apagado por defecto y sin guardar su teléfono ni su contacto. Si la otra persona no llega, primero «Avisar a Ana» (respuesta rápida). El plantón se registra solo cuando la otra persona no pulsa «Estoy aquí»: nadie tiene que denunciarlo. A los 10 minutos, la tecla principal es «¿Otro día?»; «Algo no fue bien» queda como enlace de texto, para comportamientos, por el canal privado (R7). «Hemos terminado» manda el aviso de fin, apaga el enlace y avisa a la persona de confianza de que todo fue bien.
+29. **R29 —** Después de un plan de grupo: «¿Volverías a este plan?» («Repetiría · Mejor otro plan · No era lo mío») y, opcional, «¿Con quién repetirías?», con las personas del grupo como teclas enclavadas. Un sí mutuo entre dos personas del grupo hace que más adelante se les proponga quedar en pareja. Quien organiza solo ve un total privado («6 VOLVERÍAN»).
+30. **R30 —** Después de entrenar dura menos de 20 s: solo «¿Repetirías?» es obligatoria; compatibilidad y sellos van juntos en una pantalla opcional con «SALTAR», y la pregunta de la ficha también es opcional. El sí mutuo propone la misma hora y el mismo sitio con un toque.
 
 ---
 
@@ -219,7 +236,8 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 - [ ] **C4 —** La propuesta de primera vez muestra el saludo, el formato, el nombre y el tipo del punto Movi con los minutos andando, la hora y la ficha del entreno. El punto exacto y su foto aparecen al apuntarte, en «Estás dentro».
 - [ ] **C5 —** No existe ningún camino que proponga una primera vez de noche, sin verificar o fuera de un lugar seguro.
 - [ ] **C6 —** El chat tiene tarjeta de quedada, respuestas rápidas y audio opcional, y no existe antes de aceptar.
-- [ ] **C7 —** Después de entrenar: tres respuestas privadas, la compatibilidad opcional y los sellos. Nunca se revela nada de la otra persona.
+- [ ] **C7 —** Después de entrenar: tres respuestas privadas (la única pantalla obligatoria), la compatibilidad opcional con cinco teclas y los sellos, en menos de 20 s. Nunca se revela nada de la otra persona; el chat no se archiva por las respuestas.
+- [ ] **C12 —** En grupo, «¿Volverías a este plan?» y «¿Con quién repetirías?»; quien organiza solo ve un total.
 - [ ] **C8 —** El perfil público solo muestra verificación, sesiones, personas que repiten y sellos.
 - [ ] **C9 —** La tarjeta perforada del bono muestra a las dos personas, las 5 sesiones y el QR.
 - [ ] **C10 —** Desde que se abre la app hasta apuntarse a un plan hay menos de 2 minutos y como mucho 4 pantallas con decisiones.
@@ -246,7 +264,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
   - `AppM · Primera vez`
   - `AppM · Ficha del entreno`
   - `AppM · Chat de quedada`
-  - `AppM · Después de entrenar`
+  - Paper, página «Piloto 4 · Después de entrenar»: `AppM · Después · 01` a `07` y `01b`
   - `AppM · Tarjeta perforada`
   - `AppM · Mensaje a Ana`
   - Referencias: `design/instrumento/referencia/grabadora.dc.html`, `design/instrumento/referencia/primera-interaccion.dc.html` y `design/instrumento/referencia/ejercicio-en-luces.dc.html`, `design/instrumento/referencia/onda-o-puntos.html` y `design/instrumento/referencia/perfil-exploracion.html`
