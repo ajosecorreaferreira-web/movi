@@ -1,0 +1,131 @@
+import { useRef } from 'react'
+import { Led } from './Tecla'
+import { suena } from './sonido'
+import { ATAJOS, atajoDeRango, enRango, horaDesdePosicion, HORAS, rangoEntre, resumen, type Atajo, type Dia, type Rango } from './cuando'
+
+export type Cuando = { dias: string[]; rango: Rango | null }
+
+/**
+ * C · Selector de cuándo. Días como teclas enclavables con LED azul (R19), franja de 7 a 22
+ * en un solo control de 44 px que se arrastra (R17), y atajos como alternativa accesible.
+ */
+export function SelectorCuando({ dias, valor, onCambio, planes }: { dias: Dia[]; valor: Cuando; onCambio: (v: Cuando) => void; planes?: number }) {
+  const franja = useRef<HTMLDivElement>(null)
+  const inicio = useRef<number | null>(null)
+  const elegidos = dias.filter((d) => valor.dias.includes(d.clave)).map((d) => d.etiqueta)
+  const atajo = atajoDeRango(valor.rango)
+
+  const horaEn = (clientX: number) => {
+    const r = franja.current!.getBoundingClientRect()
+    return horaDesdePosicion(clientX - r.left - 6, r.width - 12)
+  }
+  const pintar = (h: number) => {
+    const desde = inicio.current ?? h
+    const nuevo = rangoEntre(desde, h)
+    if (!valor.rango || nuevo[0] !== valor.rango[0] || nuevo[1] !== valor.rango[1]) {
+      suena.clic()
+      onCambio({ ...valor, rango: nuevo })
+    }
+  }
+
+  return (
+    <div className="selector">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>¿CUÁNDO TE VIENE BIEN?</span>
+        <span className="eti eti-10" aria-live="polite" style={{ letterSpacing: '0.04em' }}>
+          {resumen(elegidos, valor.rango, elegidos.length || valor.rango ? planes : undefined)}
+        </span>
+      </div>
+
+      <div className="selector-dias">
+        {dias.map((d) => {
+          const on = valor.dias.includes(d.clave)
+          return (
+            <button
+              key={d.clave}
+              type="button"
+              aria-pressed={on}
+              aria-label={`${d.etiqueta} ${d.numero}`}
+              className={`tecla selector-dia ${on ? 'enclavada' : ''}`}
+              onClick={() => {
+                suena.tecla()
+                onCambio({ ...valor, dias: on ? valor.dias.filter((k) => k !== d.clave) : [...valor.dias, d.clave] })
+              }}
+            >
+              <Led color={on ? 'tiempo' : 'apagado'} tam={5} />
+              <span>{d.etiqueta}</span>
+              <span className="num">{d.numero}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div
+          ref={franja}
+          className="franja"
+          role="slider"
+          tabIndex={0}
+          aria-label="Franja de horas"
+          aria-valuemin={7}
+          aria-valuemax={22}
+          aria-valuenow={valor.rango?.[1] ?? 7}
+          aria-valuetext={valor.rango ? `de ${valor.rango[0]} a ${valor.rango[1]} horas` : 'cualquier hora'}
+          onPointerDown={(e) => {
+            ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
+            const h = horaEn(e.clientX)
+            inicio.current = h
+            pintar(h)
+          }}
+          onPointerMove={(e) => {
+            if (inicio.current !== null) pintar(horaEn(e.clientX))
+          }}
+          onPointerUp={() => (inicio.current = null)}
+          onPointerCancel={() => (inicio.current = null)}
+          onKeyDown={(e) => {
+            const r = valor.rango ?? [7, 7]
+            if (e.key === 'ArrowRight') onCambio({ ...valor, rango: rangoEntre(r[0], r[1] + 1) })
+            if (e.key === 'ArrowLeft') onCambio({ ...valor, rango: rangoEntre(r[0], Math.max(r[0], r[1] - 1)) })
+            if (e.key === 'Escape' || e.key === 'Delete') onCambio({ ...valor, rango: null })
+          }}
+        >
+          {HORAS.map((h) => {
+            const on = enRango(h, valor.rango)
+            const borde = on && (h === valor.rango![0] || h === valor.rango![1])
+            return <span key={h} className={`${on ? 'on' : ''} ${borde ? 'borde' : ''}`} />
+          })}
+        </div>
+        <div className="franja-horas" aria-hidden>
+          {[7, 10, 13, 16, 19, 22].map((h) => (
+            <span key={h} className="eti eti-10 eti-3">{h}</span>
+          ))}
+        </div>
+      </div>
+
+      <div className="selector-atajos">
+        {(Object.entries(ATAJOS) as [Atajo, (typeof ATAJOS)[Atajo]][]).map(([clave, a]) => {
+          const on = atajo === clave
+          return (
+            <button
+              key={clave}
+              type="button"
+              aria-pressed={on}
+              className={`tecla ${on ? 'enclavada' : ''}`}
+              style={{ flexGrow: a.rango[1] - a.rango[0] + 1, flexBasis: 0 }}
+              onClick={() => {
+                suena.tecla()
+                onCambio({ ...valor, rango: on ? null : a.rango })
+              }}
+            >
+              <span className="fila">
+                <Led color={on ? 'tiempo' : 'apagado'} tam={5} />
+                {a.etiqueta}
+              </span>
+              <span>{a.rango[0]}–{a.rango[1]} H</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

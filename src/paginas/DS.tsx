@@ -1,0 +1,310 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  AnilloCuenta, AnilloFin, Campo, FiguraLuces, FilaEjercicio, Interruptor, Led, Navegacion, Onda, Pantalla, Pestanas,
+  POSES, Reputacion, Sello, SelloElegible, SELLOS, SelectorCuando, SenalEncuentro, suena, TarjetaEjercicio, TarjetaPlan, Tecla,
+  useMovimientoReducido, useSonido, type Cuando, type Destino, type NombreSello, type Tramo,
+} from '@/ds'
+import { encuadrar, fotogramaAlPorcentaje } from '@/ds/figura'
+import { proximosDias } from '@/ds/cuando'
+import { MARCA } from '@/lib/marca'
+
+const ENTRENO: Tramo[] = [
+  { nombre: 'Calentar', minutos: 5, intensidad: 2 },
+  { nombre: 'Fuerza', minutos: 15, intensidad: 4, principal: true },
+  { nombre: 'Reto', minutos: 5, intensidad: 5 },
+  { nombre: 'Estirar', minutos: 5, intensidad: 1 },
+]
+const PATRON = [0, 1, 5, 9, 13, 14, 19, 22, 25, 30, 33, 36]
+
+function Seccion({ id, titulo, codigo, children, nota }: { id: string; titulo: string; codigo: string; children: ReactNode; nota?: string }) {
+  return (
+    <section id={id} style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 28, borderTop: '1px solid var(--color-linea)' }}>
+      <header style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <h2 className="titulo" style={{ fontSize: 28, lineHeight: '30px' }}>{titulo}</h2>
+        <span className="eti eti-10 eti-3">{codigo}</span>
+      </header>
+      {children}
+      {nota && <p className="texto texto-3">{nota}</p>}
+    </section>
+  )
+}
+
+function Estado({ nombre, children }: { nombre: string; children: ReactNode }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {children}
+      <span className="eti eti-10 eti-3" style={{ borderTop: '1px solid var(--color-linea)', paddingTop: 6, textAlign: 'center' }}>{nombre}</span>
+    </div>
+  )
+}
+
+const Rejilla = ({ children, min = 150 }: { children: ReactNode; min?: number }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${min}px, 1fr))`, gap: 16 }}>{children}</div>
+)
+
+const COLORES = [
+  ['--color-aluminio', 'Aluminio · fondo'], ['--color-aluminio-claro', 'Aluminio claro'], ['--color-aluminio-pulsado', 'Aluminio pulsado'],
+  ['--color-linea', 'Línea'], ['--color-pista', 'Pista'], ['--color-tinta', 'Tinta'], ['--color-tinta-2', 'Tinta 2'], ['--color-tinta-3', 'Tinta 3'],
+  ['--color-pantalla', 'Pantalla'], ['--color-pantalla-texto', 'Luz de pantalla'], ['--color-luz-apagada-pantalla', 'Luz apagada'],
+  ['--color-tiempo', 'Tiempo'], ['--color-lugar', 'Lugar'], ['--color-nivel', 'Nivel'], ['--color-gente', 'Gente · ahora'], ['--color-error', 'Error'],
+] as const
+
+export default function DS() {
+  const [sonido, setSonido] = useSonido()
+  const reducido = useMovimientoReducido()
+  const dias = useMemo(() => proximosDias(new Date()), [])
+  const [cuando, setCuando] = useState<Cuando>({ dias: [], rango: null })
+  const [variante, setVariante] = useState('LIBRE')
+  const [pestana, setPestana] = useState('VIE')
+  const [destino, setDestino] = useState<Destino>('CERCA')
+  const [minuto, setMinuto] = useState(11)
+  const [sellos, setSellos] = useState<NombreSello[]>(['PUNTUAL'])
+  const [senal, setSenal] = useState(false)
+  const [cuenta, setCuenta] = useState(18)
+  const [corre, setCorre] = useState(false)
+
+  useEffect(() => {
+    if (!corre) return
+    const id = setInterval(() => {
+      setCuenta((c) => {
+        if (c <= 1) {
+          setCorre(false)
+          suena.fin()
+          return 0
+        }
+        return c - 1
+      })
+    }, 1000)
+    return () => clearInterval(id)
+  }, [corre])
+
+  const lado = POSES.sentadilla_lado
+  const frente = POSES.sentadilla_frente
+  const ePareja = encuadrar(lado, 150, 170)
+  const f55 = fotogramaAlPorcentaje(lado, 0.55)
+  const planes = (cuando.dias.length ? 2 : 3) - (cuando.rango ? 1 : 0)
+
+  return (
+    <main style={{ maxWidth: 760, margin: '0 auto', padding: '24px 16px 120px', display: 'flex', flexDirection: 'column', gap: 28 }}>
+      <header style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <Link to="/" className="eti eti-10 eti-3" style={{ textDecoration: 'none', minHeight: 44, display: 'flex', alignItems: 'center' }}>← {MARCA.toUpperCase()}</Link>
+        <h1 className="titulo" style={{ fontSize: 56, lineHeight: '56px', letterSpacing: '-0.03em' }}>Instrumento</h1>
+        <p className="texto">El sistema de diseño en código, para comparar con la página «DS · Instrumento» de Paper. Todo se puede tocar y suena.</p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ width: 180 }}>
+            <Tecla led="apagado" enclavada={sonido} onClick={() => setSonido(!sonido)}>{sonido ? 'Sonido' : 'Sin sonido'}</Tecla>
+          </div>
+          <span className="eti eti-10 eti-3">{reducido ? 'MOVIMIENTO REDUCIDO · ACTIVO' : 'MOVIMIENTO · NORMAL'}</span>
+        </div>
+      </header>
+
+      <Seccion id="tokens" titulo="Tokens" codigo="F · TOKENS · UN COLOR, UNA FUNCIÓN · R1">
+        <Rejilla min={120}>
+          {COLORES.map(([t, n]) => (
+            <div key={t} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ height: 56, background: `var(${t})`, border: '1px solid var(--color-linea)', borderRadius: 'var(--radio-tecla)' }} />
+              <span className="eti eti-10">{n}</span>
+              <span className="eti eti-10 eti-3" style={{ textTransform: 'none' }}>{t}</span>
+            </div>
+          ))}
+        </Rejilla>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <span className="titulo" style={{ fontSize: 56, lineHeight: '56px' }}>Título 56</span>
+          <span className="titulo">Título 31 · Archivo 250</span>
+          <span className="cifra" style={{ fontSize: 76 }}>0:18</span>
+          <p className="texto">Texto 16 · Archivo 400 · interlineado 1,45. Ves quién entrena cerca de ti.</p>
+          <span className="eti eti-11">ETIQUETA · MARTIAN MONO 500</span>
+        </div>
+      </Seccion>
+
+      <Seccion id="tecla" titulo="Tecla" codigo="C · TECLA · RADIO 6 · AL PULSAR BAJA 3 PX EN 60 MS" nota="Una sola tecla negra por pantalla. Foco con el teclado (Tab): anillo de 2 px en tinta. Enclavada: aluminio pulsado y LED en el color de su función.">
+        <Rejilla>
+          <Estado nombre="PRINCIPAL · REPOSO"><Tecla variante="principal">Empezar</Tecla></Estado>
+          <Estado nombre="PRINCIPAL · PULSADA"><Tecla variante="principal" forzarPulsada>Empezar</Tecla></Estado>
+          <Estado nombre="PRINCIPAL · DESACTIVADA"><Tecla variante="principal" disabled>Empezar</Tecla></Estado>
+          <Estado nombre="SECUNDARIA · REPOSO"><Tecla>Otro</Tecla></Estado>
+          <Estado nombre="SECUNDARIA · PULSADA"><Tecla forzarPulsada>Otro</Tecla></Estado>
+          <Estado nombre="SECUNDARIA · DESACTIVADA"><Tecla disabled>Otro</Tecla></Estado>
+          <Estado nombre="CON LED"><Tecla led="gente">Voz</Tecla></Estado>
+          <Estado nombre="ENCLAVADA · NARANJA"><Tecla led="apagado" enclavada>Libre</Tecla></Estado>
+          <Estado nombre="ENCLAVADA · TIEMPO"><Tecla led="tiempo" enclavada>Tarde</Tecla></Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="pantalla" titulo="Pantalla" codigo="C · PANTALLA · LO QUE DICE LA MÁQUINA · UNA POR VISTA">
+        <Rejilla min={300}>
+          <Estado nombre="PROPUESTA">
+            <Pantalla etiqueta="PROPUESTA PARA EL VIERNES" contador="01/03">
+              <h3 className="pantalla-titulo">Funcional<br />en pareja</h3>
+              <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>25 MIN · EN FORMA<br />CUERPO COMPLETO · PAREJA</span>
+              <p className="texto">El martes hiciste fuerza y el viernes vas con Ana. Este se hace mejor de dos en dos.</p>
+            </Pantalla>
+          </Estado>
+          <Estado nombre="EJERCICIO ACTUAL">
+            <Pantalla etiqueta="TÚ + ANA · A LA VEZ" contador="POR PIERNA">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                <h3 className="pantalla-titulo">Sentadilla<br />búlgara</h3>
+                <span style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
+                  <span className="cifra" style={{ fontSize: 76, color: 'var(--color-gente)' }}>10</span>
+                  <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-3)', paddingBottom: 8 }}>REPS</span>
+                </span>
+              </div>
+              <p className="texto">Mismo ritmo, cada cual a su nivel.</p>
+            </Pantalla>
+          </Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="campo" titulo="Campo" codigo="C · CAMPO · ALTO 56 · RADIO 6">
+        <Rejilla min={240}>
+          <Estado nombre="REPOSO"><Campo etiqueta="Tu correo" placeholder="nombre@correo.es" type="email" /></Estado>
+          <Estado nombre="RELLENO"><Campo etiqueta="¿En qué zona estás?" defaultValue="Pinar de Las Rozas" /></Estado>
+          <Estado nombre="ERROR"><Campo etiqueta="Código postal" defaultValue="2823" error="Son 5 cifras." inputMode="numeric" /></Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="interruptor" titulo="Interruptor" codigo="C · INTERRUPTOR · VARIANTE POR SU NOMBRE · R14 · R19">
+        <Interruptor etiqueta="Tu variante" opciones={['A LA SILLA', 'LIBRE', 'CON PESO']} valor={variante} onCambio={setVariante} />
+      </Seccion>
+
+      <Seccion id="navegacion" titulo="Pestañas y navegación" codigo="C · PESTAÑAS · CM · NAVEGACIÓN · 64 + SAFE AREA">
+        <Pestanas etiqueta="Mi semana" items={['HOY', 'VIE', 'SÁB', 'DOM', 'LUN', 'MAR']} activa={pestana} onCambio={setPestana} />
+        <div style={{ border: '1px solid var(--color-linea)', borderRadius: 'var(--radio-modulo)', overflow: 'clip' }}>
+          <Navegacion activo={destino} onCambio={setDestino} />
+        </div>
+      </Seccion>
+
+      <Seccion id="selector" titulo="Selector de cuándo" codigo="C · SELECTOR DE CUÁNDO · DÍAS EN TECLAS · HORAS EN AZUL TIEMPO" nota="Arrastra sobre la franja para pintar el rango; un toque marca la hora más cercana. Los atajos son la alternativa accesible.">
+        <div style={{ maxWidth: 380 }}>
+          <SelectorCuando dias={dias} valor={cuando} onCambio={setCuando} planes={Math.max(1, planes)} />
+        </div>
+      </Seccion>
+
+      <Seccion id="tarjeta-plan" titulo="Tarjeta de plan" codigo="C · TARJETA DE PLAN · FIGURA QUIETA">
+        <Rejilla min={330}>
+          <Estado nombre="PAREJA"><TarjetaPlan plan={{ cuando: 'VIE · 8:00', minutos: 6, titulo: 'Fuerza en las máquinas', sitio: 'Dehesa · gimnasio al aire libre', gente: ['A'], extra: 'CON ANA · EN FORMA', pose: lado }} /></Estado>
+          <Estado nombre="GRUPO"><TarjetaPlan plan={{ cuando: 'SÁB · 9:00', minutos: 12, titulo: 'Funcional con monitor municipal', sitio: 'Parque de Lisboa · gratis', gente: ['M'], extra: '+7 · EN MARCHA', pose: frente }} /></Estado>
+          <Estado nombre="FUERA DE TU HORARIO"><TarjetaPlan plan={{ cuando: 'HOY · 16:30', minutos: 8, titulo: 'Fuerza en el pinar', sitio: 'Dehesa de Navalcarbón', gente: ['L', 'C'], extra: '+2 · ACTIVO', pose: lado, fuera: true }} /></Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="tarjeta-ejercicio" titulo="Tarjeta de ejercicio" codigo="C · TARJETA DE EJERCICIO · FICHA DEL ENTRENO" nota="Toca la pantalla negra para repetir. Cámara lenta, a la mitad.">
+        <Rejilla min={320}>
+          <Estado nombre="REPOSO · FOTOGRAMA CLAVE">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <FilaEjercicio nombre="Sentadilla con peso" dosis="3 × 10 · CADA CUAL SU VARIANTE" pose={lado} />
+              <FilaEjercicio nombre="Sentadilla de frente" dosis="3 × 10" pose={frente} />
+            </div>
+          </Estado>
+          <Estado nombre="ABIERTA">
+            <TarjetaEjercicio
+              poses={{ lado, frente }}
+              consigna="Rodilla en la línea del pie"
+              variantes={[
+                { quien: 'Tú', inicial: 'TÚ', nombre: 'Con peso', consigna: 'Baja como si te sentaras, pecho alto, rodillas en la línea del pie.' },
+                { quien: 'Ana', inicial: 'A', nombre: 'A la silla', consigna: 'Baja hasta rozar la silla y sube empujando el suelo.' },
+              ]}
+            />
+          </Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="figura" titulo="Figura de luces" codigo="C · FIGURA DE LUCES · SIEMPRE SOBRE PANTALLA · R16" nota="Poses reales (lado_v2 y frente_v3) en canvas. Quieta en la lista, una repetición en la tarjeta, en bucle durante el entreno. En pareja, Ana («a la silla») en el fotograma al 55 % de la bajada. El error típico sigue provisional hasta el rodaje.">
+        <Rejilla min={170}>
+          {[
+            ['FRENTE · BUCLE', <FiguraLuces key="a" pose={frente} modo="bucle" ancho={160} alto={200} malla />],
+            ['LADO · BUCLE', <FiguraLuces key="b" pose={lado} modo="bucle" ancho={160} alto={200} malla />],
+            ['LADO · QUIETA', <FiguraLuces key="c" pose={lado} ancho={160} alto={200} malla />],
+            ['REDUCIDO · ARRIBA', <FiguraLuces key="d" pose={lado} fotograma={0} ancho={160} alto={200} malla />],
+            ['REDUCIDO · ABAJO', <FiguraLuces key="e" pose={lado} fotograma={lado.fotogramaClave} ancho={160} alto={200} malla />],
+          ].map(([n, f]) => (
+            <Estado key={n as string} nombre={n as string}>
+              <div className="pantalla" style={{ padding: 6, alignItems: 'center' }}>{f}</div>
+            </Estado>
+          ))}
+        </Rejilla>
+        <Estado nombre="EN PAREJA · TÚ CON PESO · ANA A LA SILLA">
+          <div className="pantalla" style={{ flexDirection: 'row', justifyContent: 'center', gap: 0 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <FiguraLuces pose={lado} modo="bucle" ancho={150} alto={170} encuadre={ePareja} />
+              <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>TÚ · CON PESO</span>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <FiguraLuces pose={lado} fotograma={f55} ancho={150} alto={170} encuadre={ePareja} silla />
+              <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>ANA · A LA SILLA</span>
+            </div>
+          </div>
+        </Estado>
+      </Seccion>
+
+      <Seccion id="onda" titulo="Onda" codigo="C · ONDA · LA SESIÓN · R20" nota="Con movimiento reducido, el cabezal salta de tramo en tramo.">
+        <Rejilla min={340}>
+          <Estado nombre="PLAN"><Onda tramos={ENTRENO} modo="plan" /></Estado>
+          <Estado nombre={`DURANTE · MINUTO ${minuto}`}>
+            <Onda tramos={ENTRENO} modo="durante" minuto={minuto} />
+            <input type="range" min={0} max={30} value={minuto} onChange={(e) => setMinuto(+e.target.value)} aria-label="Minuto" style={{ accentColor: 'var(--color-tinta)', minHeight: 44 }} />
+          </Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="anillo" titulo="Anillo de luces" codigo="C · ANILLO · GRABADORA · SEÑAL · FIN" nota="Cuenta atrás: se apaga una luz por segundo y la naranja marca el ahora. Señal de encuentro: 40 luces; el mismo patrón, el mismo acorde y la misma vibración en los dos móviles.">
+        <Rejilla min={210}>
+          <Estado nombre="SOBRE ALUMINIO">
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <AnilloCuenta total={30} quedan={cuenta} />
+              <div style={{ display: 'flex', gap: 8, width: '100%' }}>
+                <Tecla led={corre ? 'gente' : 'apagado'} onClick={() => setCorre((c) => !c)}>{corre ? 'Pausa' : 'Seguir'}</Tecla>
+                <Tecla onClick={() => { setCuenta(18); setCorre(false) }}>0:18</Tecla>
+              </div>
+            </div>
+          </Estado>
+          <Estado nombre="SOBRE PANTALLA">
+            <div className="pantalla" style={{ alignItems: 'center' }}><AnilloCuenta total={30} quedan={cuenta} superficie="pantalla" diametro={150} /></div>
+          </Estado>
+          <Estado nombre="GRABADORA · 40 LUCES · 0:20">
+            <div style={{ display: 'flex', justifyContent: 'center' }}><AnilloCuenta total={20} quedan={13} luces={40} /></div>
+          </Estado>
+          <Estado nombre={senal ? 'SEÑAL · EL MISMO PATRÓN' : 'SEÑAL · ESPERANDO'}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <SenalEncuentro patron={senal ? PATRON : null} titulo={senal ? 'Ana está aquí' : 'Estás aquí'} subtitulo={senal ? 'EL MISMO PATRÓN' : 'ESPERANDO A ANA'} />
+              <Tecla led={senal ? 'gente' : 'apagado'} onClick={() => { const s = !senal; setSenal(s); if (s) suena.senal([60, 80, 60, 80, 200]) }}>{senal ? 'Otra vez' : 'Ana llega'}</Tecla>
+            </div>
+          </Estado>
+          <Estado nombre="FIN DEL ENTRENO">
+            <div style={{ display: 'flex', justifyContent: 'center' }}><AnilloFin cifra="30" etiqueta="MINUTOS CON ANA" /></div>
+          </Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="sello" titulo="Sello y reputación" codigo="C · SELLO · SOLO EN POSITIVO · C · REPUTACIÓN · PÚBLICA">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {SELLOS.map((s, i) => <Sello key={s} nombre={s} recuento={[12, 4, 5, 2, 9, 1][i]} />)}
+        </div>
+        <span className="eti eti-10 eti-3">ELEGIBLES · {sellos.length} DE 3</span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {SELLOS.map((s) => (
+            <SelloElegible key={s} nombre={s} elegido={sellos.includes(s)} desactivado={sellos.length >= 3} onCambio={(v) => setSellos((a) => (v ? [...a, s] : a.filter((x) => x !== s)))} />
+          ))}
+        </div>
+        <Rejilla min={300}>
+          <Estado nombre="CON HISTORIAL"><Reputacion datos={{ nombre: 'Ana', verificada: true, sesiones: 31, repiten: 8, sellos: [{ nombre: 'PUNTUAL', veces: 12 }, { nombre: 'BUEN HUMOR', veces: 9 }, { nombre: 'ME MOTIVÓ', veces: 5 }] }} /></Estado>
+          <Estado nombre="ACABA DE LLEGAR"><Reputacion datos={{ nombre: 'Laura', verificada: true }} /></Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="sonido" titulo="Sonido y vibración" codigo="R10 · OPCIONALES · NUNCA LA ÚNICA SEÑAL" nota="En iPhone una PWA no puede vibrar; el sonido sigue. Con la tecla de arriba se apaga todo.">
+        <Rejilla>
+          <Tecla silenciosa onClick={() => suena.clic()}>Rueda · clic</Tecla>
+          <Tecla>Tecla · clac</Tecla>
+          <Tecla silenciosa onClick={() => suena.sube()}>Cambio · sube</Tecla>
+          <Tecla silenciosa onClick={() => suena.baja()}>Parar · baja</Tecla>
+          <Tecla silenciosa onClick={() => suena.acorde()}>Acorde</Tecla>
+          <Tecla silenciosa onClick={() => suena.barrido()}>Reto · barrido</Tecla>
+          <Tecla silenciosa onClick={() => suena.fin()}>Fin del entreno</Tecla>
+        </Rejilla>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Led color={sonido ? 'gente' : 'apagado'} /><span className="eti eti-10">{sonido ? 'SONIDO ENCENDIDO' : 'SONIDO APAGADO'}</span></span>
+      </Seccion>
+    </main>
+  )
+}

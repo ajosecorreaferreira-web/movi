@@ -1,5 +1,6 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import { MARCA } from '@/lib/marca'
+import DS from '@/paginas/DS'
 
 function Inicio() {
   return (
@@ -30,7 +31,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Inicio />} />
-        <Route path="/ds" element={<Pendiente nombre="Sistema de diseño" />} />
+        <Route path="/ds" element={<DS />} />
         <Route path="/piloto/*" element={<Pendiente nombre="Piloto" />} />
         <Route path="*" element={<Inicio />} />
       </Routes>
