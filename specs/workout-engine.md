@@ -1,7 +1,7 @@
 # workout-engine.md — Motor de entrenamiento de Movi
 
-**Versión:** 1.8
-**Fecha:** Agosto 2026 · **Cambios 1.8 (29 nov 2026):** en pareja, la variante «a la silla» se dibuja en el fotograma al 55 % de la bajada; estiramiento provisional de pie con un brazo arriba. **Cambios 1.7 (26 nov 2026):** sentadilla con poses reales (lado_v2, frente_v3); series sin esperas en pareja. **Cambios 1.6 (26 nov 2026):** poses provisionales marcadas. **Cambios 1.5 (26 nov 2026):** la partitura se va de la interfaz y su tipo pasa a llamarse `Tramo` (con nombre): es lo que dibuja la onda de la sesión. El muñeco tiene tres modos de reproducción. **Cambios 1.4 (26 nov 2026):** `Bloque` de la partitura de la sesión (minutos, intensidad, principal) y `vistaPrincipal` en `Pose`. **Cambios 1.3 (26 nov 2026):** composición dinámica de sesiones, parámetros por respuesta, reglas de variedad, figura de luces (rotoscopia de puntos) y voz por frases. **Cambios 1.2 (24 nov 2026):** motor de planificación (perfil, biblioteca validada, reglas, plan semanal, Claude como entrenador) y límites de salud. **Cambios 1.1 (24 nov 2026):** en pareja y en grupo se entrena a la vez, nunca por turnos. Desaparece el rol alterno («uno trabaja, el otro cuenta»).
+**Versión:** 1.9
+**Fecha:** Agosto 2026 · **Cambios 1.9 (30 nov 2026):** poses en formato 2 (`tools/poses/preprocesar.py`) y Figura de luces fluida (R21 de Instrumento). **Cambios 1.8 (29 nov 2026):** en pareja, la variante «a la silla» se dibuja en el fotograma al 55 % de la bajada; estiramiento provisional de pie con un brazo arriba. **Cambios 1.7 (26 nov 2026):** sentadilla con poses reales (lado_v2, frente_v3); series sin esperas en pareja. **Cambios 1.6 (26 nov 2026):** poses provisionales marcadas. **Cambios 1.5 (26 nov 2026):** la partitura se va de la interfaz y su tipo pasa a llamarse `Tramo` (con nombre): es lo que dibuja la onda de la sesión. El muñeco tiene tres modos de reproducción. **Cambios 1.4 (26 nov 2026):** `Bloque` de la partitura de la sesión (minutos, intensidad, principal) y `vistaPrincipal` en `Pose`. **Cambios 1.3 (26 nov 2026):** composición dinámica de sesiones, parámetros por respuesta, reglas de variedad, figura de luces (rotoscopia de puntos) y voz por frases. **Cambios 1.2 (24 nov 2026):** motor de planificación (perfil, biblioteca validada, reglas, plan semanal, Claude como entrenador) y límites de salud. **Cambios 1.1 (24 nov 2026):** en pareja y en grupo se entrena a la vez, nunca por turnos. Desaparece el rol alterno («uno trabaja, el otro cuenta»).
 **Origen:** Auditoría de las 30 pantallas de Paper + benchmark de mercado
 **Estado:** Propuesta aprobada para diseño; sustituye la arquitectura actual del flujo Categorías → Lista → Filtros → Detalle
 
@@ -323,10 +323,18 @@ type Tramo = { nombre: string; minutos: number; intensidad: 1|2|3|4|5; principal
 - Cada movimiento se guarda como **puntos del cuerpo** (33, en 3D, de MediaPipe Pose Landmarker) de una repetición en bucle: 3 s en los dinámicos (2 al bajar, 1 al subir) y 4 s en los isométricos.
 - La app lo dibuja como **figura de luces** sobre la pantalla OLED: frente o lado, espejo, velocidad, la articulación clave en naranja, el error típico en el color de error y dos figuras a la vez en pareja.
 - Origen de los puntos, en este orden: material con licencia que permita extraer la pose (MuscleWiki o Gym Visual, si lo aceptan por escrito) y, si no, grabación propia (lista de rodaje). Ningún vídeo generado con IA.
-- **Poses reales:** la sentadilla usa `design/instrumento/poses/lado_v2.pose.json` (de lado, la vista principal) y `frente_v3.pose.json` (de frente), sacadas con `tools/poses/extraer_pose.py` (MediaPipe Pose Landmarker; el modelo `.task` no va al repo). Cada JSON trae 90 fotogramas a 30 fps, 33 puntos normalizados (cadera en el centro, 1 = un torso) y `fotogramaClave`. Se dibuja el costado cercano de lado y los dos de frente. En pareja, la variante «a la silla» usa el fotograma al 55 % de la bajada (el 18 de `lado_v2`) con la silla en luces apagadas bajo la cadera; con movimiento reducido, los fotogramas 0 (arriba) y `fotogramaClave` (abajo).
+- **Poses reales:** la sentadilla usa `design/instrumento/poses/lado_v2.pose.json` (de lado, la vista principal) y `frente_v3.pose.json` (de frente), sacadas con `tools/poses/extraer_pose.py` (MediaPipe Pose Landmarker; el modelo `.task` no va al repo) y preparadas con `tools/poses/preprocesar.py` (las crudas, en `poses/crudas/`). Cada JSON trae 90 fotogramas a 30 fps, 33 puntos normalizados (cadera en el centro, 1 = un torso) y `fotogramaClave`. Se dibuja el costado cercano de lado y los dos de frente. En pareja, la variante «a la silla» usa el 55 % de la bajada con la silla en luces apagadas bajo la cadera; con movimiento reducido, los fotogramas 0 (arriba) y `fotogramaClave` (abajo).
 - **Poses provisionales:** remo, press, caminata, movilidad, estiramiento (de pie, un brazo arriba e inclinado a un lado) y el error típico de la sentadilla (rodillas hacia dentro) siguen dibujadas a mano en Paper hasta que salgan del rodaje (llevan «provisional» en el nombre de la capa).
 - La persona grabada no aparece: solo se guardan los puntos y el vídeo original se borra o se guarda en privado.
-- Se reproduce de tres maneras (R21 de Instrumento): `quieta` en la lista y en la tarjeta de plan (fotograma clave), `una_repeticion` al abrir la tarjeta de ejercicio (a su ritmo real y se para abajo; tocar la repite, cámara lenta a la mitad) y `bucle` durante el entreno, mientras dura la serie. Con movimiento reducido, siempre `quieta`.
+- **Formato 2 de las poses (preproceso, `tools/poses/preprocesar.py`):**
+  1. Suavizado temporal gaussiano de x, y y z (sigma 1,6 fotogramas).
+  2. `ladoCercano` (0 izquierdo, 1 derecho) decidido UNA vez por pose con la media de z de los hombros, nunca por fotograma.
+  3. `piesFijos: true` en sentadilla, zancada estática y remo de pie: tobillo, talón y punta a su mediana.
+  4. Huesos rígidos con su longitud mediana. De lado, la rodilla por IK de dos huesos, del mismo lado que en la pose clave. Codo y muñeca desde el hombro, conservando la dirección. Tronco y cuello rígidos; `cabeza` trae el centro de la cabeza por fotograma.
+  5. `huesos: [a, b, tramos]`: número fijo de luces por hueso (una cada 0,17 torsos), guardado en el JSON. 33 y 34 son el centro de los hombros y de las caderas.
+  Las provisionales se preparan al vuelo con lo mismo que cabe en un solo fotograma.
+- **Dibujo (C · Figura de luces):** interpolación Catmull-Rom entre fotogramas y `requestAnimationFrame` a la frecuencia de la pantalla; cada luz en una posición fija de su hueso; juntas un 25 % más grandes; brillo con un sprite prerenderizado (`drawImage`, nunca `shadowBlur`); estela de fósforo (fondo con alfa 0,58 en cada imagen), sin estela con movimiento reducido. En miniaturas, menos luces por hueso, las mismas en todo el clip. Objetivo: 60 fps con dos figuras a la vez.
+- Se reproduce de tres maneras (R21 de Instrumento): `quieta` en la lista y en la tarjeta de plan (fotograma clave), `una_repeticion` al abrir la tarjeta de ejercicio (de la pose clave al final, del principio a la pose clave, y para ahí: frena sola; tocar la repite, cámara lenta a la mitad) y `bucle` durante el entreno, mientras dura la serie. La variante de Ana al 55 %, con el mismo sistema. Con movimiento reducido, siempre `quieta` y sin estela.
 
 ```ts
 type Pose = {
@@ -336,7 +344,12 @@ type Pose = {
   vistaPrincipal: 'frente' | 'lado'       // la que se enseña por defecto: sentadilla, zancada y remo, de lado; la de frente es para el error típico
   fps: 30
   duracionMs: 3000 | 4000
-  frames: [number, number, number][][]    // 33 puntos × (x, y, z) por fotograma
+  formato: 2
+  frames: [number, number, number][][]    // 33 puntos × (x, y, z) por fotograma, ya preprocesados
+  ladoCercano: 0 | 1                      // una vez por pose
+  piesFijos: boolean
+  huesos: [number, number, number][]      // [a, b, luces fijas]; 33 y 34, centros de hombros y caderas
+  cabeza: [number, number][]              // centro de la cabeza por fotograma
   articulacionClave: number[]             // índices que van en naranja
   fotogramaClave: number                  // donde se queda quieto: abajo en los dinámicos
 }

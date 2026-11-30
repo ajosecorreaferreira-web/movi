@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Lock, Play, Plus, RotateCcw, User } from 'lucide-react'
-import { Anillo, AnilloCuenta, Campo, FilaEjercicio, Led, Onda, SelectorCuando, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
+import { Check, Lock, Play, Plus, ShieldCheck } from 'lucide-react'
+import { Campo, FilaEjercicio, Led, Onda, SelectorCuando, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
 import { enRango, proximosDias } from '@/ds/cuando'
 import { usePiloto, HOY } from './estado'
 import { MARCA } from '@/lib/marca'
 import { EJERCICIOS_GRUPO, EJERCICIOS_PAREJA, ENTRENO_GRUPO, ENTRENO_PAREJA, PLANES } from './datos'
-import { Cabecera, Lugar, Movil, PasosRegistro, PuntoExacto, Texto, Titulo } from './ui'
+import { AnilloEncendido, Cabecera, Lugar, Movil, PasosRegistro, PuntoExacto, Texto, Titulo } from './ui'
+import { LogoApple, LogoGoogle } from './logos'
+import { calendario } from './calendario'
 
 const CABECERA_CERCA = (
   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 10px 0 20px', paddingTop: 'calc(10px + env(safe-area-inset-top))' }}>
@@ -109,7 +111,16 @@ export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
         <div className="modulo-fila">
           <span className="inicial" style={{ width: 40, height: 40, fontSize: 14 }}>{pareja ? 'A' : 'L'}</span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <span className="eti">{pareja ? 'ANA · FOTO VERIFICADA' : 'LUCÍA · ORGANIZA'}</span>
+            {pareja ? (
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span className="eti">ANA</span>
+                <button type="button" className="sello-identidad" onClick={() => { suena.tecla(); navegar('/piloto/1/por-que?sin-plan') }} aria-label="Identidad comprobada. Por qué se comprueba">
+                  <Check size={12} strokeWidth={2} aria-hidden />IDENTIDAD COMPROBADA
+                </button>
+              </span>
+            ) : (
+              <span className="eti">LUCÍA · ORGANIZA</span>
+            )}
             <span style={{ fontSize: 16 }}>{pareja ? 'Alondra charlatana · café después' : 'Alondra charlatana · 31 sesiones'}</span>
             {pareja && <span className="eti eti-10 eti-3" style={{ letterSpacing: '0.04em' }}>12 SESIONES · 4 REPITEN · PUNTUAL ×5</span>}
           </div>
@@ -121,6 +132,11 @@ export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
         {ejercicios.map((e) => (
           <FilaEjercicio key={e.nombre} nombre={e.nombre} dosis={e.dosis} pose={e.pose} onAbrir={() => e.pose === POSES.sentadilla_lado && navegar('/piloto/1/ejercicio')} />
         ))}
+        {pareja && (
+          <button type="button" className="enlace" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15 }} onClick={() => navegar('/piloto/1/por-que?sin-plan')}>
+            <ShieldCheck size={16} strokeWidth={1.5} aria-hidden />Cómo cuidamos los planes en pareja
+          </button>
+        )}
       </div>
     </Movil>
   )
@@ -128,7 +144,7 @@ export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
 
 export function EjercicioAbierto() {
   return (
-    <Movil cabecera={<Cabecera atras={true} titulo="EL ENTRENO" menu={false} derecha={<span className="eti eti-11" style={{ width: 44, textAlign: 'right', paddingRight: 10 }}>2 / 3</span>} />}>
+    <Movil cabecera={<Cabecera atras={true} titulo="EL ENTRENO" menu={false} derecha={<span className="eti eti-11" style={{ minWidth: 44, textAlign: 'right', paddingRight: 10, whiteSpace: 'nowrap' }}>2 / 3</span>} />}>
       <Titulo>Sentadilla con peso</Titulo>
       <span className="eti eti-10 eti-3">3 × 10 · CADA CUAL SU VARIANTE</span>
       <div style={{ paddingBottom: 20 }}>
@@ -145,18 +161,18 @@ export function EjercicioAbierto() {
   )
 }
 
-/** Registro 1 de 3: la cuenta. Primero la tecla de la plataforma (Google en Android, Apple en iOS). */
+/** Registro 1 de 2: la cuenta. Primero la tecla de la plataforma (Google en Android, Apple en iOS). */
 export function Cuenta() {
   const navegar = useNavigate()
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
   const seguir = () => navegar('/piloto/1/nivel')
   const teclas = [
-    <Tecla key="g" led="apagado" onClick={seguir} style={{ height: 56, justifyContent: 'center' }}>Continuar con Google</Tecla>,
-    <Tecla key="a" led="apagado" onClick={seguir} style={{ height: 56, justifyContent: 'center' }}>Continuar con Apple</Tecla>,
+    <Tecla key="g" onClick={seguir} style={{ height: 56, justifyContent: 'center' }}><span className="con-logo"><LogoGoogle />Continuar con Google</span></Tecla>,
+    <Tecla key="a" onClick={seguir} style={{ height: 56, justifyContent: 'center' }}><span className="con-logo"><LogoApple />Continuar con Apple</span></Tecla>,
   ]
   return (
     <Movil cabecera={<Cabecera atras={true} menu={false} titulo={<PasosRegistro actual={1} />} />}>
-      <span className="eti eti-10 eti-3">1 DE 3 · CUENTA</span>
+      <span className="eti eti-10 eti-3">1 DE 2 · CUENTA</span>
       <Titulo>Entra con un toque</Titulo>
       <Texto>Para guardar tu plan y avisarte. Sin teléfono y sin contraseñas.</Texto>
       {ios ? teclas.reverse() : teclas}
@@ -183,13 +199,13 @@ const NIVELES = [
   ['Élite', 'CROSSFIT'],
 ]
 
-/** Registro 2 de 3: el nivel con su nombre (R12). Al elegir pasa sola a la siguiente. */
+/** Registro 2 de 2: el nivel con su nombre (R12). Al elegir pasa sola: en grupo, a «Estás dentro»; en pareja, a «Tu sitio está guardado». */
 export function Nivel() {
   const navegar = useNavigate()
-  const { nivel, set } = usePiloto()
+  const { nivel, set, modo } = usePiloto()
   return (
     <Movil cabecera={<Cabecera atras={true} menu={false} titulo={<PasosRegistro actual={2} />} />}>
-      <span className="eti eti-10 eti-3">2 DE 3 · NIVEL</span>
+      <span className="eti eti-10 eti-3">2 DE 2 · NIVEL</span>
       <Titulo>¿Cómo estás hoy?</Titulo>
       <Texto>Hoy, no siempre. Lo puedes cambiar cuando quieras.</Texto>
       <div role="radiogroup" aria-label="Tu nivel hoy" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -205,7 +221,7 @@ export function Nivel() {
               onClick={() => {
                 suena.tecla()
                 set({ nivel: n })
-                setTimeout(() => navegar('/piloto/1/selfie'), 450)
+                setTimeout(() => navegar(modo === 'grupo' ? '/piloto/1/dentro' : '/piloto/1/sitio'), 450)
               }}
             >
               <Led color={on ? 'gente' : 'nivel'} />
@@ -219,137 +235,23 @@ export function Nivel() {
   )
 }
 
-/** Registro 3 de 3: el selfie. La cámara se usa de verdad pero nada sale del móvil (R1 del piloto). */
-export function Selfie() {
-  const navegar = useNavigate()
-  const grupo = usePiloto((s) => s.modo) === 'grupo'
-  const [fase, setFase] = useState<'listo' | 'cuenta' | 'hecha'>('listo')
-  const [quedan, setQuedan] = useState(3)
-  const video = useRef<HTMLVideoElement>(null)
-  const flujo = useRef<MediaStream | null>(null)
 
-  const parar = () => {
-    flujo.current?.getTracks().forEach((t) => t.stop())
-    flujo.current = null
-  }
-  useEffect(() => parar, [])
-
-  async function hacer() {
-    setFase('cuenta')
-    setQuedan(3)
-    try {
-      flujo.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
-      if (video.current) {
-        video.current.srcObject = flujo.current
-        await video.current.play().catch(() => undefined)
-      }
-    } catch {
-      /* sin cámara: seguimos con la silueta */
-    }
-  }
-  useEffect(() => {
-    if (fase !== 'cuenta') return
-    suena.clic()
-    const id = setTimeout(() => {
-      if (quedan > 1) return setQuedan((q) => q - 1)
-      video.current?.pause()
-      parar()
-      suena.acorde()
-      setQuedan(0)
-      setFase('hecha')
-    }, 1000)
-    return () => clearTimeout(id)
-  }, [fase, quedan])
-
-  const entrar = () => navegar('/piloto/1/dentro')
-  return (
-    <Movil
-      cabecera={<Cabecera atras={true} menu={false} titulo={<PasosRegistro actual={fase === 'hecha' ? 4 : 3} />} />}
-      pie={
-        fase === 'listo' ? (
-          <>
-            {grupo && <Tecla onClick={entrar}>Ahora no</Tecla>}
-            <Tecla variante="principal" onClick={hacer}>Hacer selfie</Tecla>
-          </>
-        ) : fase === 'cuenta' ? (
-          <Tecla variante="principal" disabled icono={<span />}>Sonríe…</Tecla>
-        ) : (
-          <>
-            <Tecla icono={<RotateCcw size={16} strokeWidth={1.5} />} onClick={hacer}>Repetir</Tecla>
-            <Tecla variante="principal" icono="check" onClick={entrar}>Entrar</Tecla>
-          </>
-        )
-      }
-    >
-      <span className="eti eti-10 eti-3">3 DE 3 · VERIFICACIÓN</span>
-      <Titulo>{grupo ? 'Un selfie, si quieres' : 'Comprobamos que eres tú'}</Titulo>
-      <Texto>
-        {grupo
-          ? `Con Lucía, que organiza el plan, no hace falta. Para quedar en pareja, sí. Solo lo ve el equipo de ${MARCA} y luego se borra.`
-          : `Un selfie de 3 segundos. Solo lo ve el equipo de ${MARCA}, para verificarte, y luego se borra. Nadie más lo verá nunca.`}
-      </Texto>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, paddingTop: 12 }}>
-        <div style={{ position: 'relative', width: 196, height: 196, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ position: 'absolute', inset: 0 }}>
-            {fase === 'cuenta' ? <AnilloCuenta total={3} quedan={quedan} diametro={196} luces={40} /> : <Anillo luces={40} diametro={196} encendida={() => true} etiqueta="" />}
-          </div>
-          <div className="selfie" style={{ position: 'absolute', top: 20, left: 20 }}>
-            <video ref={video} muted playsInline style={{ display: fase === 'listo' ? 'none' : 'block' }} />
-            {fase === 'listo' && <User size={64} strokeWidth={1.5} aria-hidden />}
-            {fase === 'cuenta' && <span className="cifra">{quedan}</span>}
-          </div>
-        </div>
-        <span className="eti eti-10">{fase === 'hecha' ? 'FOTO LISTA · LA REVISAMOS ANTES DEL VIERNES' : 'NADIE MÁS LO VE'}</span>
-      </div>
-    </Movil>
-  )
-}
-
-function calendario() {
-  const ics = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${MARCA}//Piloto//ES`, 'BEGIN:VEVENT',
-    'UID:piloto-fuerza@movi', 'DTSTART:20261127T070000Z', 'DTEND:20261127T073000Z',
-    'SUMMARY:Fuerza en las máquinas con Ana', 'LOCATION:Junto al cartel de las máquinas · Dehesa',
-    'END:VEVENT', 'END:VCALENDAR',
-  ].join('\r\n')
-  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'fuerza-con-ana.ics'
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 2000)
-}
-
-/** Estás dentro. El punto exacto y su foto aparecen al apuntarte (C4 de conexión). */
+/** Estás dentro (grupo, clase o sesión municipal: sin comprobar la identidad). El anillo se enciende entero con el acorde. */
 export function Dentro() {
-  const grupo = usePiloto((s) => s.modo) === 'grupo'
   return (
     <Movil
       cabecera={<Cabecera atras="/piloto/1/cerca" menu={false} titulo="VOLVER A CERCA" />}
-      pie={
-        <>
-          <Tecla led="gente">Grabar mi saludo · 20 s</Tecla>
-          <Tecla variante="principal" icono="check" onClick={calendario}>Añadir al calendario</Tecla>
-        </>
-      }
+      pie={<Tecla variante="principal" icono="check" onClick={calendario}>Añadir al calendario</Tecla>}
     >
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center', paddingTop: 12 }}>
-        <Anillo luces={40} diametro={180} encendida={() => true} naranja={[0]} etiqueta={grupo ? 'Hoy a las 16:30' : 'Viernes a las 8:00'}>
-          <span className="eti eti-10 eti-3">{grupo ? 'HOY' : 'VIE'}</span>
-          <span className="cifra" style={{ fontSize: 50 }}>{grupo ? '16:30' : '8:00'}</span>
-        </Anillo>
+        <AnilloEncendido etiqueta="Hoy a las 16:30">
+          <span className="eti eti-10 eti-3">HOY</span>
+          <span className="cifra" style={{ fontSize: 50 }}>16:30</span>
+        </AnilloEncendido>
         <Titulo>Estás dentro.</Titulo>
-        <Texto>
-          {grupo ? 'Lucía te espera hoy a las 16:30, al empezar el camino de la Dehesa de Navalcarbón.' : 'Ana te espera el viernes a las 8:00, junto al cartel de las máquinas.'}
-        </Texto>
+        <Texto>Lucía te espera hoy a las 16:30, al empezar el camino de la Dehesa de Navalcarbón.</Texto>
       </div>
-      <PuntoExacto sitio={grupo ? 'Inicio del camino' : 'Junto al cartel de las máquinas'} detalle={grupo ? 'DEHESA DE NAVALCARBÓN · 8 MIN ANDANDO' : 'DEHESA · 6 MIN ANDANDO'} />
-      {!grupo && (
-        <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Led color="tiempo" tam={7} />
-          <span style={{ fontSize: 15 }}>Te avisamos cuando tu foto esté verificada</span>
-        </div>
-      )}
+      <PuntoExacto sitio="Inicio del camino" detalle="DEHESA · 8 MIN ANDANDO" />
     </Movil>
   )
 }

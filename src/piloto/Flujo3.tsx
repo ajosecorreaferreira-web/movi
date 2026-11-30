@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Play } from 'lucide-react'
 import { AnilloFin, FiguraLuces, Interruptor, Led, Onda, POSES, decir, suena, Tecla, useMovimientoReducido } from '@/ds'
-import { encuadrar, type Pose } from '@/ds/figura'
+import { encuadrar, fotogramaAlPorcentaje, type Pose } from '@/ds/figura'
 import { PROVISIONALES } from '@/ds/provisionales'
 import { usePiloto } from './estado'
 import { ENTRENO_PAREJA } from './datos'
@@ -10,6 +10,8 @@ import { Cabecera, Movil, Texto, Titulo } from './ui'
 
 const lado = POSES.sentadilla_lado
 const ENCUADRE = encuadrar(lado, 150, 170)
+/** «A la silla»: el 55 % de la bajada (R14 de Instrumento, variante de Ana). */
+const SILLA = fotogramaAlPorcentaje(lado, 0.55)
 
 /** Cuenta atrás en segundos; se para con `pausada`. */
 function useCuenta(desde: number, pausada = false, alAcabar?: () => void) {
@@ -51,7 +53,7 @@ function PantallaEntreno({ cifra, meta, figuras, pausada, etiqueta }: { cifra: s
         {figuras.map((f) => (
           <div key={f.nombre} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 1 }}>
             {f.pose === lado ? (
-              <FiguraLuces pose={lado} modo="bucle" pausada={pausada || f.quieta} ancho={150} alto={170} encuadre={ENCUADRE} silla={f.silla} profundidad={f.silla ? 0.55 : undefined} fotograma={f.silla && (pausada || f.quieta) ? 18 : undefined} />
+              <FiguraLuces pose={lado} modo="bucle" pausada={pausada || f.quieta} ancho={150} alto={170} encuadre={ENCUADRE} silla={f.silla} profundidad={f.silla ? 0.55 : undefined} fotograma={f.silla && (pausada || f.quieta) ? SILLA : undefined} />
             ) : (
               <FiguraLuces pose={f.pose} ancho={150} alto={170} espejo={f.espejo} etiqueta={`${f.nombre} (pose provisional)`} />
             )}

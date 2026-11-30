@@ -7,7 +7,7 @@ Repo: github.com/ajosecorreaferreira-web/movi · Despliegue: Vercel (una preview
 
 La marca vive en una sola constante: `MARCA` en `src/lib/marca.ts` (hoy «Movi»). El cambio a «Compás» será esa línea, cuando José confirme marca y dominio. Nunca escribas el nombre a mano en el código.
 
-## Estado (2026-11-29)
+## Estado (2026-11-30)
 - Migración a **Instrumento** en curso (rama `feat/ds-instrumento`).
 - Todo lo anterior (estilo Amanecer, shadcn, Plus Jakarta, las 25 pantallas viejas) está en la etiqueta **`antes-de-instrumento`**. Docs y specs históricos, en `docs/archivo/`.
 - Rutas: `/` (web de la lista de espera), `/gracias`, `/privacidad`, `/aviso-legal`, `/ds` (el DS en código) y `/piloto/<flujo>/<pantalla>` (el piloto; panel de demo con `?demo` o tres toques en el título).
@@ -15,9 +15,9 @@ La marca vive en una sola constante: `MARCA` en `src/lib/marca.ts` (hoy «Movi»
 
 | Pieza | Spec |
 |---|---|
-| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.14) |
-| Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.10) |
-| Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.8) |
+| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.16) |
+| Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.11) |
+| Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.9) |
 | Web de la lista de espera | `specs/web-lista/spec.md` |
 | Piloto en el móvil | `specs/prototipo-piloto/spec.md` |
 | Producto | `specs/foundations/producto.md` |

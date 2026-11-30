@@ -1,7 +1,8 @@
 /**
  * Lógica de C · Figura de luces (R16, R21 y R24 de Instrumento; poses de specs/workout-engine.md).
- * Los JSON traen 90 fotogramas a 30 fps con 33 puntos normalizados (MediaPipe Pose Landmarker).
- * De lado se dibuja el costado cercano; de frente, los dos. Mismo algoritmo que tools/poses/figura_svg.py.
+ * Poses en formato 2 (tools/poses/preprocesar.py): suavizadas, huesos rígidos, pies fijos, lado cercano
+ * decidido una vez y un número fijo de luces por hueso. Entre fotogramas, Catmull-Rom.
+ * Punto de partida: panel «Propuesta» de design/instrumento/referencia/muneco-fluido.html.
  */
 
 export type Punto = readonly [number, number]
@@ -16,64 +17,116 @@ export type Pose = {
   clave?: number[]
   /** Pose dibujada a mano hasta el rodaje. */
   provisional?: boolean
+  /** Formato 2 (preprocesada). Las provisionales no lo traen y se preparan al vuelo. */
+  formato?: number
+  ladoCercano?: 0 | 1
+  piesFijos?: boolean
+  /** [a, b, tramos]: luces fijas por hueso. 33 = centro de los hombros, 34 = centro de las caderas. */
+  huesos?: [number, number, number][]
+  cabeza?: number[][]
 }
 
 export type Modo = 'quieta' | 'una_repeticion' | 'bucle'
 
-const I = {
-  hombro: [11, 12],
-  codo: [13, 14],
-  mun: [15, 16],
-  cad: [23, 24],
-  rod: [25, 26],
-  tob: [27, 28],
-  talon: [29, 30],
-  pie: [31, 32],
-} as const
-const HUESOS = [
-  ['hombro', 'codo'],
-  ['codo', 'mun'],
-  ['cad', 'rod'],
-  ['rod', 'tob'],
-  ['tob', 'pie'],
-  ['talon', 'pie'],
-] as const
+/** Torsos entre dos luces (la misma que en tools/poses/preprocesar.py). */
+export const SEPARACION = 0.17
 
-/**
- * Fotograma que toca en el instante `ms` (velocidad 0,5 = cámara lenta).
- * - bucle: da vueltas.
- * - una_repeticion: avanza y se para en el fotograma clave (abajo).
- * - quieta: siempre el fotograma clave.
- */
-export function fotogramaEn(pose: Pose, ms: number, modo: Modo, velocidad = 1): number {
+const I = { hombro: [11, 12], codo: [13, 14], mun: [15, 16], cad: [23, 24], rod: [25, 26], tob: [27, 28], talon: [29, 30], pie: [31, 32] } as const
+
+/** Lo que hace falta para dibujar, calculado una vez por pose. */
+export type Preparada = {
+  pose: Pose
+  lado: boolean
+  cerca: 0 | 1
+  F: Punto[][]
+  cabeza: Punto[]
+  huesos: [number, number, number][]
+  juntas: number[]
+  clave: number[]
+}
+
+const cache = new WeakMap<Pose, Preparada>()
+
+const medio = (f: readonly Punto[], a: number, b: number): Punto => [(f[a][0] + f[b][0]) / 2, (f[a][1] + f[b][1]) / 2]
+const mediana = (v: number[]) => [...v].sort((x, y) => x - y)[Math.floor(v.length / 2)]
+const dist = (a: Punto, b: Punto) => Math.hypot(a[0] - b[0], a[1] - b[1])
+
+function punto(f: readonly Punto[], j: number): Punto {
+  return j === 33 ? medio(f, 11, 12) : j === 34 ? medio(f, 23, 24) : f[j]
+}
+
+/** Prepara una pose: lee el formato 2 o, para las provisionales, lo calcula al vuelo (sin suavizar). */
+export function preparar(pose: Pose): Preparada {
+  const hecha = cache.get(pose)
+  if (hecha) return hecha
+  const lado = pose.vista === 'lado'
   const n = pose.fotogramas.length
-  if (modo === 'quieta') return pose.fotogramaClave
-  const f = Math.floor(((Math.max(0, ms) * velocidad) / pose.duracionMs) * n)
-  if (modo === 'una_repeticion') return Math.min(f, pose.fotogramaClave)
-  return f % n
+  const cerca = (pose.ladoCercano ?? (pose.fotogramas.reduce((s, f) => s + f[11][2] - f[12][2], 0) / n < 0 ? 0 : 1)) as 0 | 1
+  const F = pose.fotogramas.map((f) => f.map((p) => [p[0], p[1]] as Punto))
+  const cabeza = pose.cabeza?.map((c) => [c[0], c[1]] as Punto) ?? F.map((f) => [(f[0][0] + f[7][0] + f[8][0]) / 3, (f[0][1] + f[7][1] + f[8][1]) / 3] as Punto)
+  let huesos = pose.huesos
+  if (!huesos) {
+    const pares: [number, number][] = []
+    for (const e of lado ? [cerca] : [0, 1]) {
+      for (const [a, b] of [['hombro', 'codo'], ['codo', 'mun'], ['cad', 'rod'], ['rod', 'tob'], ['talon', 'pie']] as const) pares.push([I[a][e], I[b][e]])
+    }
+    if (lado) pares.push([I.cad[cerca], I.hombro[cerca]])
+    else pares.push([11, 12], [23, 24], [34, 33])
+    huesos = pares.map(([a, b]) => [a, b, Math.max(1, Math.round(mediana(F.map((f) => dist(punto(f, a), punto(f, b)))) / SEPARACION))])
+  }
+  const clave = pose.clave ?? (lado ? [I.rod[cerca]] : [25, 26])
+  const juntas = [...new Set(huesos.flatMap(([a, b]) => [a, b]))].filter((j) => !clave.includes(j))
+  const p: Preparada = { pose, lado, cerca, F, cabeza, huesos, juntas, clave }
+  cache.set(pose, p)
+  return p
+}
+
+const cr = (p0: number, p1: number, p2: number, p3: number, t: number) => {
+  const t2 = t * t, t3 = t2 * t
+  return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3)
+}
+
+/** Fotograma en la posición `x` (fraccionaria, con vuelta): Catmull-Rom entre los cuatro vecinos. */
+export function muestra(P: Preparada, x: number): { g: Punto[]; cabeza: Punto } {
+  const N = P.F.length
+  if (N === 1) return { g: P.F[0], cabeza: P.cabeza[0] }
+  const i = Math.floor(x), t = x - i
+  const id = (k: number) => ((k % N) + N) % N
+  const [a, b, c, d] = [id(i - 1), id(i), id(i + 1), id(i + 2)]
+  const mezcla = (L: Punto[]) => [cr(L[a][0], L[b][0], L[c][0], L[d][0], t), cr(L[a][1], L[b][1], L[c][1], L[d][1], t)] as Punto
+  const g = P.F[0].map((_, j) => mezcla(P.F.map((f) => f[j])))
+  return { g, cabeza: mezcla(P.cabeza) }
+}
+
+/** Instante → posición en fotogramas (fraccionaria). Velocidad 0,5 = cámara lenta. */
+export function posicionEn(pose: Pose, ms: number, modo: Modo, velocidad = 1): { x: number; terminada: boolean } {
+  const N = pose.fotogramas.length
+  const kf = pose.fotogramaClave
+  if (modo === 'quieta' || N === 1) return { x: kf, terminada: true }
+  const u = (Math.max(0, ms) * velocidad) / pose.duracionMs
+  if (modo === 'bucle') return { x: (u * N) % N, terminada: false }
+  // una_repeticion: de la pose clave al final, del principio a la pose clave, y para ahí (frena sola).
+  if (u >= 1) return { x: kf, terminada: true }
+  return { x: (kf + u * N) % N, terminada: false }
 }
 
 /**
- * Bucle que solo baja hasta `profundidad` (0..1) de la bajada: la variante «a la silla» en pareja
- * va al mismo ritmo pero se queda en el 55 %. Baja con los fotogramas de bajada y sube con los mismos al revés.
+ * Bucle que solo baja hasta `profundidad` (0..1) de la bajada: «a la silla» en pareja va al mismo ritmo
+ * pero se queda en el 55 %. Baja con la bajada y sube con los mismos fotogramas al revés. Continuo.
  */
-export function fotogramaParcial(pose: Pose, ms: number, profundidad: number, velocidad = 1): number {
-  const n = pose.fotogramas.length
+export function posicionParcial(pose: Pose, ms: number, profundidad: number, velocidad = 1): number {
+  const N = pose.fotogramas.length
   const c = Math.max(1, pose.fotogramaClave)
-  const f = Math.floor(((Math.max(0, ms) * velocidad) / pose.duracionMs) * n) % n
+  const f = ((((Math.max(0, ms) * velocidad) / pose.duracionMs) * N) % N + N) % N
   const fondo = fotogramaAlPorcentaje(pose, profundidad)
-  if (f <= c) return Math.round((f / c) * fondo)
-  return Math.round(fondo * (1 - (f - c) / (n - c)))
+  return f <= c ? (f / c) * fondo : fondo * (1 - (f - c) / (N - c))
 }
 
 function alturaCadera(fr: number[][]): number {
   return (fr[23][1] + fr[24][1]) / 2
 }
 
-/**
- * Fotograma de la bajada en el que la cadera ha recorrido `porcentaje` del camino
- * hasta el fotograma clave. En pareja, «a la silla» usa el 55 % (fotograma 18 en lado_v2).
- */
+/** Fotograma de la bajada en el que la cadera ha recorrido `porcentaje` del camino hasta la pose clave. */
 export function fotogramaAlPorcentaje(pose: Pose, porcentaje: number): number {
   const fr = pose.fotogramas
   const h0 = alturaCadera(fr[0])
@@ -88,54 +141,59 @@ export function fotogramaAlPorcentaje(pose: Pose, porcentaje: number): number {
 
 export type Encuadre = { esc: number; ox: number; oy: number; suelo: number; ancho: number }
 
-/**
- * Escala y desplazamiento para que todos los fotogramas quepan en ancho × alto con un margen,
- * con los pies en el suelo. La misma para todo el clip: el muñeco no «respira».
- */
+/** Escala y desplazamiento para que todo el clip quepa con un margen, con los pies en el suelo. El muñeco no «respira». */
 export function encuadrar(pose: Pose, ancho: number, alto: number, margen = 0.08): Encuadre {
+  const P = preparar(pose)
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
-  for (const fr of pose.fotogramas) for (const p of fr) {
+  const mira = (p: Punto) => {
     if (p[0] < x0) x0 = p[0]
     if (p[0] > x1) x1 = p[0]
     if (p[1] < y0) y0 = p[1]
     if (p[1] > y1) y1 = p[1]
   }
+  P.F.forEach((f, i) => {
+    for (const [a, b] of P.huesos) {
+      mira(punto(f, a))
+      mira(punto(f, b))
+    }
+    const c = P.cabeza[i]
+    mira([c[0], c[1] - 0.22])
+    mira([c[0] - 0.22, c[1]])
+    mira([c[0] + 0.22, c[1]])
+  })
   const mx = ancho * margen, my = alto * margen
-  const esc = Math.min((ancho - 2 * mx) / (x1 - x0), (alto - 2 * my) / (y1 - y0))
+  const esc = Math.min((ancho - 2 * mx) / (x1 - x0 || 1), (alto - 2 * my) / (y1 - y0 || 1))
   const ox = ancho / 2 - ((x0 + x1) / 2) * esc
   const oy = alto - my - y1 * esc
   return { esc, ox, oy, suelo: alto - my + 4, ancho }
 }
 
-export type Figura = { luces: Punto[]; clave: Punto[]; cabeza: { c: Punto; r: number }; cadera: Punto }
+export type Figura = { luces: Punto[]; juntas: Punto[]; clave: Punto[]; cabeza: Punto[]; cadera: Punto }
 
-/** Puntos de luz de un fotograma: huesos muestreados cada `paso` px, cabeza de 12 luces y articulación clave. */
-export function figura(pose: Pose, fi: number, e: Encuadre, paso: number, espejo = false): Figura {
-  const F = pose.fotogramas[Math.max(0, Math.min(pose.fotogramas.length - 1, fi))]
-  const cx = (x: number) => (espejo ? e.ancho - (e.ox + x * e.esc) : e.ox + x * e.esc)
-  const P = (i: number): Punto => [cx(F[i][0]), e.oy + F[i][1] * e.esc]
-  const lado = pose.vista === 'lado'
-  const cerca = F[11][2] < F[12][2] ? 0 : 1
+/**
+ * Las luces de la figura en la posición `x`. Cada hueso tiene siempre las mismas luces, en posiciones fijas
+ * a lo largo de él (viajan con el hueso). `escala` < 1 reparte menos luces (miniaturas), igual en todo el clip.
+ */
+export function figura(pose: Pose, x: number, e: Encuadre, escala = 1, espejo = false): Figura {
+  const P = preparar(pose)
+  const { g, cabeza } = muestra(P, x)
+  const px = (p: Punto): Punto => [espejo ? e.ancho - (e.ox + p[0] * e.esc) : e.ox + p[0] * e.esc, e.oy + p[1] * e.esc]
   const luces: Punto[] = []
-  const hueso = (A: Punto, B: Punto) => {
-    const L = Math.hypot(B[0] - A[0], B[1] - A[1])
-    const k = Math.max(1, Math.round(L / paso))
-    for (let i = 0; i <= k; i++) luces.push([A[0] + ((B[0] - A[0]) * i) / k, A[1] + ((B[1] - A[1]) * i) / k])
+  for (const [a, b, n0] of P.huesos) {
+    const n = Math.max(1, Math.round(n0 * escala))
+    const A = px(punto(g, a)), B = px(punto(g, b))
+    for (let k = 1; k < n; k++) luces.push([A[0] + ((B[0] - A[0]) * k) / n, A[1] + ((B[1] - A[1]) * k) / n])
   }
-  for (const s of lado ? [cerca] : [0, 1]) for (const [a, b] of HUESOS) hueso(P(I[a][s]), P(I[b][s]))
-  if (!lado) {
-    hueso(P(11), P(12))
-    hueso(P(23), P(24))
-  }
-  const mh: Punto = [(P(11)[0] + P(12)[0]) / 2, (P(11)[1] + P(12)[1]) / 2]
-  const mc: Punto = [(P(23)[0] + P(24)[0]) / 2, (P(23)[1] + P(24)[1]) / 2]
-  hueso(mh, mc)
-  const c: Punto = [(P(7)[0] + P(8)[0] + P(0)[0]) / 3, (P(7)[1] + P(8)[1] + P(0)[1]) / 3]
-  const r = 0.2 * e.esc
-  for (let i = 0; i < 12; i++) luces.push([c[0] + r * Math.cos((i * Math.PI) / 6), c[1] + r * Math.sin((i * Math.PI) / 6)])
-  // Quita luces casi superpuestas.
-  const limpias: Punto[] = []
-  for (const p of luces) if (limpias.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > paso * 0.5)) limpias.push(p)
-  const clave = (pose.clave ?? (lado ? [I.rod[cerca]] : [25, 26])).map(P)
-  return { luces: limpias, clave, cabeza: { c, r }, cadera: mc }
+  const juntas = P.juntas.map((j) => px(punto(g, j)))
+  const clave = P.clave.map((j) => px(punto(g, j)))
+  const c = px(cabeza), r = 0.19 * e.esc
+  const nc = Math.max(6, Math.round(10 * Math.min(1, escala * 1.2)))
+  const anillo: Punto[] = Array.from({ length: nc }, (_, k) => [c[0] + r * Math.cos((k * 2 * Math.PI) / nc), c[1] + r * Math.sin((k * 2 * Math.PI) / nc)] as Punto)
+  const cadera = px(P.lado ? g[I.cad[P.cerca]] : medio(g, 23, 24))
+  return { luces, juntas, clave, cabeza: anillo, cadera }
+}
+
+/** Número total de luces (constante en todo el clip: ninguna aparece ni desaparece). */
+export function cuentaLuces(f: Figura): number {
+  return f.luces.length + f.juntas.length + f.clave.length + f.cabeza.length
 }

@@ -1,0 +1,171 @@
+"""Pose cruda (formato 1, salida de extraer_pose.py) → pose para dibujar (formato 2).
+
+Uso:
+  python3 preprocesar.py crudas/lado_v2.pose.json lado_v2.pose.json --pies-fijos
+  (rutas relativas a design/instrumento/poses/)
+
+Formato 2 (specs/workout-engine.md, «Figura de luces»):
+  - Suavizado temporal gaussiano (sigma 1,6 fotogramas) de x, y, z.
+  - `ladoCercano` decidido UNA vez por pose: media de z de los hombros (0 = izquierdo, 1 = derecho).
+  - `piesFijos`: tobillo, talón y punta clavados a su mediana (sentadilla, zancada estática, remo de pie).
+  - Huesos rígidos con su longitud mediana. De lado, la rodilla por IK de dos huesos, del mismo lado que
+    en la pose clave. Codo y muñeca desde el hombro, conservando la dirección. Tronco y cuello rígidos.
+  - `cabeza`: centro de la cabeza por fotograma.
+  - `huesos`: [a, b, n] con un número FIJO de puntos por hueso (n tramos; 1 luz cada 0,17 torsos).
+    33 = centro de los hombros, 34 = centro de las caderas (puntos virtuales).
+Mismo algoritmo que el panel «Propuesta» de design/instrumento/referencia/muneco-fluido.html.
+"""
+import argparse, json, math, os
+
+FORMATO = 2
+SIGMA = 1.6
+SEPARACION = 0.17  # torsos entre luces
+L = {'hombro': (11, 12), 'codo': (13, 14), 'muneca': (15, 16), 'cadera': (23, 24), 'rodilla': (25, 26),
+     'tobillo': (27, 28), 'talon': (29, 30), 'punta': (31, 32)}
+DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'design', 'instrumento', 'poses')
+
+
+def med(v):
+    b = sorted(v)
+    return b[len(b) // 2]
+
+
+def dist(a, b):
+    return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+def hacia(a, b, largo):
+    d = dist(a, b) or 1
+    return [a[0] + (b[0] - a[0]) / d * largo, a[1] + (b[1] - a[1]) / d * largo]
+
+
+def medio(f, a, b):
+    return [(f[a][0] + f[b][0]) / 2, (f[a][1] + f[b][1]) / 2]
+
+
+def suavizar(F, sigma=SIGMA):
+    n, j, r = len(F), len(F[0]), math.ceil(sigma * 3)
+    w = [math.exp(-k * k / (2 * sigma * sigma)) for k in range(-r, r + 1)]
+    out = []
+    for i in range(n):
+        fr = []
+        for p in range(j):
+            v = []
+            for c in range(3):
+                s = ws = 0.0
+                for k in range(-r, r + 1):
+                    t = min(n - 1, max(0, i + k))
+                    s += F[t][p][c] * w[k + r]
+                    ws += w[k + r]
+                v.append(s / ws)
+            fr.append(v)
+        out.append(fr)
+    return out
+
+
+def ik(H, A, Lm, Lt, signo):
+    """Rodilla por IK de dos huesos: muslo Lm desde la cadera H, tibia Lt hasta el tobillo A, en el lado `signo`."""
+    d0 = dist(H, A) or 1e-6
+    d = min(Lm + Lt - 1e-3, max(abs(Lm - Lt) + 1e-3, d0))
+    ux, uy = (A[0] - H[0]) / d0, (A[1] - H[1]) / d0
+    a = (Lm * Lm - Lt * Lt + d * d) / (2 * d)
+    h = math.sqrt(max(0.0, Lm * Lm - a * a))
+    px, py = H[0] + ux * a, H[1] + uy * a
+    k1, k2 = [px - uy * h, py + ux * h], [px + uy * h, py - ux * h]
+    cruz = lambda k: (A[0] - H[0]) * (k[1] - H[1]) - (A[1] - H[1]) * (k[0] - H[0])
+    return k1 if (1 if cruz(k1) >= 0 else -1) == signo else k2
+
+
+def preprocesar(pose, pies_fijos):
+    lado = pose['vista'] == 'lado'
+    crudo = pose['fotogramas']
+    F0 = suavizar(crudo)
+    n = len(F0)
+    z = [sum(f[11 + e][2] for f in crudo) / n for e in (0, 1)]
+    cerca = 0 if z[0] < z[1] else 1
+    lados = [cerca] if lado else [0, 1]
+    kf = pose['fotogramaClave']
+
+    fijo = {}
+    if pies_fijos:
+        for e in (0, 1):
+            for k in ('tobillo', 'talon', 'punta'):
+                j = L[k][e]
+                fijo[j] = [med([f[j][c] for f in F0]) for c in range(3)]
+
+    largo = lambda a, b: med([dist(f[a], f[b]) for f in F0])
+    cab = lambda f: [(f[0][0] + f[7][0] + f[8][0]) / 3, (f[0][1] + f[7][1] + f[8][1]) / 3]
+    cad0 = lambda f: f[L['cadera'][cerca]][:2] if lado else medio(f, 23, 24)
+    hom0 = lambda f: f[L['hombro'][cerca]][:2] if lado else medio(f, 11, 12)
+    lon = {}
+    for e in lados:
+        lon[('muslo', e)] = largo(L['cadera'][e], L['rodilla'][e])
+        lon[('tibia', e)] = largo(L['rodilla'][e], L['tobillo'][e])
+        lon[('brazo', e)] = largo(L['hombro'][e], L['codo'][e])
+        lon[('ante', e)] = largo(L['codo'][e], L['muneca'][e])
+    tronco = med([dist(cad0(f), hom0(f)) for f in F0])
+    cuello = max(0.34, med([dist(hom0(f), cab(f)) for f in F0]))
+    signo = {}
+    for e in lados:
+        H, A, K = F0[kf][L['cadera'][e]], F0[kf][L['tobillo'][e]], F0[kf][L['rodilla'][e]]
+        s = (A[0] - H[0]) * (K[1] - H[1]) - (A[1] - H[1]) * (K[0] - H[0])
+        signo[e] = 1 if s >= 0 else -1
+
+    F, cabezas = [], []
+    for f in F0:
+        g = [list(p) for p in f]
+        for j, v in fijo.items():
+            g[j] = list(v)
+        Hm, S0 = cad0(f), hom0(f)
+        Sm = hacia(Hm, S0, tronco)
+        dS = [Sm[0] - S0[0], Sm[1] - S0[1]]
+        for e in lados:
+            jh, jc, jm = L['hombro'][e], L['codo'][e], L['muneca'][e]
+            g[jh][:2] = Sm if lado else [f[jh][0] + dS[0], f[jh][1] + dS[1]]
+            if lado:
+                g[L['rodilla'][e]][:2] = ik(f[L['cadera'][e]], g[L['tobillo'][e]], lon[('muslo', e)], lon[('tibia', e)], signo[e])
+            g[jc][:2] = hacia(g[jh], f[jc], lon[('brazo', e)])
+            mov = [f[jm][0] + g[jc][0] - f[jc][0], f[jm][1] + g[jc][1] - f[jc][1]]
+            g[jm][:2] = hacia(g[jc], mov, lon[('ante', e)])
+        cabezas.append(hacia(Sm if lado else medio(g, 11, 12), cab(f), cuello))
+        F.append(g)
+
+    def tramos(a, b):
+        P = lambda f, j: medio(f, 11, 12) if j == 33 else medio(f, 23, 24) if j == 34 else f[j]
+        return max(1, round(med([dist(P(f, a), P(f, b)) for f in F]) / SEPARACION))
+
+    pares = []
+    for e in lados:
+        for A, B in (('hombro', 'codo'), ('codo', 'muneca'), ('cadera', 'rodilla'), ('rodilla', 'tobillo'), ('talon', 'punta')):
+            pares.append((L[A][e], L[B][e]))
+    if lado:
+        pares.append((L['cadera'][cerca], L['hombro'][cerca]))
+    else:
+        pares += [(11, 12), (23, 24), (34, 33)]
+    huesos = [[a, b, tramos(a, b)] for a, b in pares]
+
+    r4 = lambda v: round(v, 4)
+    out = {k: v for k, v in pose.items() if k != 'fotogramas'}
+    out.update({
+        'formato': FORMATO,
+        'ladoCercano': cerca,
+        'piesFijos': bool(pies_fijos),
+        'suavizado': {'sigma': SIGMA},
+        'separacion': SEPARACION,
+        'huesos': huesos,
+        'cabeza': [[r4(c[0]), r4(c[1])] for c in cabezas],
+        'fotogramas': [[[r4(v) for v in p[:3]] for p in f] for f in F],
+    })
+    return out
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('entrada')
+    ap.add_argument('salida')
+    ap.add_argument('--pies-fijos', action='store_true', help='sentadilla, zancada estática, remo de pie')
+    a = ap.parse_args()
+    ruta = lambda p: p if os.path.isabs(p) else os.path.join(DIR, p)
+    pose = json.load(open(ruta(a.entrada)))
+    json.dump(preprocesar(pose, a.pies_fijos), open(ruta(a.salida), 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('ok', a.salida)

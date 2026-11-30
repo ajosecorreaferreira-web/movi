@@ -10,16 +10,16 @@ import { AvisoMovil, Cabecera, Etiqueta, Lugar, MenuPuntos, Movil, PuntoExacto, 
 const fuerza = PLANES.find((p) => p.id === 'fuerza')!
 const caminata = PLANES.find((p) => p.id === 'caminata')!
 
-/** 01 · Foto verificada (aviso). */
-export function Verificada() {
+/** 01 · Identidad comprobada (aviso). */
+export function Comprobada() {
   const navegar = useNavigate()
   return (
-    <Movil aviso={<AvisoMovil cuando={`${MARCA.toUpperCase()} · AHORA`}>Tu foto está verificada. Ya puedes quedar en pareja.</AvisoMovil>} pie={<Tecla variante="principal" onClick={() => navegar('/piloto/2/proximo')}>Ver mi plan</Tecla>}>
+    <Movil aviso={<AvisoMovil cuando={`${MARCA.toUpperCase()} · AHORA`}>Tu identidad está comprobada. Ya puedes quedar en pareja.</AvisoMovil>} pie={<Tecla variante="principal" onClick={() => navegar('/piloto/2/proximo')}>Ver mi plan</Tecla>}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center', paddingTop: 36 }}>
         <span className="inicial" style={{ width: 64, height: 64, fontSize: 18, borderRadius: 'var(--radio-modulo)' }}>TÚ</span>
-        <span className="eti" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Check size={14} strokeWidth={2} aria-hidden />FOTO VERIFICADA</span>
+        <span className="eti" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Check size={14} strokeWidth={2} aria-hidden />IDENTIDAD COMPROBADA</span>
         <Titulo>Ya está</Titulo>
-        <Texto>Ana solo ve «Foto verificada». Tu foto ya se ha borrado.</Texto>
+        <Texto>Ana solo ve «Identidad comprobada». Tu DNI y tu vídeo se borran a los 7 días.</Texto>
       </div>
       <div className="modulo">
         <Etiqueta led="tiempo">VIE · 8:00</Etiqueta>
@@ -30,7 +30,7 @@ export function Verificada() {
   )
 }
 
-/** 02 · Apuntarse con poco margen. */
+/** 02 · Apuntarse con poco margen: con menos de 12 h, se comprueba ahora y el sitio no se guarda sin comprobar (R27 de conexión). */
 export function PocoMargen() {
   const navegar = useNavigate()
   return (
@@ -39,7 +39,7 @@ export function PocoMargen() {
       pie={
         <>
           <Tecla onClick={() => navegar('/piloto/1/cerca')}>Ver planes en grupo</Tecla>
-          <Tecla variante="principal" onClick={() => navegar('/piloto/1/cuenta')}>Me apunto y me verifico</Tecla>
+          <Tecla variante="principal" style={{ letterSpacing: '0.06em', whiteSpace: 'nowrap' }} onClick={() => { usePiloto.getState().set({ pocoMargen: true }); navegar('/piloto/1/consentimiento') }}>Comprobar y apuntarme · 1 min</Tecla>
         </>
       }
     >
@@ -47,8 +47,8 @@ export function PocoMargen() {
       <span className="eti eti-10 eti-3">EN PAREJA · DEHESA · 8 MIN</span>
       <div className="modulo">
         <Etiqueta led="tiempo">ANTES DE APUNTARTE</Etiqueta>
-        <span style={{ fontSize: 17, lineHeight: 1.4 }}>Para quedar hoy en pareja necesitamos verificarte antes de las 11:00.</span>
-        <Texto tenue>El equipo revisa las fotos en 2 horas como máximo, de día. Si no llega a tiempo, os proponemos otro día.</Texto>
+        <span style={{ fontSize: 17, lineHeight: 1.4 }}>Para quedar hoy a solas, comprueba que eres tú ahora. Es 1 minuto.</span>
+        <Texto tenue>Tu sitio se guarda cuando termines. Ni {MARCA} ni Ana ven tu DNI ni tu cara.</Texto>
       </div>
     </Movil>
   )
@@ -73,20 +73,20 @@ export function Proximo() {
       <TarjetaPlan plan={fuerza} />
       <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', padding: '10px 14px' }}>
         <Check size={14} strokeWidth={2} aria-hidden />
-        <span className="eti">VERIFICACIÓN COMPLETA · CHAT ABIERTO</span>
+        <span className="eti">IDENTIDAD COMPROBADA · CHAT ABIERTO</span>
       </div>
     </Movil>
   )
 }
 
-/** 04 · Pospuesta por verificación. */
+/** 04 · Pospuesta por identidad (R27 de conexión). */
 export function Pospuesta() {
   const navegar = useNavigate()
   return (
     <Movil cabecera={<Cabecera atras={true} titulo="VIE · 8:00 · CON ANA" menu={false} />} pie={<Tecla variante="principal" icono="check" onClick={() => navegar('/piloto/2/chat')}>Aceptar el sábado</Tecla>}>
-      <Etiqueta led="tiempo">POSPUESTA POR VERIFICACIÓN</Etiqueta>
+      <Etiqueta led="tiempo">POSPUESTA POR IDENTIDAD</Etiqueta>
       <Titulo>Os proponemos otro día</Titulo>
-      <Texto>Aún estamos verificando una foto y el viernes no llegamos a tiempo.</Texto>
+      <Texto>Aún falta comprobar una identidad y el viernes no llegamos a tiempo.</Texto>
       <div className="modulo">
         <span className="eti eti-10 eti-3">OTRA HORA · PROPUESTA POR {MARCA.toUpperCase()}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 20 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-tiempo)' }} />Sábado · 9:00</span>
@@ -153,7 +153,7 @@ export function Chat() {
             <span style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left' }}>
               <span className="inicial" style={{ width: 32, height: 32, fontSize: 11 }}>A</span>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span className="eti">ANA · FOTO VERIFICADA</span>
+                <span className="eti">ANA · IDENTIDAD COMPROBADA</span>
                 <span className="eti eti-10 eti-3">VIE · 8:00 · DEHESA</span>
               </span>
             </span>

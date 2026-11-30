@@ -1,7 +1,9 @@
 # instrumento.md — El sistema visual de Movi
 
-**Versión:** 0.14
-**Fecha:** 2026-11-29
+**Versión:** 0.16
+**Fecha:** 2026-11-30
+**Cambios 0.16:** Figura de luces fluida (R21): poses en formato 2, interpolación, luces fijas por hueso, brillo y estela.
+**Cambios 0.15:** «IDENTIDAD COMPROBADA» sustituye a «FOTO VERIFICADA» (conexión 0.11).
 **Estado:** aprobada (dirección elegida por José)
 **Cambios 0.14:** el Interruptor marca la variante elegida como tecla enclavada (aluminio pulsado y LED naranja, R19), nunca en tinta; Figura de luces en pareja y con movimiento reducido con poses reales (el error típico sigue provisional); la reputación no presupone género («Foto verificada», «Acaba de llegar»).
 **Cambios 0.13:** foco sobre pantalla en luz de pantalla (R25); el Interruptor lleva los nombres de las variantes, nunca «más fácil».
@@ -134,7 +136,7 @@ Los títulos y el texto se escriben como en español: mayúscula inicial, el res
 | Tarjeta de ejercicio | `C · Tarjeta de ejercicio` | Cerrada: fila con el muñeco en miniatura, quieto en el fotograma clave, nombre, dosis en mono y chevron. Abierta: la pantalla negra entera es el muñeco grande, de lado; al abrir hace una repetición a su ritmo real y se para abajo; tocar la pantalla la repite («▶ OTRA VEZ»). Debajo: De lado · De frente como teclas enclavadas (R19 de Instrumento), la variante de cada persona con su nombre y Cámara lenta (repite a la mitad de velocidad). Aquí no hay onda | reposo (fotograma clave) · abierta (una repetición y parada) · cámara lenta |
 | Tarjeta perforada | `C · Tarjeta perforada` | Bono municipal para dos: instalación, las dos personas, 5 perforaciones (usadas en tinta, libres en línea) y la cara del QR para el acceso | 0, 3 y 5 sesiones usadas · cara del QR |
 | Sello | `C · Sello` | Cuadrado de función + nombre del sello en mono + recuento («PUNTUAL ×12»). Solo sellos positivos | un sello con su recuento |
-| Reputación | `C · Reputación` | Lo único público del perfil: foto verificada, sesiones hechas, personas que repiten y sellos. Nunca medias, estrellas ni comentarios. A una persona nueva no se le muestran ceros: «ACABA DE LLEGAR» y «FOTO VERIFICADA». Sin género: nunca «Verificada» ni «Nueva» (ver `docs/voice.md`) | con historial · acaba de llegar |
+| Reputación | `C · Reputación` | Lo único público del perfil: el sello «IDENTIDAD COMPROBADA» (solo si ha quedado en pareja), sesiones hechas, personas que repiten y sellos. Nunca medias, estrellas ni comentarios. A una persona nueva no se le muestran ceros: «ACABA DE LLEGAR» y, si la tiene, «IDENTIDAD COMPROBADA». Sin género: nunca «Verificada» ni «Nueva» (ver `docs/voice.md`) | con historial · acaba de llegar |
 | Chat | `CM · Chat` | Chat ligado a una quedada aceptada: burbujas de texto y de audio, respuestas rápidas en teclas, tarjeta de quedada (día, hora y punto Movi) y aviso si alguien intenta compartir el teléfono | burbuja de texto · burbuja de audio · respuesta rápida · tarjeta de quedada (propuesta, aceptada, otra hora) · aviso al compartir el teléfono |
 | Señal de encuentro | `C · Señal de encuentro` | Para reconocerse sin haberse visto la cara. Cuando las dos personas pulsan «Estoy aquí», los dos móviles encienden el mismo patrón en el anillo de 40 luces, suena el mismo acorde y vibran con el mismo ritmo (`navigator.vibrate` con el patrón de la quedada; también con movimiento reducido; donde no se puede vibrar, R10). Debajo, la pista opcional que deja cada una («Llevo un carrito azul») | esperando a la otra persona · las dos aquí (patrón compartido) · con pista |
 | Navegación | `CM · Navegación` | 4 destinos (Cerca · Entrenar · Mi gente · Yo), etiqueta mono siempre visible, LED naranja en el activo | 4 activos |
@@ -163,7 +165,7 @@ Los títulos y el texto se escriben como en español: mayúscula inicial, el res
 18. **R18 — Nada negativo en público.** Sellos y reputación solo en positivo; los avisos de problemas van por un canal privado.
 19. **R19 — Tecla enclavada.** La tinta es solo para la acción principal: una por pantalla, con LED y flecha. Una tecla que se queda elegida (día, franja, nivel, vista) va en `--color-aluminio-pulsado`, sin sombra y con su LED encendido en el color de su función: azul para tiempo, naranja para lo demás.
 20. **R20 — La onda es la sesión.** Solo en el plan y, en pequeño, durante el entreno. Nunca en la tarjeta de la lista.
-21. **R21 — El muñeco es el ejercicio.** Quieto en la lista, una repetición y parada en la tarjeta, en bucle durante el entreno.
+21. **R21 — El muñeco es el ejercicio.** Quieto en la lista, una repetición y parada en la tarjeta, en bucle durante el entreno. Se mueve con fluidez: poses en formato 2 (suavizadas, huesos rígidos, pies fijos cuando el ejercicio no los mueve, lado cercano decidido una vez), curvas Catmull-Rom entre fotogramas a la frecuencia de la pantalla y el mismo número de luces en cada hueso, siempre en el mismo sitio del hueso (ninguna aparece, desaparece ni resbala); juntas un 25 % más grandes. Brillo suave en cada luz (sprite prerenderizado) y una estela corta de fósforo; sin estela con movimiento reducido. «Una repetición» sale de la pose clave, hace el recorrido completo y vuelve a ella frenando sola. La variante «a la silla» de Ana usa el mismo sistema, al 55 % de la bajada.
 22. **R22 — Una pantalla, un dibujo.** La onda y el muñeco nunca comparten la misma pantalla negra.
 23. **R23 — Nada se mueve solo más de 5 s.** Lo que dura más se mueve porque la persona lo ha pedido o porque está entrenando (el bucle va con la serie y se para con PAUSA o al terminarla).
 24. **R24 — Movimiento reducido.** Con `prefers-reduced-motion`, todo queda en su fotograma clave y el cabezal de la onda salta de tramo en tramo.

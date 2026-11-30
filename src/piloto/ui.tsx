@@ -1,8 +1,8 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { Ban, Camera, ChevronLeft, Flag, MoreHorizontal, X } from 'lucide-react'
-import { Led, Navegacion, suena, type Destino } from '@/ds'
+import { Anillo, Led, Navegacion, suena, useMovimientoReducido, type Destino } from '@/ds'
 import { useDemo } from './demoEstado'
 
 /** Tres toques en el título abren el panel de demo (R4 del piloto). */
@@ -153,10 +153,11 @@ export function PuntoExacto({ sitio, detalle, grande }: { sitio: string; detalle
   )
 }
 
-export function PasosRegistro({ actual }: { actual: 1 | 2 | 3 | 4 }) {
+/** Registro en dos pasos: la cuenta y el nivel (R16 de conexión). */
+export function PasosRegistro({ actual }: { actual: 1 | 2 }) {
   return (
-    <span className="pasos-registro" aria-label={actual > 3 ? 'Registro completo' : `Paso ${actual} de 3`}>
-      {[1, 2, 3].map((i) => (
+    <span className="pasos-registro" aria-label={`Paso ${actual} de 2`}>
+      {[1, 2].map((i) => (
         <span key={i} className={i < actual ? 'hecho' : i === actual ? 'actual' : ''} />
       ))}
     </span>
@@ -179,5 +180,27 @@ export function Lugar({ children }: { children: ReactNode }) {
       <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-lugar)', flexShrink: 0 }} />
       {children}
     </span>
+  )
+}
+
+/**
+ * El anillo de 40 luces se enciende entero, en naranja, y suena el acorde (como el fin del entreno).
+ * Con movimiento reducido, aparece ya encendido (R24 de Instrumento).
+ */
+export function AnilloEncendido({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+  const reducido = useMovimientoReducido()
+  const [n, setN] = useState(reducido ? 40 : 0)
+  useEffect(() => {
+    if (n >= 40) return
+    const id = setTimeout(() => setN((v) => Math.min(40, v + 4)), 40)
+    return () => clearTimeout(id)
+  }, [n])
+  useEffect(() => {
+    if (n === 40) suena.acorde()
+  }, [n])
+  return (
+    <Anillo luces={40} diametro={180} encendida={(i) => i < n} naranja={Array.from({ length: n }, (_, i) => i)} etiqueta={etiqueta}>
+      {children}
+    </Anillo>
   )
 }

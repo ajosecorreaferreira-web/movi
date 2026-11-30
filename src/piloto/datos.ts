@@ -12,8 +12,8 @@ export type Plan = PlanResumen & {
 
 export const PLANES: Plan[] = [
   { id: 'caminata', dia: 0, hora: 16, cuando: 'HOY · 16:30', minutos: 8, titulo: 'Caminata por el pinar', sitio: 'Dehesa de Navalcarbón', gente: ['L', 'C'], extra: '+2 · ACTIVO', pose: PROVISIONALES.caminata, ruta: '/piloto/1/plan-grupo' },
-  { id: 'fuerza', dia: 1, hora: 8, cuando: 'VIE · 8:00', minutos: 6, titulo: 'Fuerza en las máquinas', sitio: 'Dehesa · gimnasio al aire libre', gente: ['A'], extra: 'CON ANA · EN FORMA', pose: POSES.sentadilla_lado, ruta: '/piloto/1/plan-pareja' },
-  { id: 'funcional', dia: 2, hora: 9, cuando: 'SÁB · 9:00', minutos: 12, titulo: 'Funcional con monitor municipal', sitio: 'Parque de Lisboa · gratis', gente: ['M'], extra: '+7 · EN MARCHA', pose: PROVISIONALES.plancha },
+  { id: 'fuerza', dia: 1, hora: 8, cuando: 'VIE · 8:00', minutos: 6, titulo: 'Fuerza en las máquinas', sitio: 'Dehesa · gimnasio al aire libre', gente: ['A'], extra: 'CON ANA · EN FORMA', etiqueta: 'IDENTIDAD COMPROBADA', etiquetaMarca: true, pose: POSES.sentadilla_lado, ruta: '/piloto/1/plan-pareja' },
+  { id: 'funcional', dia: 2, hora: 9, cuando: 'SÁB · 9:00', minutos: 12, titulo: 'Funcional municipal', sitio: 'Parque de Lisboa · gratis', etiqueta: 'CLASE GUIADA', gente: ['M'], extra: '+7 · EN MARCHA', pose: PROVISIONALES.plancha },
 ]
 
 export const ENTRENO_PAREJA: Tramo[] = [

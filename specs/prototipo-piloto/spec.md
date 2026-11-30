@@ -1,6 +1,7 @@
 # prototipo-piloto/spec.md — El piloto en el móvil
 
-**Versión:** 0.1 · **Fecha:** 2026-11-29 · **Estado:** borrador (pendiente de aprobar)
+**Versión:** 0.2 · **Fecha:** 2026-11-30
+**Cambios 0.2:** fuera el selfie; comprobación de identidad simulada (conexión v0.11) y nuevas opciones del panel de demo. · **Estado:** borrador (pendiente de aprobar)
 **Para qué:** que José pruebe en su móvil Android el ciclo completo (encontrar un plan, quedar, entrenar y repetir), con el ritmo, el sonido, la vibración y el muñeco reales. Después se usará para pruebas de uso con 5 personas del perfil principal, antes del piloto del 7 de enero.
 
 ---
@@ -15,7 +16,7 @@ Una PWA instalable que recorre las pantallas de Paper «Piloto 1» a «Piloto 4�
 
 | Flujo | Pantallas (Paper) | Qué es real | Qué se simula |
 |---|---|---|---|
-| 1 · Primera interacción | Cerca (los tres estados), selector de cuándo, plan en pareja y en grupo, ejercicio abierto, cuenta, nivel, verificación, Estás dentro | Selector con sonido, muñeco real, onda, cámara del selfie (`getUserMedia`, sin subir nada) | Google/Apple (la tecla da paso sin más) y la revisión de la foto |
+| 1 · Primera interacción | Cerca (los tres estados), selector de cuándo, plan en pareja y en grupo, ejercicio abierto, cuenta, nivel, Estás dentro (grupo); en pareja, Tu sitio está guardado, Por qué (4 pasos), consentimiento, comprobando, identidad comprobada, dudas y en persona | Selector con sonido, muñeco real, onda, presentación «Por qué» con el dedo y con clic | Google/Apple (la tecla da paso sin más) y la comprobación de identidad: nunca se abre la cámara ni se pide el DNI; el proveedor (`PROVEEDOR_IDENTIDAD`) se simula |
 | 2 · El encuentro | Tu próximo plan, chat, ¿otro día?, llamada de voz, el día antes, Ya voy, Al llegar, señal de encuentro, Ana no llega, Hemos terminado | Señal: patrón de luces, acorde y vibración (`navigator.vibrate`) | Los mensajes de Ana, su llegada y su ubicación (solo el «faltan N min») |
 | 3 · Entrenar con Ana | ¿A punto?, calentar, serie, descanso, cambio de ejercicio, variante, pausa, reto, estirar, Bien hecho, terminar antes | Muñeco en bucle con poses JSON, voz que cuenta (`speechSynthesis` en es-ES), onda con cabezal, temporizadores | Que Ana pulse «A punto» o «Serie hecha» |
 | 4 · Después de entrenar | ¿Repetirías?, encajasteis y sellos, pregunta de la ficha, Hecho, sí mutuo, sellos en Yo, quien organiza | Todo el recorrido | El sí de Ana y el total del grupo |
@@ -25,7 +26,11 @@ Una PWA instalable que recorre las pantallas de Paper «Piloto 1» a «Piloto 4�
 - «avanzar al día de la quedada»;
 - hacer que Ana «llegue», «no llegue», «pulse A punto» o «diga repetiría»;
 - elegir pareja o grupo;
+- elegir el resultado de la comprobación: «aprobada», «dudas» o «en persona»;
+- abrir «Poco margen» (menos de 12 h);
 - reiniciar.
+
+Las teclas que aún no tienen pantalla en Paper («Grabar mi saludo», el enlace «Algo no fue bien» del flujo 4) no se enseñan en el piloto.
 
 Todo el estado vive en memoria y en `localStorage` (solo el punto en el que te quedaste).
 
@@ -47,7 +52,7 @@ Todo el estado vive en memoria y en `localStorage` (solo el punto en el que te q
 
 ## Reglas duras
 
-1. **R1 —** Ningún dato sale del móvil: ni el selfie, ni la ubicación, ni las respuestas.
+1. **R1 —** Ningún dato sale del móvil: ni imágenes, ni la ubicación, ni las respuestas.
 2. **R2 —** Mismo texto que en Paper. Si algo no cuadra, se apunta para la siguiente versión, no se improvisa.
 3. **R3 —** Tokens y componentes del DS en código; nada ad hoc.
 4. **R4 —** El panel de demo nunca aparece sin `?demo` o el triple toque.
@@ -66,7 +71,7 @@ Todo el estado vive en memoria y en `localStorage` (solo el punto en el que te q
 
 ## Fuera de alcance
 
-Cuentas reales, servidor, chat real, verificación real, ubicación real, notificaciones push reales (se simulan como un aviso dentro de la app) e iPhone (se puede probar, pero no se optimiza).
+Cuentas reales, servidor, chat real, comprobación de identidad real (cámara, DNI, proveedor), ubicación real, notificaciones push reales (se simulan como un aviso dentro de la app) e iPhone (se puede probar, pero no se optimiza).
 
 ---
 

@@ -9,6 +9,8 @@ import * as F1 from './Flujo1'
 import * as F2 from './Flujo2'
 import * as F3 from './Flujo3'
 import * as F4 from './Flujo4'
+import * as ID from './Identidad'
+import type { Comprobacion } from './estado'
 
 type Ruta = { ruta: string; nombre: string; el: ReactElement }
 
@@ -23,14 +25,20 @@ const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
       { ruta: '1/ejercicio', nombre: 'Ejercicio abierto', el: <F1.EjercicioAbierto /> },
       { ruta: '1/cuenta', nombre: 'Cuenta', el: <F1.Cuenta /> },
       { ruta: '1/nivel', nombre: 'Nivel', el: <F1.Nivel /> },
-      { ruta: '1/selfie', nombre: 'Selfie', el: <F1.Selfie /> },
-      { ruta: '1/dentro', nombre: 'Estás dentro', el: <F1.Dentro /> },
+      { ruta: '1/dentro', nombre: 'Estás dentro (grupo)', el: <F1.Dentro /> },
+      { ruta: '1/sitio', nombre: 'Tu sitio está guardado', el: <ID.Sitio /> },
+      { ruta: '1/por-que', nombre: 'Por qué', el: <ID.PorQue /> },
+      { ruta: '1/consentimiento', nombre: 'Consentimiento', el: <ID.Consentimiento /> },
+      { ruta: '1/comprobando', nombre: 'Comprobando', el: <ID.Comprobando /> },
+      { ruta: '1/comprobada', nombre: 'Identidad comprobada', el: <ID.Comprobada /> },
+      { ruta: '1/dudas', nombre: 'Dudas', el: <ID.Dudas /> },
+      { ruta: '1/en-persona', nombre: 'En persona', el: <ID.EnPersona /> },
     ],
   },
   {
     titulo: '2 · El encuentro',
     rutas: [
-      { ruta: '2/verificada', nombre: 'Foto verificada', el: <F2.Verificada /> },
+      { ruta: '2/comprobada', nombre: 'Identidad comprobada (aviso)', el: <F2.Comprobada /> },
       { ruta: '2/poco-margen', nombre: 'Poco margen', el: <F2.PocoMargen /> },
       { ruta: '2/proximo', nombre: 'Tu próximo plan', el: <F2.Proximo /> },
       { ruta: '2/pospuesta', nombre: 'Pospuesta', el: <F2.Pospuesta /> },
@@ -116,15 +124,23 @@ function PanelDemo() {
           <span className="eti">SALTAR A</span>
           <div className="demo-rejilla">
             <Tecla onClick={() => ir('1/cerca')}>1 · Cerca</Tecla>
-            <Tecla onClick={() => ir('2/verificada')}>2 · Foto verificada</Tecla>
+            <Tecla onClick={() => ir('1/sitio')}>Tu sitio guardado</Tecla>
+            <Tecla onClick={() => ir('1/por-que?sin-plan')}>Por qué (sin plan)</Tecla>
+            <Tecla onClick={() => ir('2/comprobada')}>2 · Identidad comprobada</Tecla>
             <Tecla onClick={() => ir('2/dia-antes')}>Día de la quedada</Tecla>
             <Tecla onClick={() => ir('3/a-punto')}>3 · Entrenar</Tecla>
             <Tecla onClick={() => ir(p.modo === 'grupo' ? '4/volverias' : '4/repetirias')}>4 · Después</Tecla>
             <Tecla onClick={() => ir('4/si-mutuo')}>Sí mutuo</Tecla>
             <Tecla onClick={() => ir('2/otro-dia-recibes')}>Ana propone hora</Tecla>
-            <Tecla onClick={() => ir('2/pospuesta')}>Foto sin verificar</Tecla>
-            <Tecla onClick={() => ir('2/poco-margen')}>Poco margen</Tecla>
+            <Tecla onClick={() => ir('2/pospuesta')}>Pospuesta (identidad)</Tecla>
             <Tecla onClick={() => ir('4/organiza')}>Quien organiza</Tecla>
+          </div>
+          <span className="eti">COMPROBACIÓN</span>
+          <div className="demo-rejilla">
+            {(['aprobada', 'dudas', 'en_persona'] as Comprobacion[]).map((c) =>
+              interruptor(p.comprobacion === c, c === 'aprobada' ? 'Aprobada' : c === 'dudas' ? 'Dudas' : 'En persona', () => p.set({ comprobacion: c })),
+            )}
+            <Tecla onClick={() => { p.set({ pocoMargen: true }); ir('2/poco-margen') }}>Poco margen</Tecla>
           </div>
           <span className="eti">CERCA</span>
           <div className="demo-rejilla">

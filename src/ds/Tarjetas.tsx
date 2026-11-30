@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronRight, Play } from 'lucide-react'
+import { Check, ChevronRight, Play } from 'lucide-react'
 import { FiguraLuces } from './FiguraLuces'
 import { Led, Tecla } from './Tecla'
 import type { Pose } from './figura'
@@ -15,6 +15,10 @@ export type PlanResumen = {
   /** Iniciales de quien va (en naranja: personas). */
   gente: string[]
   extra?: string
+  /** Etiqueta del tipo de plan, antes de apuntarse (R32 de conexión): «IDENTIDAD COMPROBADA», «CLASE GUIADA»… */
+  etiqueta?: string
+  /** La etiqueta lleva la marca de comprobado (identidad comprobada). */
+  etiquetaMarca?: boolean
   pose: Pose
   /** El plan no encaja con tu horario. */
   fuera?: boolean
@@ -41,6 +45,12 @@ export function TarjetaPlan({ plan, onAbrir }: { plan: PlanResumen; onAbrir?: ()
         </div>
         <h3>{plan.titulo}</h3>
         <span className="sitio">{plan.sitio}</span>
+        {plan.etiqueta && (
+          <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap', letterSpacing: '0.04em' }}>
+            {plan.etiquetaMarca && <Check size={11} strokeWidth={2.5} aria-hidden />}
+            {plan.etiqueta}
+          </span>
+        )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, paddingTop: 2 }}>
           {plan.gente.map((g) => (
             <span key={g} className="inicial">{g}</span>

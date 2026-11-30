@@ -5,6 +5,8 @@ import { create } from 'zustand'
  * solo se guarda el punto en el que te quedaste (la ruta). Ningún dato sale del móvil (R1).
  */
 export type Modo = 'pareja' | 'grupo'
+/** Resultado simulado de la comprobación de identidad (conexión v0.11; se elige en el panel de demo). */
+export type Comprobacion = 'aprobada' | 'dudas' | 'en_persona'
 
 type Estado = {
   modo: Modo
@@ -19,6 +21,11 @@ type Estado = {
   /** Número de serie en curso (flujo 3). */
   serie: number
   avisoEnviado: boolean
+  comprobacion: Comprobacion
+  /** Ya comprobada: una vez y para siempre. */
+  identidadComprobada: boolean
+  /** Apuntarse con menos de 12 h (R27 de conexión): se comprueba antes de guardar el sitio. */
+  pocoMargen: boolean
   set: (p: Partial<Omit<Estado, 'set' | 'reiniciar'>>) => void
   reiniciar: () => void
 }
@@ -34,6 +41,9 @@ const INICIAL = {
   variante: 'CON PESO',
   serie: 2,
   avisoEnviado: false,
+  comprobacion: 'aprobada' as Comprobacion,
+  identidadComprobada: false,
+  pocoMargen: false,
 }
 
 export const usePiloto = create<Estado>((set) => ({

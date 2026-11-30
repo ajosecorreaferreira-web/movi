@@ -184,7 +184,7 @@ export default function DS() {
       <Seccion id="tarjeta-plan" titulo="Tarjeta de plan" codigo="C · TARJETA DE PLAN · FIGURA QUIETA">
         <Rejilla min={330}>
           <Estado nombre="PAREJA"><TarjetaPlan plan={{ cuando: 'VIE · 8:00', minutos: 6, titulo: 'Fuerza en las máquinas', sitio: 'Dehesa · gimnasio al aire libre', gente: ['A'], extra: 'CON ANA · EN FORMA', pose: lado }} /></Estado>
-          <Estado nombre="GRUPO"><TarjetaPlan plan={{ cuando: 'SÁB · 9:00', minutos: 12, titulo: 'Funcional con monitor municipal', sitio: 'Parque de Lisboa · gratis', gente: ['M'], extra: '+7 · EN MARCHA', pose: frente }} /></Estado>
+          <Estado nombre="GRUPO"><TarjetaPlan plan={{ cuando: 'SÁB · 9:00', minutos: 12, titulo: 'Funcional municipal', sitio: 'Parque de Lisboa · gratis', gente: ['M'], extra: '+7 · EN MARCHA', pose: frente }} /></Estado>
           <Estado nombre="FUERA DE TU HORARIO"><TarjetaPlan plan={{ cuando: 'HOY · 16:30', minutos: 8, titulo: 'Fuerza en el pinar', sitio: 'Dehesa de Navalcarbón', gente: ['L', 'C'], extra: '+2 · ACTIVO', pose: lado, fuera: true }} /></Estado>
         </Rejilla>
       </Seccion>
@@ -288,8 +288,8 @@ export default function DS() {
           ))}
         </div>
         <Rejilla min={300}>
-          <Estado nombre="CON HISTORIAL"><Reputacion datos={{ nombre: 'Ana', verificada: true, sesiones: 31, repiten: 8, sellos: [{ nombre: 'PUNTUAL', veces: 12 }, { nombre: 'BUEN HUMOR', veces: 9 }, { nombre: 'ME MOTIVÓ', veces: 5 }] }} /></Estado>
-          <Estado nombre="ACABA DE LLEGAR"><Reputacion datos={{ nombre: 'Laura', verificada: true }} /></Estado>
+          <Estado nombre="CON HISTORIAL"><Reputacion datos={{ nombre: 'Ana', identidadComprobada: true, sesiones: 31, repiten: 8, sellos: [{ nombre: 'PUNTUAL', veces: 12 }, { nombre: 'BUEN HUMOR', veces: 9 }, { nombre: 'ME MOTIVÓ', veces: 5 }] }} /></Estado>
+          <Estado nombre="ACABA DE LLEGAR"><Reputacion datos={{ nombre: 'Laura', identidadComprobada: true }} /></Estado>
         </Rejilla>
       </Seccion>
 

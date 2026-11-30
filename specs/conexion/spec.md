@@ -1,7 +1,8 @@
 # conexion.md — La primera vez y la siguiente
 
-**Versión:** 0.10
-**Fecha:** 2026-11-29
+**Versión:** 0.11
+**Fecha:** 2026-11-30
+**Cambios 0.11 (decisiones de José, 29 y 30 nov):** fuera el selfie del registro. El registro es cuenta en un toque y nivel; en grupo, nada más. La identidad se comprueba solo para quedar en pareja, a solas, en un punto Movi: después de «ME APUNTO», con el sitio ya guardado, desde el móvil (DNI y vídeo selfie con un proveedor europeo) o en persona en un plan con alguien que organiza, antes de la quedada (nunca la otra persona de la pareja). Con menos de 12 h, solo desde el móvil y antes de guardar el sitio. Nadie del equipo ve imágenes. «IDENTIDAD COMPROBADA» sustituye a «FOTO VERIFICADA» en todo (R16, R27, R31, R32).
 **Cambios 0.10:** «Hecho» propone el plan de la semana que mejor encaja con tu horario; el sí mutuo usa «REPETIR · VIE 8:00»; el total de quien organiza no lleva denominador y solo sale con 4 respuestas o más (R29).
 **Cambios 0.9:** después de entrenar (flujo 4): una sola pantalla obligatoria y menos de 20 s (R30); versión de grupo (R29); compatibilidad con cinco teclas; sí mutuo con la misma hora y el mismo sitio a un toque. El chat se archiva por inactividad, nunca según las respuestas (R18).
 **Cambios 0.8:** fuera se ve «Foto verificada», nunca «Verificada»: la app no presupone el género de nadie (ver `docs/voice.md`).
@@ -37,9 +38,23 @@ Es la pantalla que decide si Movi funciona. **Objetivo: que en menos de 2 minuto
 1. **Abres la app y ves planes, no formularios.** «Cerca de ti» con tres planes ordenados por cercanía en el tiempo: hoy, mañana, esta semana. Cada plan muestra la hora, el sitio a cuántos minutos, quién va (iniciales y nivel) y lo que se hace, con un vídeo corto en bucle.
 2. **Una sola pregunta opcional para afinar: «¿Cuándo te viene bien?».** Arriba, los 7 días que vienen como teclas (HOY, VIE, SÁB…); debajo, las horas de 7 a 22 como un secuenciador de 16 pasos en azul, el color del tiempo. Se marca el rango tocando la hora de inicio y la de fin, o con tres atajos: mañana (7–13), tarde (14–19) y noche (20–22). Los planes que encajan suben y se cuentan al momento («VIE, SÁB · 7–10 H · 2 PLANES»), cada toque con su clic.
 3. **Tocas un plan:** ves a la gente (su saludo, si lo tiene), la ficha del entreno, y el nombre y el tipo del punto Movi con los minutos andando, más el texto «El punto exacto lo ves al apuntarte».
-4. **«Me apunto»** abre el registro, como instrumento, en tres pasos: (1) la cuenta con un toque («Continuar con Google» y «Continuar con Apple», teclas iguales y primero la de la plataforma: Google en Android, Apple en iOS; o, como alternativa, el correo con enlace mágico; sin teléfono. Debajo de las teclas: «Al seguir aceptas la política de privacidad y las condiciones», con enlaces), (2) el nivel con su tecla (al elegir pasa solo a la siguiente pantalla) y (3) solo para quedar en pareja, la verificación: «Comprobamos que eres tú», un selfie de 3 segundos con el anillo de cuenta atrás («Solo lo ve el equipo de Movi, para verificarte, y luego se borra. Nadie más lo verá nunca.»). Tras el selfie: «FOTO LISTA · LA REVISAMOS ANTES DEL VIERNES». La zona no es un paso: va en la cabecera de Cerca («LAS ROZAS · EL PINAR · CAMBIAR»).
-5. **Celebración corta:** el anillo se enciende y suena el acorde: «Estás dentro. Ana te espera el viernes a las 8:00, junto al cartel de las máquinas», con la foto del punto exacto. Si la foto está en revisión: «Te avisamos cuando tu foto esté verificada».
+4. **«Me apunto»** abre el registro, como instrumento, en dos pasos: (1) la cuenta con un toque («Continuar con Google» y «Continuar con Apple», teclas iguales y primero la de la plataforma: Google en Android, Apple en iOS; o, como alternativa, el correo con enlace mágico; sin teléfono. Debajo de las teclas: «Al seguir aceptas la política de privacidad y las condiciones», con enlaces) y (2) el nivel con su tecla (al elegir pasa solo a la siguiente pantalla). En grupo, en una clase o en una instalación municipal, nada más. La zona no es un paso: va en la cabecera de Cerca («LAS ROZAS · EL PINAR · CAMBIAR»).
+4b. **Solo en pareja: «Tu sitio está guardado».** Último paso, comprobar la identidad (ver «Comprobar la identidad»). Se puede hacer luego, hasta 12 h antes.
+5. **Celebración corta:** el anillo se enciende y suena el acorde: «Estás dentro. Ana te espera el viernes a las 8:00, junto al cartel de las máquinas», con la foto del punto exacto. En pareja, tras comprobar la identidad: «Ya está. Nos vemos el viernes.».
 6. **Ahora sí, si quiere:** grabar su saludo, la ficha de compañero o «tu tipo de compañero». Todo opcional y todo con su sonido.
+
+### Comprobar la identidad (solo en pareja)
+
+Se comprueba **solo** en un plan en pareja, a solas, en un punto Movi. **No** se pide en un plan de grupo con quien organiza, en una clase guiada (aunque vaya una sola persona más) ni en una sesión o instalación municipal.
+
+1. **Cuándo:** después de «ME APUNTO», con el sitio ya guardado: «Tienes tu sitio el viernes a las 8:00 con Ana. Último paso: comprobar que eres tú. Ana ya lo ha hecho.» Tres líneas: «1 minuto con tu DNI y un vídeo selfie» · «Ni Movi ni Ana ven tu DNI ni tu cara» · «Ana solo ve: Identidad comprobada». Teclas: COMPROBAR · 1 MIN, «Prefiero hacerlo en persona», «Luego» y el enlace «¿Por qué?».
+2. **Hasta cuándo:** hasta 12 h antes de la quedada. Si no da tiempo, la quedada se pospone sin culpa (R27).
+3. **Dos caminos:**
+   - **(a) Desde el móvil:** foto del DNI y vídeo selfie de unos segundos con un proveedor externo europeo especializado (constante `PROVEEDOR_IDENTIDAD`; en la demo, simulado). Antes, consentimiento explícito con casilla sin marcar (R31).
+   - **(b) En persona:** en un plan con alguien que organiza (grupo, clase o sesión municipal) **antes** de la quedada. Quien organiza mira el DNI o MiDNI y pulsa «Comprobado». Sin fotos. **Nunca lo comprueba la otra persona de la pareja.** La pantalla «En persona» enseña los próximos planes de ese tipo que caben antes de la quedada, con su tecla. Si no hay ninguno: «No hay planes con alguien que organice antes del viernes. Puedes hacerlo desde el móvil en 1 minuto o mover la quedada.» Teclas: VER PLANES ANTES DEL VIE (tinta) y MEJOR DESDE EL MÓVIL.
+4. **Si hay dudas o se rechaza:** «Prueba otra vez o hazlo en persona». Nadie del equipo ve imágenes. La otra persona nunca se entera.
+5. **Por qué (4 pasos):** una presentación en Instrumento —una pantalla OLED con un dibujo por paso, un anillo de 4 luces que marca por dónde vas, título y dos frases, SIGUIENTE abajo y «Saltar» arriba; se pasa con el dedo y cada paso suena con un clic—. Se abre desde el sello de Ana, desde «Cómo cuidamos los planes en pareja» en el plan y desde «¿Por qué?». Sin plan (desde el sello de Ana), el paso 1 dice «Ana ha comprobado su identidad» · «En los planes a solas, todo el mundo comprueba quién es. Así sabes con quién quedas. Si algún día quedas a solas, te llevará 1 minuto.», la etiqueta bajo «TÚ» es «CUANDO QUIERAS», y termina con ENTENDIDO.
+6. **Una vez y para siempre:** se comprueba una sola vez.
 
 ### El encuentro (flujo 2)
 
@@ -85,7 +100,7 @@ type Registro = {
   zona: { lat: number; lng: number } | { barrio: string }
   nivel: 'activo' | 'en_marcha' | 'en_forma' | 'potencia' | 'elite'
   cuenta: 'google' | 'apple' | 'correo'  // el correo, con enlace mágico; nunca visible para otras personas
-  verificacion: 'sin_verificar' | 'en_revision' | 'verificada'   // obligatoria solo para quedar en pareja; fuera solo se ve «Foto verificada»
+  identidad?: { comprobada: true; fecha: string; via: 'proveedor' | 'en_persona' }   // solo en pareja; Movi no guarda ni imágenes ni datos del DNI. Fuera solo se ve «Identidad comprobada»
   avisos: 'notificacion' | 'correo'      // el SMS queda opcional y para más adelante
 }
 
@@ -159,7 +174,7 @@ type Chat = {
     | { tipo: 'texto'; texto: string }
     | { tipo: 'rapido'; clave: 'llego_5' | 'estoy_aqui' | 'nos_vemos' | 'otro_dia' }   // «¿Otro día?» abre la tarjeta de otra hora
     | { tipo: 'audio'; grabacion: Grabacion }
-    | { tipo: 'tarjeta_quedada'; dia: string; hora: string; puntoId: string; estado: 'propuesta' | 'aceptada' | 'otra_hora' | 'pospuesta_verificacion' }
+    | { tipo: 'tarjeta_quedada'; dia: string; hora: string; puntoId: string; estado: 'propuesta' | 'aceptada' | 'otra_hora' | 'pospuesta_identidad' }
   )[]
   estado: 'activo' | 'archivado'         // se archiva si no hay sí mutuo
 }
@@ -183,7 +198,7 @@ type Valoracion = {
 }
 
 type Reputacion = {                      // lo único público
-  verificada: boolean
+  identidadComprobada: boolean           // el sello «IDENTIDAD COMPROBADA», con el nombre de pila
   sesionesHechas: number
   personasQueRepiten: number
   sellos: { sello: string; veces: number }[]
@@ -196,7 +211,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 
 ## Reglas duras
 
-1. **R1 —** La primera vez es siempre de día y en un punto Movi, un local asociado o una instalación municipal. Quedar en pareja exige que las dos personas estén verificadas; en grupo con anfitrión, en una clase o en una instalación municipal, la verificación es opcional. En la primera vez, los planes terminan antes de anochecer: el selector de horas llega hasta la puesta de sol y el atajo NOCHE no aparece hasta después de la primera sesión.
+1. **R1 —** La primera vez es siempre de día y en un punto Movi, un local asociado o una instalación municipal. Quedar en pareja, a solas, exige que las dos personas tengan la identidad comprobada; en un grupo con quien organiza, en una clase o en una instalación municipal no se pide. En la primera vez, los planes terminan antes de anochecer: el selector de horas llega hasta la puesta de sol y el atajo NOCHE no aparece hasta después de la primera sesión.
 2. **R2 —** Una pareja mixta, la primera vez, solo si las dos lo han marcado.
 3. **R3 —** El formato de la primera vez lo elige la persona: pareja (por defecto), grupo pequeño, clase o instalación municipal.
 4. **R4 —** Antes de la primera vez suena el saludo de la otra persona, si lo tiene.
@@ -211,7 +226,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 13. **R13 —** A quien está solo, primero se le ofrece lo gratis: puntos Movi e instalaciones municipales.
 14. **R14 —** La clase en compañía es para dos: Movi empareja antes de reservar.
 15. **R15 —** Se puede ver quién entrena cerca sin registrarse: iniciales, nivel, hora y sitio aproximado. Nunca el sitio exacto ni la cara. Antes de apuntarte, del punto Movi solo se ve el nombre, el tipo y los minutos andando; el punto exacto y su foto se ven al apuntarte.
-16. **R16 —** Antes de quedar hay 2 pasos obligatorios, la cuenta y el nivel, y un tercero, la verificación, solo para quedar en pareja (en grupo es opcional). La zona sale de la ubicación y se cambia desde la cabecera de Cerca. El selfie no lo ve ninguna otra persona: lo revisa el equipo para confirmar que es una persona real y se borra después. Fuera solo se ve «Foto verificada» (sin género, ver `docs/voice.md`). Es obligatoria para quedar en pareja porque sin ella el filtro «solo mujeres» no protege.
+16. **R16 —** Antes de quedar hay 2 pasos obligatorios, la cuenta y el nivel. Solo para quedar en pareja, a solas, en un punto Movi, se comprueba además la identidad, después de «ME APUNTO» y con el sitio ya guardado (ver «Comprobar la identidad»). La zona sale de la ubicación y se cambia desde la cabecera de Cerca. Nadie del equipo ve imágenes. Fuera solo se ve el sello «IDENTIDAD COMPROBADA» con el nombre de pila (sin género, ver `docs/voice.md`). Es obligatoria para quedar en pareja porque sin ella el filtro «solo mujeres» no protege.
 17. **R17 —** Después de cada sesión se hace una sola pregunta de la ficha, como mucho.
 18. **R18 —** El chat solo se abre cuando las dos personas aceptan una quedada. Se archiva por inactividad, a los 7 días sin mensajes y para todo el mundo, nunca según las respuestas de después de entrenar: así nadie puede deducir un «no» (R8).
 19. **R19 —** La ficha del entreno se ve antes de quedar, con vídeo corto por ejercicio y la variante de cada persona.
@@ -222,24 +237,26 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 24. **R24 —** Si no hay planes cerca esta semana, se ofrece crear uno en un punto Movi o unirse a una sesión municipal gratuita, nunca una pantalla vacía.
 25. **R25 —** Cada paso del registro y de la ficha se responde con una tecla o una rueda, con su sonido y su respuesta inmediata; ningún campo de texto salvo el correo, si no se entra con Google o Apple.
 26. **R26 —** Ninguna persona ve la cara de otra antes de conocerse. Se reconocen con la señal de encuentro: cuando las dos pulsan «Estoy aquí», los dos móviles encienden el mismo patrón en el anillo de 40 luces, suena el mismo acorde y vibran con el mismo ritmo (`navigator.vibrate` con el patrón de la quedada; con movimiento reducido también vibran; donde no se puede vibrar, quedan la luz y el acorde). Debajo, la pista opcional que deja cada persona («Llevo un carrito azul»). Ver `C · Señal de encuentro` en `specs/foundations/instrumento.md`.
-27. **R27 —** Foto sin verificar a tiempo. El equipo revisa las fotos en 2 horas como máximo, en horario diurno. Si a 2 horas de una quedada en pareja la foto sigue sin verificar, la quedada pasa a `pospuesta_verificacion`: no se cancela. Las dos personas reciben un aviso sin culpa, «Aún estamos verificando la foto. Os proponemos otro día.», con la tarjeta de otra hora. Si hay un plan de grupo cerca a esa hora, se les ofrece como alternativa; nunca se cambia solo. Si alguien se apunta a un plan en pareja con menos de 2 horas de margen, se le avisa antes de apuntarse: «Para quedar hoy en pareja necesitamos verificarte antes de las HH:MM».
+27. **R27 —** Identidad sin comprobar a tiempo. Se puede comprobar hasta 12 h antes de una quedada en pareja. Si a 12 h sigue sin comprobar, la quedada pasa a `pospuesta_identidad`: no se cancela. Las dos personas reciben un aviso sin culpa, «Os proponemos otro día.», con la tarjeta de otra hora, sin decir de quién falta. Si hay un plan de grupo cerca a esa hora, se les ofrece como alternativa; nunca se cambia solo. Si alguien se apunta a un plan en pareja con menos de 12 h de margen y aún no tiene la identidad comprobada, se comprueba en ese momento desde el móvil, antes de guardar el sitio: el sitio no se guarda sin comprobar. Texto: «Para quedar hoy a solas, comprueba que eres tú ahora. Es 1 minuto.» Teclas: COMPROBAR Y APUNTARME · 1 MIN (tinta) y VER PLANES EN GRUPO.
 28. **R28 —** Llegar y terminar. «Ya voy» manda el aviso de inicio; la otra persona solo ve cuánto te falta, nunca tu posición ni un mapa. El mapa en directo es solo para tu persona de confianza: «Compartir con alguien de confianza» abre el menú de compartir del móvil con un enlace que caduca en 1 hora o con «Hemos terminado». Apagado por defecto y sin guardar su teléfono ni su contacto. Si la otra persona no llega, primero «Avisar a Ana» (respuesta rápida). El plantón se registra solo cuando la otra persona no pulsa «Estoy aquí»: nadie tiene que denunciarlo. A los 10 minutos, la tecla principal es «¿Otro día?»; «Algo no fue bien» queda como enlace de texto, para comportamientos, por el canal privado (R7). «Hemos terminado» manda el aviso de fin, apaga el enlace y avisa a la persona de confianza de que todo fue bien.
 29. **R29 —** Después de un plan de grupo: «¿Volverías a este plan?» («Repetiría · Mejor otro plan · No era lo mío») y, opcional, «¿Con quién repetirías?», con las personas del grupo como teclas enclavadas. Un sí mutuo entre dos personas del grupo hace que más adelante se les proponga quedar en pareja. Quien organiza solo ve un total privado («6 VOLVERÍAN»), sin denominador y solo cuando han contestado al menos 4 personas, para que no se pueda adivinar quién contestó qué.
 30. **R30 —** Después de entrenar dura menos de 20 s: solo «¿Repetirías?» es obligatoria; compatibilidad y sellos van juntos en una pantalla opcional con «SALTAR», y la pregunta de la ficha también es opcional. El sí mutuo propone la misma hora y el mismo sitio con un toque.
+31. **R31 —** Antes del camino desde el móvil, consentimiento explícito con una casilla sin marcar. La pantalla nombra al proveedor con `PROVEEDOR_IDENTIDAD` y resume: QUIÉN LO VE «Solo el proveedor, para comprobarlo» · CUÁNTO DURA «Se borra a los 7 días» · QUÉ GUARDA MOVI «Comprobado» y la fecha. Casilla: «Acepto que [proveedor] compare mi cara con la foto de mi DNI (datos biométricos) solo para comprobar mi identidad. Puedo retirar este permiso cuando quiera.», con enlace a la política de privacidad. «Prefiero hacerlo en persona» está siempre visible (lo exige la AEPD para datos biométricos: tiene que haber alternativa).
+32. **R32 —** Qué ve cada cual: la otra persona solo ve el sello «IDENTIDAD COMPROBADA» y el nombre de pila. Movi guarda solo «comprobado» y la fecha; el proveedor borra la foto y el DNI a los 7 días; se puede pedir que borremos el sello cuando se quiera. Las etiquetas de la tarjeta del plan lo dicen antes de apuntarse: «IDENTIDAD COMPROBADA» (en pareja), «CLASE GUIADA», «INSTALACIÓN MUNICIPAL». Sin presuponer el género de quien guía la clase (nada de «monitora» ni «monitor» en etiquetas ni títulos).
 
 ---
 
 ## Criterios de aceptación
 
 - [ ] **C1 —** Se puede llegar a «Cerca» y ver sesiones sin crear cuenta.
-- [ ] **C2 —** «Me apunto» lleva a un registro de menos de 60 segundos: cuenta con un toque, nivel y, si es en pareja, verificación. Ninguna pantalla pide el teléfono. En planes de grupo el selfie se puede saltar («Ahora no»).
+- [ ] **C2 —** «Me apunto» lleva a un registro de menos de 60 segundos: cuenta con un toque, nivel y, si es en pareja, verificación. Ninguna pantalla pide el teléfono. En grupo, en una clase o en una instalación municipal no se comprueba la identidad.
 - [ ] **C3 —** Después de cada sesión hay como mucho una pregunta de la ficha; la ficha completa también se puede hacer desde «Yo».
 - [ ] **C4 —** La propuesta de primera vez muestra el saludo, el formato, el nombre y el tipo del punto Movi con los minutos andando, la hora y la ficha del entreno. El punto exacto y su foto aparecen al apuntarte, en «Estás dentro».
-- [ ] **C5 —** No existe ningún camino que proponga una primera vez de noche, sin verificar o fuera de un lugar seguro.
+- [ ] **C5 —** No existe ningún camino que proponga una primera vez de noche, en pareja sin identidad comprobada o fuera de un lugar seguro.
 - [ ] **C6 —** El chat tiene tarjeta de quedada, respuestas rápidas y audio opcional, y no existe antes de aceptar.
 - [ ] **C7 —** Después de entrenar: tres respuestas privadas (la única pantalla obligatoria), la compatibilidad opcional con cinco teclas y los sellos, en menos de 20 s. Nunca se revela nada de la otra persona; el chat no se archiva por las respuestas.
 - [ ] **C12 —** En grupo, «¿Volverías a este plan?» y «¿Con quién repetirías?»; quien organiza solo ve un total.
-- [ ] **C8 —** El perfil público solo muestra verificación, sesiones, personas que repiten y sellos.
+- [ ] **C8 —** El perfil público solo muestra el sello de identidad comprobada, sesiones, personas que repiten y sellos.
 - [ ] **C9 —** La tarjeta perforada del bono muestra a las dos personas, las 5 sesiones y el QR.
 - [ ] **C10 —** Desde que se abre la app hasta apuntarse a un plan hay menos de 2 minutos y como mucho 4 pantallas con decisiones.
 - [ ] **C11 —** Se mide el tiempo hasta la primera inscripción y el porcentaje de quienes se apuntan a algo en su primera visita.
@@ -248,8 +265,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 
 ## Fuera de alcance
 
-- **Verificación con documento de identidad.** Para el piloto basta con la foto verificada.
-- **Reconocimiento facial automático.** El selfie solo lo ve el equipo, que lo revisa a mano y lo borra después.
+- **Integración real con el proveedor de identidad.** En el piloto, simulada (`PROVEEDOR_IDENTIDAD`). Elegir proveedor europeo y firmar el contrato de encargo del tratamiento.
 - **SMS.** Los avisos llegan por notificación o por correo; el SMS queda opcional y para más adelante.
 - **Integración con los tornos municipales.** En el piloto, el personal comprueba el QR en pantalla. La integración con Deporsite depende del convenio.
 - **Pagos dentro de la app.**

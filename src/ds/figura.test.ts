@@ -1,66 +1,86 @@
 import { describe, expect, it } from 'vitest'
-import { encuadrar, figura, fotogramaAlPorcentaje, fotogramaEn, fotogramaParcial } from './figura'
+import { cuentaLuces, encuadrar, figura, fotogramaAlPorcentaje, posicionEn, posicionParcial, preparar } from './figura'
 import { POSES } from './poses'
+import { PROVISIONALES } from './provisionales'
 
 const lado = POSES.sentadilla_lado
 const frente = POSES.sentadilla_frente
+const d = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
-describe('figura de luces', () => {
-  it('las poses reales traen 90 fotogramas y 33 puntos', () => {
+describe('figura de luces · poses en formato 2', () => {
+  it('las poses reales vienen preprocesadas: 90 fotogramas, 33 puntos, formato 2', () => {
+    expect(lado.formato).toBe(2)
     expect(lado.fotogramas).toHaveLength(90)
     expect(lado.fotogramas[0]).toHaveLength(33)
-    expect(lado.fotogramaClave).toBe(33)
+    expect(lado.cabeza).toHaveLength(90)
+    expect(lado.piesFijos).toBe(true)
   })
 
-  it('quieta = fotograma clave; bucle da vueltas; una repetición se para abajo', () => {
-    expect(fotogramaEn(lado, 1234, 'quieta')).toBe(33)
-    expect(fotogramaEn(lado, 0, 'bucle')).toBe(0)
-    expect(fotogramaEn(lado, 1500, 'bucle')).toBe(45)
-    expect(fotogramaEn(lado, 3000, 'bucle')).toBe(0)
-    expect(fotogramaEn(lado, 2900, 'una_repeticion')).toBe(33)
-    expect(fotogramaEn(lado, 500, 'una_repeticion')).toBe(15)
+  it('de lado, los huesos son rígidos y los pies no se mueven', () => {
+    const c = lado.ladoCercano!
+    const muslo = lado.fotogramas.map((f) => d(f[23 + c], f[25 + c]))
+    const tibia = lado.fotogramas.map((f) => d(f[25 + c], f[27 + c]))
+    expect(Math.max(...muslo) - Math.min(...muslo)).toBeLessThan(0.002)
+    expect(Math.max(...tibia) - Math.min(...tibia)).toBeLessThan(0.002)
+    const tobillos = lado.fotogramas.map((f) => f[27 + c])
+    expect(new Set(tobillos.map((t) => t.join())).size).toBe(1)
   })
 
-  it('la cámara lenta va a la mitad', () => {
-    expect(fotogramaEn(lado, 1000, 'bucle', 0.5)).toBe(15)
+  it('el número de luces no cambia en todo el clip, ni entre fotogramas', () => {
+    const e = encuadrar(lado, 256, 320)
+    const n = cuentaLuces(figura(lado, 0, e))
+    for (let x = 0; x < 90; x += 0.37) expect(cuentaLuces(figura(lado, x, e))).toBe(n)
+    const ef = encuadrar(frente, 256, 320)
+    const nf = cuentaLuces(figura(frente, 0, ef))
+    for (let x = 0; x < 90; x += 1.3) expect(cuentaLuces(figura(frente, x, ef))).toBe(nf)
   })
 
-  it('«a la silla» en pareja: el 55 % de la bajada es el fotograma 18', () => {
-    expect(fotogramaAlPorcentaje(lado, 0.55)).toBe(18)
-    expect(fotogramaAlPorcentaje(lado, 0)).toBe(0)
-    expect(fotogramaAlPorcentaje(lado, 1)).toBe(33)
+  it('el lado cercano se decide una vez por pose', () => {
+    expect(preparar(lado).cerca).toBe(lado.ladoCercano)
+    expect(figura(lado, 33, encuadrar(lado, 256, 320)).clave).toHaveLength(1)
+    expect(figura(frente, 35, encuadrar(frente, 256, 320)).clave).toHaveLength(2)
   })
 
-  it('el bucle parcial baja solo hasta el 55 % y vuelve arriba', () => {
+  it('una repetición: de la pose clave al final, del principio a la pose clave, y para ahí', () => {
+    expect(posicionEn(lado, 0, 'una_repeticion').x).toBe(33)
+    expect(posicionEn(lado, 1000, 'una_repeticion').x).toBeCloseTo(63)
+    expect(posicionEn(lado, 2500, 'una_repeticion').x).toBeCloseTo(18)
+    expect(posicionEn(lado, 3001, 'una_repeticion')).toEqual({ x: 33, terminada: true })
+    expect(posicionEn(lado, 1234, 'quieta').x).toBe(33)
+  })
+
+  it('el bucle da vueltas y la cámara lenta va a la mitad', () => {
+    expect(posicionEn(lado, 1500, 'bucle').x).toBeCloseTo(45)
+    expect(posicionEn(lado, 3000, 'bucle').x).toBeCloseTo(0)
+    expect(posicionEn(lado, 1000, 'bucle', 0.5).x).toBeCloseTo(15)
+  })
+
+  it('«a la silla»: baja solo hasta el 55 %, de forma continua, y vuelve arriba', () => {
     const fondo = fotogramaAlPorcentaje(lado, 0.55)
-    const vistos = Array.from({ length: 90 }, (_, i) => fotogramaParcial(lado, (i * 3000) / 90, 0.55))
-    expect(Math.max(...vistos)).toBe(fondo)
+    expect(fondo).toBeGreaterThan(10)
+    expect(fondo).toBeLessThan(25)
+    const vistos = Array.from({ length: 300 }, (_, i) => posicionParcial(lado, (i * 3000) / 300, 0.55))
+    expect(Math.max(...vistos)).toBeCloseTo(fondo)
     expect(vistos[0]).toBe(0)
-    expect(fotogramaParcial(lado, 1100, 0.55)).toBe(fondo)
+    for (let i = 1; i < vistos.length; i++) expect(Math.abs(vistos[i] - vistos[i - 1])).toBeLessThan(1)
   })
 
   it('todas las luces caben en el recuadro', () => {
     const e = encuadrar(lado, 256, 320)
-    for (let fi = 0; fi < 90; fi += 7) {
-      const f = figura(lado, fi, e, 9.5)
-      for (const [x, y] of [...f.luces, ...f.clave]) {
-        expect(x).toBeGreaterThanOrEqual(-1)
-        expect(x).toBeLessThanOrEqual(257)
-        expect(y).toBeGreaterThanOrEqual(-1)
-        expect(y).toBeLessThanOrEqual(321)
+    for (let x = 0; x < 90; x += 3.3) {
+      const f = figura(lado, x, e)
+      for (const [px, py] of [...f.luces, ...f.juntas, ...f.clave, ...f.cabeza]) {
+        expect(px).toBeGreaterThanOrEqual(-1)
+        expect(px).toBeLessThanOrEqual(257)
+        expect(py).toBeGreaterThanOrEqual(-1)
+        expect(py).toBeLessThanOrEqual(321)
       }
     }
   })
 
-  it('de lado, una articulación clave; de frente, las dos rodillas', () => {
-    expect(figura(lado, 33, encuadrar(lado, 256, 320), 9.5).clave).toHaveLength(1)
-    expect(figura(frente, 35, encuadrar(frente, 256, 320), 9.5).clave).toHaveLength(2)
-  })
-
-  it('no hay luces superpuestas', () => {
-    const f = figura(lado, 33, encuadrar(lado, 256, 320), 9.5)
-    for (let i = 0; i < f.luces.length; i++)
-      for (let j = i + 1; j < f.luces.length; j++)
-        expect(Math.hypot(f.luces[i][0] - f.luces[j][0], f.luces[i][1] - f.luces[j][1])).toBeGreaterThan(4)
+  it('las provisionales se preparan al vuelo con el mismo sistema', () => {
+    const p = preparar(PROVISIONALES.plancha)
+    expect(p.huesos.length).toBeGreaterThan(4)
+    expect(cuentaLuces(figura(PROVISIONALES.plancha, 0, encuadrar(PROVISIONALES.plancha, 150, 170)))).toBeGreaterThan(20)
   })
 })

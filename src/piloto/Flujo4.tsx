@@ -36,7 +36,7 @@ export function Repetirias() {
   const navegar = useNavigate()
   const [r, setR] = useState<string>()
   return (
-    <Movil cabecera={<Cabecera titulo="8:32 · CON ANA" />} pie={<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}><span className="eti eti-10 eti-3">1 TOQUE · LO DEMÁS ES OPCIONAL</span><button type="button" className="enlace">Algo no fue bien</button></div>}>
+    <Movil cabecera={<Cabecera titulo="8:32 · CON ANA" />} pie={<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}><span className="eti eti-10 eti-3">1 TOQUE · LO DEMÁS ES OPCIONAL</span>{/* «Algo no fue bien» vuelve cuando tenga pantalla en Paper (spec del piloto 0.2). */}</div>}>
       <Privado>PRIVADO · ANA NO LO VE</Privado>
       <Titulo>¿Repetirías con Ana?</Titulo>
       <Texto>Si Ana y tú decís «Repetiría», os proponemos otra vez. Si no, nadie se entera.</Texto>
@@ -57,7 +57,6 @@ export function Volverias() {
       cabecera={<Cabecera titulo="17:10 · CAMINATA" />}
       pie={
         <>
-          <button type="button" className="enlace" style={{ alignSelf: 'center' }}>Algo no fue bien</button>
           <Tecla variante="principal" disabled={!r} onClick={() => navegar('/piloto/4/mas')}>Seguir</Tecla>
         </>
       }

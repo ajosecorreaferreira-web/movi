@@ -8,3 +8,4 @@
 Los JSON no contienen imagen: solo coordenadas. Los vídeos originales no se guardan en el repositorio.
 Ubicación propuesta en el repo: `design/instrumento/poses/` (los JSON) y `tools/poses/` (el script).
 - `figura_svg.py`: de pose a figura de luces en SVG (puntos) para Paper. Es lo que dibuja la sentadilla real en `C · Figura de luces` y en el flujo 3.
+- `preprocesar.py`: de pose cruda (formato 1, en `poses/crudas/`) a pose para dibujar (formato 2): suavizado gaussiano, lado cercano una vez, pies fijos, huesos rígidos con IK de rodilla y luces fijas por hueso. Uso: `python3 preprocesar.py crudas/lado_v2.pose.json lado_v2.pose.json --pies-fijos`. Ver R21 de Instrumento y `specs/workout-engine.md`.

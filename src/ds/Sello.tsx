@@ -35,14 +35,15 @@ export function SelloElegible({ nombre, elegido, onCambio, desactivado }: { nomb
 
 export type DatosReputacion = {
   nombre: string
-  verificada: boolean
+  /** Solo si ha quedado a solas alguna vez (conexión v0.11). */
+  identidadComprobada: boolean
   sesiones?: number
   repiten?: number
   sellos?: { nombre: NombreSello; veces: number }[]
 }
 
 /**
- * C · Reputación: lo único público. Foto verificada, sesiones, personas que repiten y sellos.
+ * C · Reputación: lo único público. Identidad comprobada, sesiones, personas que repiten y sellos.
  * Nunca medias, estrellas ni ceros: a una persona nueva, «ACABA DE LLEGAR». Sin género (docs/voice.md).
  */
 export function Reputacion({ datos }: { datos: DatosReputacion }) {
@@ -53,10 +54,10 @@ export function Reputacion({ datos }: { datos: DatosReputacion }) {
         <span className="inicial">{datos.nombre[0]}</span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           <span className="nombre">{datos.nombre}</span>
-          {datos.verificada && (
+          {datos.identidadComprobada && (
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <Check size={14} strokeWidth={2} aria-hidden />
-              <span className="eti eti-10">FOTO VERIFICADA</span>
+              <span className="eti eti-10">IDENTIDAD COMPROBADA</span>
             </span>
           )}
         </div>

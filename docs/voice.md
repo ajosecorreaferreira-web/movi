@@ -96,7 +96,7 @@ Si la app fuera una persona, sería ese amigo que te llama a las 7am para salir 
 **Regla dura:** Movi nunca presupone el género de la otra persona, ni siquiera por su nombre. Tampoco el tuyo.
 
 - Se nombra a la persona o se dice «tú y Ana»: nada de «las dos», «juntas», «juntos», «cada una», «la otra» ni «¿Listas?».
-- Los estados de otra persona van con un sustantivo o un verbo, nunca con un adjetivo con género: «Foto verificada», no «Verificada»; «Acaba de llegar», no «Nueva en Movi»; «Pulsó «A punto»», no «Lista».
+- Los estados de otra persona van con un sustantivo o un verbo, nunca con un adjetivo con género: «Identidad comprobada», no «Verificada»; «Acaba de llegar», no «Nueva en Movi»; «Pulsó «A punto»», no «Lista».
 - Los roles, con verbo: «Lucía organiza», no «Lucía, la anfitriona».
 - «Persona» y «personas» sí valen: concuerdan con el sustantivo, no con quien está detrás («las dos personas», «cada persona»).
 
