@@ -288,7 +288,7 @@ export function Consentimiento() {
       <span className="eti eti-10 eti-3">ANTES DE EMPEZAR</span>
       <Titulo>Necesitamos tu permiso</Titulo>
       <Texto>
-        <span className="proveedor">{PROVEEDOR_IDENTIDAD}</span>, una empresa europea especializada, recibe una foto de tu DNI y un vídeo selfie de unos segundos. Una máquina compara tu cara con la de tu DNI y nos dice solo si eres tú.
+        {PROVEEDOR_IDENTIDAD}, una empresa europea especializada, recibe una foto de tu DNI y un vídeo selfie de unos segundos. Una máquina compara tu cara con la de tu DNI y nos dice solo si eres tú.
       </Texto>
       <div className="tabla-datos">
         <div><span className="eti eti-10 eti-3">QUIÉN LO VE</span><span>Solo el proveedor, para comprobarlo</span></div>
@@ -298,7 +298,7 @@ export function Consentimiento() {
       <label className="casilla">
         <input type="checkbox" checked={acepto} onChange={(e) => { suena.tecla(); setAcepto(e.target.checked) }} />
         <span>
-          Acepto que <span className="proveedor">{PROVEEDOR_IDENTIDAD}</span> compare mi cara con la foto de mi DNI (datos biométricos) solo para comprobar mi identidad. Puedo retirar este permiso cuando quiera.{' '}
+          Acepto que {PROVEEDOR_IDENTIDAD} compare mi cara con la foto de mi DNI (datos biométricos) solo para comprobar mi identidad. Puedo retirar este permiso cuando quiera.{' '}
           <a href="/privacidad" style={{ color: 'var(--color-tinta)', textDecoration: 'underline' }}>Política de privacidad</a>
         </span>
       </label>

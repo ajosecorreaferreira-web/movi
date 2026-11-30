@@ -13,7 +13,10 @@ export type Pose = {
   duracionMs: number
   fotogramaClave: number
   fotogramas: number[][][]
-  /** Índices de la articulación clave (en naranja). Por defecto, la rodilla cercana de lado y las dos de frente. */
+  /**
+   * Articulación clave, en naranja (R16 de Instrumento): como mucho 3 juntas, las que trabaja el ejercicio
+   * y las de su indicación; nunca las de contrapeso. Por defecto, sentadilla: de lado, cadera y rodilla cercanas; de frente, las dos rodillas.
+   */
   clave?: number[]
   /** Pose dibujada a mano hasta el rodaje. */
   provisional?: boolean
@@ -27,6 +30,15 @@ export type Pose = {
 }
 
 export type Modo = 'quieta' | 'una_repeticion' | 'bucle'
+
+/** Juntas en naranja como mucho (R16 de Instrumento). */
+export const MAX_CLAVE = 3
+
+/** Juntas y articulación clave respecto a las luces de los huesos, que miden todas igual (R21 de Instrumento). */
+export const ESCALA_JUNTA = 1.45
+
+/** Largo del pie dibujado (pies cortos, igual que en tools/poses/preprocesar.py). */
+export const PIE = 0.55
 
 /** Torsos entre dos luces (la misma que en tools/poses/preprocesar.py). */
 export const SEPARACION = 0.17
@@ -62,20 +74,35 @@ export function preparar(pose: Pose): Preparada {
   const lado = pose.vista === 'lado'
   const n = pose.fotogramas.length
   const cerca = (pose.ladoCercano ?? (pose.fotogramas.reduce((s, f) => s + f[11][2] - f[12][2], 0) / n < 0 ? 0 : 1)) as 0 | 1
-  const F = pose.fotogramas.map((f) => f.map((p) => [p[0], p[1]] as Punto))
+  const F = pose.fotogramas.map((f) => {
+    const g = f.map((p) => [p[0], p[1]] as Punto)
+    // Las preprocesadas ya traen los pies cortos; a las provisionales se les acortan aquí.
+    if (!pose.formato) for (const e of [0, 1]) {
+      const [t, p] = [g[I.tob[e]], g[I.pie[e]]]
+      g[I.pie[e]] = [t[0] + (p[0] - t[0]) * PIE, t[1] + (p[1] - t[1]) * PIE]
+    }
+    return g
+  })
   const cabeza = pose.cabeza?.map((c) => [c[0], c[1]] as Punto) ?? F.map((f) => [(f[0][0] + f[7][0] + f[8][0]) / 3, (f[0][1] + f[7][1] + f[8][1]) / 3] as Punto)
   let huesos = pose.huesos
   if (!huesos) {
     const pares: [number, number][] = []
     for (const e of lado ? [cerca] : [0, 1]) {
-      for (const [a, b] of [['hombro', 'codo'], ['codo', 'mun'], ['cad', 'rod'], ['rod', 'tob'], ['talon', 'pie']] as const) pares.push([I[a][e], I[b][e]])
+      for (const [a, b] of [['hombro', 'codo'], ['codo', 'mun'], ['cad', 'rod'], ['rod', 'tob'], ['tob', 'pie']] as const) pares.push([I[a][e], I[b][e]])
     }
     if (lado) pares.push([I.cad[cerca], I.hombro[cerca]])
     else pares.push([11, 12], [23, 24], [34, 33])
-    huesos = pares.map(([a, b]) => [a, b, Math.max(1, Math.round(mediana(F.map((f) => dist(punto(f, a), punto(f, b)))) / SEPARACION))])
+    const pies = new Set<number>(I.pie)
+    huesos = pares.map(([a, b]) => {
+      const n = Math.max(1, Math.round(mediana(F.map((f) => dist(punto(f, a), punto(f, b)))) / SEPARACION))
+      return [a, b, pies.has(b) ? Math.min(2, n) : n]
+    })
   }
-  const clave = pose.clave ?? (lado ? [I.rod[cerca]] : [25, 26])
-  const juntas = [...new Set(huesos.flatMap(([a, b]) => [a, b]))].filter((j) => !clave.includes(j))
+  const clave = (pose.clave ?? (lado ? [I.cad[cerca], I.rod[cerca]] : [25, 26])).slice(0, MAX_CLAVE)
+  if (import.meta.env?.DEV && (pose.clave?.length ?? 0) > MAX_CLAVE) console.warn(`${pose.ejercicio}: más de ${MAX_CLAVE} juntas en naranja (R16)`)
+  // Juntas grandes: hombro, codo, cadera, rodilla, tobillo (y cuello y pelvis de frente). Muñeca y punta del pie, no.
+  const pequenas = new Set<number>([...I.mun, ...I.pie, ...I.talon])
+  const juntas = [...new Set(huesos.flatMap(([a, b]) => [a, b]))].filter((j) => !clave.includes(j) && !pequenas.has(j))
   const p: Preparada = { pose, lado, cerca, F, cabeza, huesos, juntas, clave }
   cache.set(pose, p)
   return p

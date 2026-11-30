@@ -59,24 +59,32 @@ export function Onda({ tramos, modo, inicio = '8:00', minuto = 0 }: { tramos: Tr
     const ic = im(c)
     const p0 = ip >= 0 ? im(ini[ip]) : 0
     const p1 = ip >= 0 ? im(ini[ip] + tramos[ip].minutos) : 0
+    // Durante el entreno, sobre aluminio: la pantalla de esa vista es la del muñeco (R7 y R22 de Instrumento).
     return (
-      <Pantalla etiqueta="LA SESIÓN" contador={actual.nombre.toUpperCase()} contadorNaranja>
+      <section className="onda-aluminio" aria-label="La sesión">
+        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-gente)', boxShadow: 'var(--brillo-led)' }} />
+            <span className="eti eti-10 eti-3">LA SESIÓN</span>
+          </span>
+          <span className="eti eti-10" style={{ color: 'var(--color-gente)' }}>{actual.nombre.toUpperCase()}</span>
+        </header>
         <div ref={caja}>
         <svg width={ancho} height={alto} viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label={`Sesión: ${actual.nombre}, quedan ${quedan(tramos, minuto)} minutos`}>
-          <line x1={0} x2={ancho} y1={cy} y2={cy} stroke="var(--color-pantalla-texto)" strokeWidth={1} />
-          <path d={camino(a, 0, ic, x, cy, amp)} fill="var(--color-pantalla-apagado)" />
+          <line x1={0} x2={ancho} y1={cy} y2={cy} stroke="var(--color-linea)" strokeWidth={1} />
+          <path d={camino(a, 0, ic, x, cy, amp)} fill="var(--color-pista)" />
           <path d={camino(a, Math.max(ic, p0), p1, x, cy, amp)} fill="var(--color-gente)" />
-          <path d={camino(a, Math.max(ic, p1), n, x, cy, amp)} fill="var(--color-pantalla-texto)" />
-          <path d={camino(a, ic, Math.max(ic, p0), x, cy, amp)} fill="var(--color-pantalla-texto)" />
-          <line x1={xm(c)} x2={xm(c)} y1={2} y2={alto} stroke="var(--color-pantalla-texto)" strokeWidth={1.5} />
-          <circle cx={xm(c)} cy={3} r={2.5} fill="var(--color-pantalla-texto)" />
+          <path d={camino(a, Math.max(ic, p1), n, x, cy, amp)} fill="var(--color-tinta)" />
+          <path d={camino(a, ic, Math.max(ic, p0), x, cy, amp)} fill="var(--color-tinta)" />
+          <line x1={xm(c)} x2={xm(c)} y1={2} y2={alto} stroke="var(--color-tinta)" strokeWidth={1.5} />
+          <circle cx={xm(c)} cy={3} r={2.5} fill="var(--color-tinta)" />
         </svg>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span className="eti" style={{ color: 'var(--color-tiempo)' }}>{inicio}</span>
-          <span className="eti" style={{ color: 'var(--color-pantalla-texto-3)' }}>QUEDAN {quedan(tramos, minuto)} MIN</span>
+          <span className="eti eti-10" style={{ color: 'var(--color-tiempo)' }}>{inicio}</span>
+          <span className="eti eti-10 eti-3">QUEDAN {quedan(tramos, minuto)} MIN</span>
         </div>
-      </Pantalla>
+      </section>
     )
   }
 

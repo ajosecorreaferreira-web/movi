@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, Lock, Play, Plus, ShieldCheck } from 'lucide-react'
-import { Campo, FilaEjercicio, Led, Onda, SelectorCuando, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
+import { Campo, FilaEjercicio, Interruptor, Led, Onda, SelectorCuando, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
 import { enRango, proximosDias } from '@/ds/cuando'
 import { usePiloto, HOY } from './estado'
 import { MARCA } from '@/lib/marca'
@@ -11,16 +11,11 @@ import { LogoApple, LogoGoogle } from './logos'
 import { calendario } from './calendario'
 
 const CABECERA_CERCA = (
-  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 10px 0 20px', paddingTop: 'calc(10px + env(safe-area-inset-top))' }}>
+  <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 20px 0', paddingTop: 'calc(10px + env(safe-area-inset-top))' }}>
     <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', letterSpacing: '0.04em' }}>
       <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-lugar)', flexShrink: 0 }} />
       LAS ROZAS · EL PINAR · <a href="#zona" style={{ color: 'var(--color-tinta)', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>CAMBIAR</a>
     </span>
-    <Tecla style={{ width: 'auto', height: 44, padding: '0 12px', whiteSpace: 'nowrap', letterSpacing: '0.06em', fontSize: 10 }}>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-        <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-lugar)' }} />VER EN MAPA
-      </span>
-    </Tecla>
   </div>
 )
 
@@ -47,7 +42,11 @@ export function Cerca() {
         ) : undefined
       }
     >
-      <Titulo tam={34}>Cerca de ti</Titulo>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <Titulo tam={34}>Cerca de ti</Titulo>
+        {/* El mapa aún no tiene pantalla en el piloto: «MAPA» se ve, pero no se puede elegir. */}
+        <Interruptor compacto etiqueta="Ver como" opciones={['Lista', 'Mapa']} valor="Lista" desactivadas={['Mapa']} onCambio={() => undefined} />
+      </div>
       <SelectorCuando dias={dias} valor={cuando} onCambio={setCuando} planes={n} horaMax={18} plegado />
       {sinPlanes && (
         <>

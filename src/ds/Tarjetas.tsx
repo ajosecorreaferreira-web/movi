@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, ChevronRight, Play } from 'lucide-react'
 import { FiguraLuces } from './FiguraLuces'
 import { Led, Tecla } from './Tecla'
+import { Interruptor } from './Interruptor'
 import type { Pose } from './figura'
 import { encuadrar } from './figura'
 import { suena } from './sonido'
@@ -84,7 +85,7 @@ export function FilaEjercicio({ nombre, dosis, pose, onAbrir }: { nombre: string
 
 /**
  * C · Tarjeta de ejercicio · abierta: la pantalla entera es el muñeco grande; al abrir hace una
- * repetición y se para abajo. Tocar la repite. De lado / De frente como teclas enclavadas, la
+ * repetición y se para abajo. Tocar la repite. De lado / De frente con el interruptor, la
  * variante de cada persona con su nombre y Cámara lenta (repite a la mitad).
  */
 export function TarjetaEjercicio({ poses, consigna, variantes, ritmo = 3 }: { poses: { lado: Pose; frente?: Pose }; consigna: string; variantes: Variante[]; ritmo?: number }) {
@@ -123,10 +124,13 @@ export function TarjetaEjercicio({ poses, consigna, variantes, ritmo = 3 }: { po
           </span>
         </span>
       </button>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <Tecla led="apagado" enclavada={vista === 'lado'} onClick={() => setVista('lado')}>De lado</Tecla>
-        <Tecla led="apagado" enclavada={vista === 'frente'} disabled={!poses.frente} onClick={() => setVista('frente')}>De frente</Tecla>
-      </div>
+      <Interruptor
+        etiqueta="Vista del ejercicio"
+        opciones={['De lado', 'De frente']}
+        valor={vista === 'lado' ? 'De lado' : 'De frente'}
+        desactivadas={poses.frente ? [] : ['De frente']}
+        onCambio={(v) => setVista(v === 'De lado' ? 'lado' : 'frente')}
+      />
       {variantes.map((v) => (
         <div key={v.quien} className="persona-variante">
           <span className="inicial">{v.inicial}</span>

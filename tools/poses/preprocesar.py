@@ -8,8 +8,11 @@ Formato 2 (specs/workout-engine.md, «Figura de luces»):
   - Suavizado temporal gaussiano (sigma 1,6 fotogramas) de x, y, z.
   - `ladoCercano` decidido UNA vez por pose: media de z de los hombros (0 = izquierdo, 1 = derecho).
   - `piesFijos`: tobillo, talón y punta clavados a su mediana (sentadilla, zancada estática, remo de pie).
-  - Huesos rígidos con su longitud mediana. De lado, la rodilla por IK de dos huesos, del mismo lado que
-    en la pose clave. Codo y muñeca desde el hombro, conservando la dirección. Tronco y cuello rígidos.
+  - Huesos rígidos con su longitud mediana. La pierna (muslo + tibia) mide el percentil 95 de la distancia
+    cadera–tobillo, repartida como sus medianas: de pie queda recta. De lado, la rodilla por IK de dos huesos,
+    del mismo lado que en la pose clave. Codo y muñeca desde el hombro, conservando la dirección. Tronco y
+    cuello rígidos.
+  - Pies cortos: del tobillo hacia la punta, al 55 %; el pie lleva 1 o 2 tramos.
   - `cabeza`: centro de la cabeza por fotograma.
   - `huesos`: [a, b, n] con un número FIJO de puntos por hueso (n tramos; 1 luz cada 0,17 torsos).
     33 = centro de los hombros, 34 = centro de las caderas (puntos virtuales).
@@ -20,6 +23,8 @@ import argparse, json, math, os
 FORMATO = 2
 SIGMA = 1.6
 SEPARACION = 0.17  # torsos entre luces
+PIE = 0.55  # largo del pie dibujado
+PIERNA_PERCENTIL = 0.95
 L = {'hombro': (11, 12), 'codo': (13, 14), 'muneca': (15, 16), 'cadera': (23, 24), 'rodilla': (25, 26),
      'tobillo': (27, 28), 'talon': (29, 30), 'punta': (31, 32)}
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'design', 'instrumento', 'poses')
@@ -28,6 +33,11 @@ DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'desi
 def med(v):
     b = sorted(v)
     return b[len(b) // 2]
+
+
+def percentil(v, q):
+    b = sorted(v)
+    return b[min(len(b) - 1, int(round(q * (len(b) - 1))))]
 
 
 def dist(a, b):
@@ -99,8 +109,10 @@ def preprocesar(pose, pies_fijos):
     hom0 = lambda f: f[L['hombro'][cerca]][:2] if lado else medio(f, 11, 12)
     lon = {}
     for e in lados:
-        lon[('muslo', e)] = largo(L['cadera'][e], L['rodilla'][e])
-        lon[('tibia', e)] = largo(L['rodilla'][e], L['tobillo'][e])
+        m, t = largo(L['cadera'][e], L['rodilla'][e]), largo(L['rodilla'][e], L['tobillo'][e])
+        pierna = percentil([dist(f[L['cadera'][e]], f[L['tobillo'][e]]) for f in F0], PIERNA_PERCENTIL)
+        lon[('muslo', e)] = pierna * m / (m + t)
+        lon[('tibia', e)] = pierna * t / (m + t)
         lon[('brazo', e)] = largo(L['hombro'][e], L['codo'][e])
         lon[('ante', e)] = largo(L['codo'][e], L['muneca'][e])
     tronco = med([dist(cad0(f), hom0(f)) for f in F0])
@@ -127,6 +139,9 @@ def preprocesar(pose, pies_fijos):
             g[jc][:2] = hacia(g[jh], f[jc], lon[('brazo', e)])
             mov = [f[jm][0] + g[jc][0] - f[jc][0], f[jm][1] + g[jc][1] - f[jc][1]]
             g[jm][:2] = hacia(g[jc], mov, lon[('ante', e)])
+        for e in (0, 1):
+            ta, pu = L['tobillo'][e], L['punta'][e]
+            g[pu][:2] = [g[ta][0] + (g[pu][0] - g[ta][0]) * PIE, g[ta][1] + (g[pu][1] - g[ta][1]) * PIE]
         cabezas.append(hacia(Sm if lado else medio(g, 11, 12), cab(f), cuello))
         F.append(g)
 
@@ -136,13 +151,14 @@ def preprocesar(pose, pies_fijos):
 
     pares = []
     for e in lados:
-        for A, B in (('hombro', 'codo'), ('codo', 'muneca'), ('cadera', 'rodilla'), ('rodilla', 'tobillo'), ('talon', 'punta')):
+        for A, B in (('hombro', 'codo'), ('codo', 'muneca'), ('cadera', 'rodilla'), ('rodilla', 'tobillo'), ('tobillo', 'punta')):
             pares.append((L[A][e], L[B][e]))
     if lado:
         pares.append((L['cadera'][cerca], L['hombro'][cerca]))
     else:
         pares += [(11, 12), (23, 24), (34, 33)]
-    huesos = [[a, b, tramos(a, b)] for a, b in pares]
+    pies = {(L['tobillo'][e], L['punta'][e]) for e in (0, 1)}
+    huesos = [[a, b, min(2, tramos(a, b)) if (a, b) in pies else tramos(a, b)] for a, b in pares]
 
     r4 = lambda v: round(v, 4)
     out = {k: v for k, v in pose.items() if k != 'fotogramas'}
@@ -152,6 +168,8 @@ def preprocesar(pose, pies_fijos):
         'piesFijos': bool(pies_fijos),
         'suavizado': {'sigma': SIGMA},
         'separacion': SEPARACION,
+        'pie': PIE,
+        'piernaPercentil': PIERNA_PERCENTIL,
         'huesos': huesos,
         'cabeza': [[r4(c[0]), r4(c[1])] for c in cabezas],
         'fotogramas': [[[r4(v) for v in p[:3]] for p in f] for f in F],
