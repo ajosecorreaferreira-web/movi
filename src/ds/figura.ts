@@ -83,7 +83,18 @@ export function preparar(pose: Pose): Preparada {
     }
     return g
   })
-  const cabeza = pose.cabeza?.map((c) => [c[0], c[1]] as Punto) ?? F.map((f) => [(f[0][0] + f[7][0] + f[8][0]) / 3, (f[0][1] + f[7][1] + f[8][1]) / 3] as Punto)
+  // Cabeza: las preprocesadas la traen; a las provisionales se les pone desde el hombro, en la dirección
+  // del tronco, a un cuello de al menos 0,34 torsos (como prepara() en muneco-fluido.html).
+  const cabeza =
+    pose.cabeza?.map((c) => [c[0], c[1]] as Punto) ??
+    F.map((f) => {
+      const h = lado ? f[I.hombro[cerca]] : medio(f, 11, 12)
+      const c = lado ? f[I.cad[cerca]] : medio(f, 23, 24)
+      const centro: Punto = [(f[0][0] + f[7][0] + f[8][0]) / 3, (f[0][1] + f[7][1] + f[8][1]) / 3]
+      const cuello = Math.max(0.34, dist(h, centro))
+      const d = dist(h, c) || 1
+      return [h[0] + ((h[0] - c[0]) / d) * cuello, h[1] + ((h[1] - c[1]) / d) * cuello] as Punto
+    })
   let huesos = pose.huesos
   if (!huesos) {
     const pares: [number, number][] = []

@@ -49,6 +49,18 @@ describe('figura de luces · poses en formato 2', () => {
     expect(angulo).toBeLessThan(6)
   })
 
+  it('la cabeza sale del hombro en la dirección del tronco, a 0,34 torsos o más', () => {
+    const c = lado.ladoCercano!
+    lado.fotogramas.forEach((f, i) => {
+      const h = f[11 + c], k = f[23 + c], cab = lado.cabeza![i]
+      const cuello = Math.hypot(cab[0] - h[0], cab[1] - h[1])
+      expect(cuello).toBeGreaterThanOrEqual(0.34 - 1e-3)
+      const t = [h[0] - k[0], h[1] - k[1]], u = [cab[0] - h[0], cab[1] - h[1]]
+      const cos = (t[0] * u[0] + t[1] * u[1]) / (Math.hypot(t[0], t[1]) * Math.hypot(u[0], u[1]))
+      expect(cos).toBeGreaterThan(0.999)
+    })
+  })
+
   it('el lado cercano se decide una vez por pose', () => {
     expect(preparar(lado).cerca).toBe(lado.ladoCercano)
     expect(figura(lado, 33, encuadrar(lado, 256, 320)).clave).toHaveLength(2)

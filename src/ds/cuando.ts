@@ -17,7 +17,8 @@ export const ATAJOS = {
 } as const
 export type Atajo = keyof typeof ATAJOS
 
-export type Dia = { clave: string; etiqueta: string; numero: number; fecha: Date }
+/** Un día del selector. Sin `numero` ni `fecha`: día de la semana genérico (web de la lista). */
+export type Dia = { clave: string; etiqueta: string; numero?: number; fecha?: Date }
 
 const NOMBRES = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB']
 
@@ -32,6 +33,11 @@ export function proximosDias(hoy: Date, cuantos = 7): Dia[] {
       fecha,
     }
   })
+}
+
+/** LUN … DOM, sin fecha: «qué días te vienen bien» en general (web de la lista). */
+export function diasSemana(): Dia[] {
+  return ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'].map((d) => ({ clave: d, etiqueta: d }))
 }
 
 /** Horas de la franja, de 7 a `max` (22, o 18 «hasta la puesta de sol» la primera vez). */

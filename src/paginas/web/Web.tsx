@@ -1,78 +1,202 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowDown, Play } from 'lucide-react'
-import { Campo, FiguraLuces, Led, Onda, Pantalla, POSES, suena, TarjetaPlan, Tecla, type Tramo } from '@/ds'
-import { proximosDias } from '@/ds/cuando'
+import { Check, Gift, RotateCcw, Sun } from 'lucide-react'
+import { Campo, decir, FiguraLuces, Led, POSES, SelectorCuando, sonidoLocal, suena, TarjetaPlan, Tecla, type Cuando } from '@/ds'
+import { diasSemana } from '@/ds/cuando'
+import { encuadrar } from '@/ds/figura'
 import { MARCA } from '@/lib/marca'
-import { PieWeb } from './comun'
+import { EMAIL, FORMATOS, HORA_MAX } from '@/lib/alta'
+import { PLANES } from '@/piloto/datos'
+import { CabeceraWeb, PieWeb } from './comun'
+import { CLAVE_ALTA, CLAVE_ELECCION, guardar, type Eleccion } from './almacen'
 
-const FORMATOS = ['EN PAREJA', 'EN GRUPO', 'CON UNA CLASE', 'AÚN NO LO SÉ'] as const
-const FRANJAS = ['MAÑANAS', 'TARDES', 'FINES DE SEMANA'] as const
-const ENTRENO: Tramo[] = [
-  { nombre: 'Calentar', minutos: 5, intensidad: 2 },
-  { nombre: 'Fuerza', minutos: 15, intensidad: 4, principal: true },
-  { nombre: 'Reto', minutos: 5, intensidad: 5 },
-  { nombre: 'Estirar', minutos: 5, intensidad: 1 },
-]
+const lado = POSES.sentadilla_lado
+const ENCUADRE_SERIE = encuadrar(lado, 150, 180)
 
-function foto(nombre: string, grande: number) {
-  return { src: `/fotos/${nombre}-${grande}.webp`, srcSet: `/fotos/${nombre}-movil-900.webp 900w, /fotos/${nombre}-${grande}.webp ${grande}w` }
+function leerRef(): string {
+  try {
+    return sessionStorage.getItem('movi.ref') ?? ''
+  } catch {
+    return ''
+  }
 }
 
-function Banda({ nombre, alt, pie }: { nombre: string; alt: string; pie: string }) {
-  const f = foto(nombre, 2400)
+/** Alta con doble confirmación (POST /api/apuntarse). Devuelve la ruta de /gracias o un error. */
+async function apuntarse(datos: { email: string; cp?: string; formato?: string; dias?: string[]; rango?: [number, number] | null }): Promise<{ ruta?: string; error?: string }> {
+  try {
+    const r = await fetch('/api/apuntarse', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...datos, rango: datos.rango ?? undefined, ref: leerRef(), consentimiento: true }),
+    })
+    const d = (await r.json().catch(() => null)) as { ok: boolean; demo?: boolean; codigo?: string; error?: string } | null
+    if (!r.ok || !d?.ok) {
+      if (import.meta.env.DEV && r.status === 404) return { ruta: '/gracias?demo=1&nuevo=1&codigo=demo0000' }
+      return { error: d?.error ?? 'No hemos podido guardar tu sitio. Prueba otra vez en un rato.' }
+    }
+    guardar(CLAVE_ALTA, { email: datos.email.trim().toLowerCase(), codigo: d.codigo })
+    return { ruta: `/gracias?nuevo=1&codigo=${d.codigo}${d.demo ? '&demo=1' : ''}` }
+  } catch {
+    return { error: 'Sin conexión. Prueba otra vez en un rato.' }
+  }
+}
+
+/** 1 · Portada: el correo y GUARDAR MI SITIO guardan el sitio al momento y llevan a /gracias. */
+function Portada() {
+  const navegar = useNavigate()
+  const [email, setEmail] = useState('')
+  const [error, setError] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  async function enviar(e: FormEvent) {
+    e.preventDefault()
+    setError('')
+    if (!EMAIL.test(email.trim())) return setError('Revisa el correo.')
+    setEnviando(true)
+    guardar(CLAVE_ELECCION, null)
+    const r = await apuntarse({ email })
+    setEnviando(false)
+    if (r.ruta) navegar(r.ruta)
+    else setError(r.error ?? '')
+  }
   return (
-    <section className="web-banda" aria-label={`Foto: ${alt}`}>
-      <img {...f} sizes="100vw" alt={alt} loading="lazy" decoding="async" />
-      <div className="degradado" aria-hidden />
-      <div aria-hidden>
-        <span className="esquina" style={{ top: 24, left: 24, borderTopWidth: 1.5, borderLeftWidth: 1.5 }} />
-        <span className="esquina" style={{ top: 24, right: 24, borderTopWidth: 1.5, borderRightWidth: 1.5 }} />
-        <span className="esquina" style={{ bottom: 24, left: 24, borderBottomWidth: 1.5, borderLeftWidth: 1.5 }} />
-        <span className="esquina" style={{ bottom: 24, right: 24, borderBottomWidth: 1.5, borderRightWidth: 1.5 }} />
+    <section id="inicio" aria-label="Portada" className="web-ancho web-portada">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <span className="eti eti-11" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Led color="gente" tam={7} />PILOTO · LAS ROZAS · ENERO · 100 PLAZAS</span>
+        <h1 className="web-h1">Entrena con alguien de tu barrio.</h1>
+        <p className="web-p">Ves quién entrena cerca, te apuntas y quedáis de día para entrenar a la vez.</p>
+        <form className="web-correo" onSubmit={enviar} noValidate>
+          <label className="visualmente-oculto" htmlFor="correo-portada">Tu correo</label>
+          <input id="correo-portada" className="web-input" type="email" autoComplete="email" placeholder="tu@correo.es" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Tecla variante="principal" type="submit" disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar mi sitio'}</Tecla>
+        </form>
+        {error && <p role="alert" className="campo-error" style={{ margin: 0 }}>{error}</p>}
+        <p className="web-nota">
+          Gratis y sin instalar nada. Al guardar, aceptas que te escribamos solo para el piloto. <Link to="/privacidad">Política de privacidad</Link>.
+        </p>
       </div>
-      <span className="pie eti eti-11" style={{ color: 'var(--color-pantalla-texto)' }}>{pie}</span>
+      <div className="web-movil" aria-label="Cerca de ti, en la app">
+        <div className="web-movil-pantalla">
+          <span className="titulo" style={{ fontSize: 30, lineHeight: '32px' }}>Cerca de ti</span>
+          {PLANES.map((p) => <TarjetaPlan key={p.id} plan={p} animada />)}
+        </div>
+      </div>
     </section>
   )
 }
 
-function Encabezado({ etiqueta, titulo, children }: { etiqueta: string; titulo: string; children?: ReactNode }) {
+const PASOS = [
+  { titulo: 'Ves planes cerca', texto: 'Hoy, mañana o esta semana, a unos minutos andando. Sin registrarte.' },
+  { titulo: 'Te apuntas en un toque', texto: 'Tu cuenta y tu nivel de hoy. Nada más.' },
+  { titulo: 'Entrenáis a la vez', texto: 'Mismo ritmo, cada cual a su nivel. El muñeco os marca el ejercicio y la voz os lleva la cuenta.' },
+]
+
+/** Lo que enseña el móvil fijo en cada paso: una sola pantalla negra a la vez. */
+function PantallaPaso({ paso }: { paso: number }) {
+  if (paso === 0)
+    return (
+      <>
+        <span className="titulo" style={{ fontSize: 30, lineHeight: '32px' }}>Cerca de ti</span>
+        {PLANES.slice(0, 2).map((p) => <TarjetaPlan key={p.id} plan={p} />)}
+      </>
+    )
+  if (paso === 1)
+    return (
+      <>
+        <span className="eti eti-10 eti-3">2 DE 2 · NIVEL</span>
+        <span className="titulo" style={{ fontSize: 30, lineHeight: '32px' }}>¿Cómo estás hoy?</span>
+        {['Activo', 'En marcha', 'En forma', 'Potencia'].map((n) => (
+          <span key={n} className={`tecla tecla-nivel ${n === 'En forma' ? 'enclavada' : ''}`} aria-hidden>
+            <Led color={n === 'En forma' ? 'gente' : 'nivel'} />
+            {n}
+          </span>
+        ))}
+      </>
+    )
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: '44em' }}>
-      <span className="eti eti-11 eti-3">{etiqueta}</span>
-      <h2 className="web-h2">{titulo}</h2>
-      {children}
-    </div>
+    <>
+      <span className="titulo" style={{ fontSize: 26, lineHeight: '30px' }}>Sentadilla con peso</span>
+      <div className="pantalla sobre-pantalla">
+        <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-3)' }}>02 / 10 · SERIE 2 DE 3 · VOZ 3 S</span>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <FiguraLuces pose={lado} modo="bucle" ancho={150} alto={180} encuadre={ENCUADRE_SERIE} etiqueta="Tú, sentadilla con peso" />
+          <FiguraLuces pose={lado} modo="bucle" ancho={150} alto={180} encuadre={ENCUADRE_SERIE} silla profundidad={0.55} etiqueta="Ana, a la silla" />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-around' }}>
+          <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>TÚ · CON PESO</span>
+          <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>ANA · A LA SILLA</span>
+        </div>
+      </div>
+    </>
   )
 }
 
-/** Paso 02: solo los días del selector de cuándo (spec web-lista). */
-function DiasDemo() {
-  const dias = useMemo(() => proximosDias(new Date()), [])
-  const [on, setOn] = useState<string[]>([dias[1].clave, dias[2].clave])
+/** Sonido de cada paso con el Web Audio de Instrumento (solo si está activado). */
+function sonarPaso(paso: number): () => void {
+  const ids: number[] = []
+  if (paso === 0) suena.clic()
+  if (paso === 1) {
+    suena.tecla()
+    ids.push(window.setTimeout(() => suena.acorde(), 350))
+  }
+  if (paso === 2) {
+    decir('uno')
+    ids.push(window.setTimeout(() => decir('dos'), 1100))
+    ids.push(window.setTimeout(() => suena.fin(), 2400))
+  }
+  return () => ids.forEach((i) => clearTimeout(i))
+}
+
+/** 3 · Cómo funciona: un móvil fijo que cambia de pantalla al hacer scroll. El sonido vive solo aquí. */
+function ComoFunciona() {
+  const [paso, setPaso] = useState(0)
+  const [sonido, setSonido] = useState(false)
+  const pasos = useRef<(HTMLLIElement | null)[]>([])
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) if (e.isIntersecting) setPaso(Number((e.target as HTMLElement).dataset.paso))
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    )
+    pasos.current.forEach((p) => p && io.observe(p))
+    return () => io.disconnect()
+  }, [])
+  // Apagado de inicio; al salir de la portada, vuelve la preferencia de la app.
+  useEffect(() => sonidoLocal(sonido), [sonido])
+  useEffect(() => (sonido ? sonarPaso(paso) : undefined), [paso, sonido])
   return (
-    <div className="selector-dias" role="group" aria-label="Días que te vienen bien">
-      {dias.map((d) => {
-        const elegido = on.includes(d.clave)
-        return (
-          <button
-            key={d.clave}
-            type="button"
-            aria-pressed={elegido}
-            aria-label={`${d.etiqueta} ${d.numero}`}
-            className={`tecla selector-dia ${elegido ? 'enclavada' : ''}`}
-            onClick={() => {
-              suena.tecla()
-              setOn((a) => (elegido ? a.filter((k) => k !== d.clave) : [...a, d.clave]))
-            }}
-          >
-            <Led color={elegido ? 'tiempo' : 'apagado'} tam={5} />
-            <span>{d.etiqueta}</span>
-            <span className="num">{d.numero}</span>
-          </button>
-        )
-      })}
-    </div>
+    <section id="como" aria-label="Cómo funciona" className="web-seccion">
+      <div className="web-ancho">
+        <div className="web-encabezado-fila">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <span className="eti eti-11 eti-3">CÓMO FUNCIONA</span>
+            <h2 className="web-h2">Tres pasos.</h2>
+          </div>
+          <Tecla led={sonido ? 'gente' : 'apagado'} enclavada={sonido} onClick={() => setSonido(!sonido)} silenciosa>
+            {sonido ? 'Sonido · activado' : 'Sonido · apagado'}
+          </Tecla>
+        </div>
+        <div className="web-como">
+          <div className="web-movil web-movil-fijo" aria-live="polite" aria-label={`Paso ${paso + 1}: ${PASOS[paso].titulo}`}>
+            <div className="web-movil-pantalla">
+              <PantallaPaso paso={paso} />
+            </div>
+          </div>
+          <ol className="web-pasos">
+            {PASOS.map((p, i) => (
+              <li key={p.titulo} ref={(el) => { pasos.current[i] = el }} data-paso={i} className={i === paso ? 'activo' : ''}>
+                <span className="eti eti-11" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  {i === paso && <Led color="gente" tam={7} />}0{i + 1}
+                </span>
+                <h3 className="web-h3">{p.titulo}</h3>
+                <p className="web-p">{p.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -81,141 +205,111 @@ function Polaroids() {
   const [revelado, setRevelado] = useState(false)
   useEffect(() => {
     const el = ref.current
-    if (!el || !('IntersectionObserver' in window)) return
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setRevelado(true), io.disconnect()), { threshold: 0.4 })
+    if (!el || !('IntersectionObserver' in window)) return setRevelado(true)
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setRevelado(true), io.disconnect()), { threshold: 0.3 })
     io.observe(el)
     return () => io.disconnect()
   }, [])
   const fotos = [
-    ['p1-selfie', 'LA PRIMERA VEZ', 'Dos personas se hacen un selfie justo después de entrenar, riéndose', -2],
-    ['p2-banco', 'MODO ASISTIDO · BANCO DEL PARQUE', 'Dos personas mayores se ríen a carcajadas en un banco del parque', 1.5],
-    ['p3-perros', 'CON PERRO · 7:30', 'Dos perros se olisquean mientras las personas que los llevan, agachadas a su lado, se ríen', -1],
-    ['p4-familia', 'EN FAMILIA · DOMINGO', 'Una persona adulta y una niña chocan las manos después de un circuito en el parque', 2],
+    ['12-carrito', '/fotos/12-carrito-movil-900.webp', 'Tienes un bebé de cuatro meses y ganas de hablar con alguien adulto', 'Dos personas caminan a buen ritmo por el parque, una empujando un carrito'],
+    ['p3-perros', '/fotos/p3-perros-1200.webp', 'Has llegado al barrio hace poco', 'Dos personas agachadas junto a sus perros en un camino del pinar, riéndose'],
+    ['p2-banco', '/fotos/p2-banco-1200.webp', 'Te gustaba moverte y lo dejaste', 'Dos personas mayores se ríen en un banco del parque'],
   ] as const
   return (
     <div ref={ref} className={`web-polaroids ${revelado ? 'revelado' : ''}`}>
-      {fotos.map(([n, pie, alt, giro], i) => (
-        <figure key={n} className="polaroid" style={{ transform: `rotate(${giro}deg)` }}>
+      {fotos.map(([n, src, texto, alt], i) => (
+        <figure key={n} className="polaroid">
           <div className="marco">
-            <img src={`/fotos/${n}-640.webp`} srcSet={`/fotos/${n}-640.webp 640w, /fotos/${n}-1200.webp 1200w`} sizes="(max-width: 760px) 90vw, 300px" alt={alt} loading="lazy" decoding="async" style={{ transitionDelay: `${i * 0.35}s` }} />
+            <img src={src} alt={alt} loading="lazy" decoding="async" style={{ transitionDelay: `${i * 0.35}s` }} />
           </div>
-          <figcaption className="eti">{pie}</figcaption>
+          <figcaption>{texto}</figcaption>
         </figure>
       ))}
     </div>
   )
 }
 
-function Formulario() {
+const CONFIANZA = [
+  [Sun, 'De día, en tu parque', 'La primera vez es siempre de día y en un sitio con gente.'],
+  [Check, 'Con alguien que organiza o comprobado', 'En grupo hay alguien que lo lleva. A solas, las dos personas tienen la identidad comprobada.'],
+  [RotateCcw, 'Tú decides con quién repites', 'Si las dos personas queréis, os proponemos otra vez. Si no, nadie se entera.'],
+  [Gift, 'Gratis en el piloto', 'Sin tarjeta y sin instalar nada. Solo tu correo.'],
+] as const
+
+/** 6 · Tu sitio: el selector de cuándo real (LUN–DOM, de 7 a la puesta de sol) y el alta completa. */
+function TuSitio() {
   const navegar = useNavigate()
+  const dias = useMemo(() => diasSemana(), [])
+  const [cuando, setCuando] = useState<Cuando>({ dias: [], rango: null })
   const [email, setEmail] = useState('')
   const [cp, setCp] = useState('')
   const [formato, setFormato] = useState('')
-  const [franja, setFranja] = useState<string[]>([])
   const [acepta, setAcepta] = useState(false)
   const [trampa, setTrampa] = useState('')
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
-  const [enviado, setEnviado] = useState(false)
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
     setError('')
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return setError('Revisa el correo.')
+    if (!EMAIL.test(email.trim())) return setError('Revisa el correo.')
     if (cp && !/^\d{5}$/.test(cp)) return setError('El código postal son 5 cifras.')
     if (!acepta) return setError('Para escribirte necesitamos que marques la casilla.')
+    if (trampa) return navegar('/gracias')
     setEnviando(true)
-    let ref = ''
-    try {
-      ref = sessionStorage.getItem('movi.ref') ?? ''
-    } catch {
-      /* sin almacenamiento */
-    }
-    try {
-      const r = await fetch('/api/apuntarse', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, cp, formato, franja, ref, consentimiento: acepta, web: trampa }),
-      })
-      const datos = (await r.json().catch(() => null)) as { ok: boolean; demo?: boolean; codigo?: string; error?: string } | null
-      if (!r.ok || !datos?.ok) {
-        if (import.meta.env.DEV && r.status === 404) return navegar('/gracias?demo=1&codigo=demo0000')
-        return setError(datos?.error ?? 'No hemos podido apuntarte. Prueba otra vez en un rato.')
-      }
-      suena.acorde()
-      if (datos.demo) return navegar(`/gracias?demo=1&codigo=${datos.codigo}`)
-      setEnviado(true)
-    } catch {
-      setError('Sin conexión. Prueba otra vez en un rato.')
-    } finally {
-      setEnviando(false)
-    }
+    const eleccion: Eleccion = { dias: cuando.dias, rango: cuando.rango ? [cuando.rango[0], cuando.rango[1]] : null, formato }
+    const r = await apuntarse({ email, cp, formato, dias: eleccion.dias, rango: eleccion.rango })
+    setEnviando(false)
+    if (!r.ruta) return setError(r.error ?? '')
+    guardar(CLAVE_ELECCION, eleccion.dias.length || eleccion.rango || formato ? eleccion : null)
+    navegar(r.ruta)
   }
 
-  if (enviado)
-    return (
-      <div role="status">
-        <Pantalla etiqueta="CASI ESTÁ">
-          <span className="pantalla-titulo" style={{ fontSize: 32 }}>Revisa tu correo.</span>
-          <p className="texto">Te hemos enviado un enlace para confirmar. Sin confirmarlo, no te escribiremos nada.</p>
-        </Pantalla>
-      </div>
-    )
-
   return (
-    <form className="web-formulario" onSubmit={enviar} noValidate>
-      <Campo etiqueta="Tu correo" type="email" autoComplete="email" placeholder="nombre@correo.es" value={email} onChange={(e) => setEmail(e.target.value)} required />
-      <div style={{ maxWidth: 200 }}>
-        <Campo etiqueta="Código postal · recomendado" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder="28230" value={cp} onChange={(e) => setCp(e.target.value.replace(/\D/g, ''))} />
-      </div>
-      <fieldset style={{ margin: 0, padding: 0, border: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <legend className="eti" style={{ padding: 0, marginBottom: 10 }}>¿Cómo te gustaría empezar? · opcional</legend>
-        <div className="web-teclas">
-          {FORMATOS.map((f) => (
-            <Tecla key={f} led="apagado" enclavada={formato === f} onClick={() => setFormato(formato === f ? '' : f)}>{f}</Tecla>
-          ))}
+    <section id="sitio" aria-label="Tu sitio" className="web-seccion">
+      <div className="web-ancho web-dos">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <span className="eti eti-11 eti-3">TU SITIO</span>
+          <h2 className="web-h2">¿Qué días y a qué hora te viene bien?</h2>
+          <p className="web-p">Con eso buscamos el primer plan que te encaje, en Las Rozas y en enero.</p>
         </div>
-      </fieldset>
-      <fieldset style={{ margin: 0, padding: 0, border: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <legend className="eti" style={{ padding: 0, marginBottom: 10 }}>¿Cuándo te viene mejor? · opcional</legend>
-        <div className="web-teclas">
-          {FRANJAS.map((f) => {
-            const on = franja.includes(f)
-            return (
-              <Tecla key={f} led={on ? 'tiempo' : 'apagado'} enclavada={on} onClick={() => setFranja(on ? franja.filter((x) => x !== f) : [...franja, f])}>{f}</Tecla>
-            )
-          })}
-        </div>
-      </fieldset>
-      <div className="web-trampa" aria-hidden>
-        <label>
-          No rellenes esto
-          <input tabIndex={-1} autoComplete="off" value={trampa} onChange={(e) => setTrampa(e.target.value)} />
-        </label>
+        <form className="web-formulario" onSubmit={enviar} noValidate>
+          <SelectorCuando dias={dias} valor={cuando} onCambio={setCuando} horaMax={HORA_MAX} />
+          <div className="web-campos">
+            <Campo etiqueta="Correo" type="email" autoComplete="email" placeholder="tu@correo.es" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <Campo etiqueta="Código postal" inputMode="numeric" autoComplete="postal-code" maxLength={5} placeholder="28231" value={cp} onChange={(e) => setCp(e.target.value.replace(/\D/g, ''))} />
+          </div>
+          <fieldset style={{ margin: 0, padding: 0, border: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <legend className="eti eti-10" style={{ padding: 0, marginBottom: 10 }}>¿EN PAREJA O EN GRUPO?</legend>
+            <div className="web-teclas">
+              {FORMATOS.map((f) => (
+                <Tecla key={f} led="apagado" enclavada={formato === f} onClick={() => setFormato(formato === f ? '' : f)}>{f}</Tecla>
+              ))}
+            </div>
+          </fieldset>
+          <div className="web-trampa" aria-hidden>
+            <label>
+              No rellenes esto
+              <input tabIndex={-1} autoComplete="off" value={trampa} onChange={(e) => setTrampa(e.target.value)} />
+            </label>
+          </div>
+          <label className="web-consentimiento">
+            <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
+            <span>
+              Acepto que me escribáis para el piloto. He leído la <Link to="/privacidad">política de privacidad</Link>.
+            </span>
+          </label>
+          {error && <p role="alert" className="campo-error" style={{ margin: 0 }}>{error}</p>}
+          <Tecla variante="principal" type="submit" disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar mi sitio'}</Tecla>
+        </form>
       </div>
-      <label className="web-consentimiento">
-        <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
-        <span>
-          Acepto que me escribáis para avisarme del lanzamiento. He leído la <Link to="/privacidad">política de privacidad</Link>.
-        </span>
-      </label>
-      {error && (
-        <p role="alert" className="campo-error" style={{ margin: 0 }}>
-          {error}
-        </p>
-      )}
-      <Tecla variante="principal" type="submit" disabled={enviando} icono="play">{enviando ? 'Enviando…' : 'Apúntate'}</Tecla>
-      <p className="texto texto-3" style={{ fontSize: 12.5 }}>
-        Usamos tu correo solo para avisarte del lanzamiento y tu código postal para saber dónde empezar. Puedes darte de baja cuando quieras desde cualquier correo.
-      </p>
-    </form>
+    </section>
   )
 }
 
 export default function Web() {
-  const hero = foto('08-grupo', 2400)
   useEffect(() => {
-    document.title = `${MARCA} · Lista de espera`
+    document.title = `${MARCA} · Entrena con alguien de tu barrio`
     const ref = new URLSearchParams(location.search).get('ref')
     if (ref && /^[0-9a-f]{8}$/.test(ref)) {
       try {
@@ -224,95 +318,50 @@ export default function Web() {
         /* sin almacenamiento */
       }
     }
+    if (location.hash) document.querySelector(location.hash)?.scrollIntoView()
   }, [])
 
   return (
     <div className="web">
-      <header className="web-cabecera">
-        <div className="web-ancho">
-          <a href="#inicio" className="web-marca">{MARCA.toLowerCase()}</a>
-          <nav aria-label="Secciones" className="web-nav eti eti-11">
-            <a href="#como" className="solo-ancho">CÓMO FUNCIONA</a>
-            <a href="#seguridad" className="solo-ancho">SEGURIDAD</a>
-            <a href="#lista" className="web-tecla-mini"><Led color="gente" tam={7} cuadrado />APÚNTATE</a>
-          </nav>
-        </div>
-      </header>
-
+      <CabeceraWeb />
       <main>
-        <section id="inicio" aria-label="Portada" className="web-ancho web-portada">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <span className="eti eti-11 eti-3">{MARCA.toUpperCase()} · LISTA DE ESPERA ABIERTA</span>
-            <h1 className="web-h1">El deporte es la excusa. La conexión es el producto.</h1>
-            <p className="web-p">Ves quién entrena cerca de ti, te apuntas a un plan y quedáis de día, en un sitio con gente. Caminar, fuerza, funcional.</p>
-            <div className="web-acciones">
-              <a href="#lista" className="tecla tecla-principal" onClick={() => suena.tecla()}>
-                <span className="tecla-texto"><Led color="gente" />APÚNTATE A LA LISTA</span>
-                <Play size={14} strokeWidth={1.5} fill="currentColor" aria-hidden />
-              </a>
-              <a href="#como" className="eti eti-11" style={{ textDecoration: 'none', minHeight: 58, display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px' }}>
-                CÓMO FUNCIONA <ArrowDown size={14} strokeWidth={1.5} aria-hidden />
-              </a>
+        <Portada />
+
+        <section aria-label="El porqué" className="web-seccion">
+          <div className="web-ancho" style={{ gap: 28 }}>
+            <span className="eti eti-11 eti-3">EL PORQUÉ</span>
+            <p className="web-h2 web-cita">Una de cada cinco personas en España se siente sola sin quererlo. No falta gente: faltan excusas para encontrarse. El deporte es la excusa.</p>
+            <div className="web-fuente">
+              <Link to="/por-que" className="web-enlace">Por qué existe {MARCA} →</Link>
+              <span className="eti eti-10 eti-3">FUENTE: BARÓMETRO DE LA SOLEDAD NO DESEADA 2024 · FUNDACIÓN ONCE Y FUNDACIÓN AXA</span>
             </div>
-            <p className="eti eti-3" style={{ margin: 0 }}>GRATIS PARA EMPEZAR · SIN INSTALAR NADA · LAS ROZAS</p>
-          </div>
-          <div className="web-portada-foto">
-            <img {...hero} sizes="(max-width: 860px) 100vw, 560px" alt="Un grupo de distintas edades descansa y se ríe en un claro del pinar, a contraluz" fetchPriority="high" decoding="async" />
           </div>
         </section>
 
-        <section id="como" aria-label="Cómo funciona" className="web-seccion" style={{ background: 'var(--color-aluminio-claro)' }}>
-          <div className="web-ancho">
-            <Encabezado etiqueta="CÓMO FUNCIONA" titulo="Tres pasos." />
-            <ol className="web-pasos">
-              <li>
-                <span className="web-num">01</span>
-                <h3 className="web-h3">Ves planes cerca</h3>
-                <p className="web-p web-p-15">Sin registrarte.</p>
-                <TarjetaPlan plan={{ cuando: 'VIE · 8:00', minutos: 6, titulo: 'Fuerza en las máquinas', sitio: 'Dehesa · gimnasio al aire libre', gente: ['A'], extra: 'CON ANA · EN FORMA', pose: POSES.sentadilla_lado }} />
-              </li>
-              <li>
-                <span className="web-num">02</span>
-                <h3 className="web-h3">Te apuntas en un toque</h3>
-                <p className="web-p web-p-15">Cuenta y nivel; si es en pareja, una foto que solo ve el equipo.</p>
-                <DiasDemo />
-              </li>
-              <li>
-                <span className="web-num">03</span>
-                <h3 className="web-h3">Entrenáis a la vez</h3>
-                <p className="web-p web-p-15">Mismo ritmo, cada cual a su nivel.</p>
-                <div className="pantalla" style={{ alignItems: 'center', padding: 8 }}>
-                  <FiguraLuces pose={POSES.sentadilla_lado} modo="bucle" ancho={240} alto={190} etiqueta="Muñeco de luces haciendo una sentadilla" />
-                </div>
-                <Onda tramos={ENTRENO} modo="durante" minuto={11} />
-              </li>
-            </ol>
-          </div>
-        </section>
-
-        <Banda nombre="09-correr" alt="Cuatro personas corren juntas por un camino de arena entre pinos" pie="GRUPO DE CARRERA · MARTES 19:00" />
+        <ComoFunciona />
 
         <section aria-label="Para quién" className="web-seccion">
           <div className="web-ancho">
-            <Encabezado etiqueta="PARA QUIÉN" titulo="Para quien prefiere no entrenar a solas." />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <span className="eti eti-11 eti-3">PARA QUIÉN</span>
+              <h2 className="web-h2">Quizá te suena.</h2>
+            </div>
             <Polaroids />
+            <span className="eti eti-10 eti-3">FOTOGRAFÍAS GENERADAS CON IA, SOLO ILUSTRATIVAS</span>
           </div>
         </section>
 
-        <Banda nombre="10-movil" alt="Dos personas en un banco miran juntas el móvil después de entrenar" pie="DESPUÉS DE ENTRENAR" />
-
-        <section id="seguridad" aria-label="Seguridad" className="web-seccion" style={{ background: 'var(--color-aluminio-claro)' }}>
+        <section aria-label="Así quedamos" className="web-seccion">
           <div className="web-ancho">
-            <Encabezado etiqueta="SEGURIDAD" titulo="Así cuidamos la primera vez." />
-            <ul className="web-seguridad">
-              {[
-                ['DE DÍA Y CON GENTE', 'La primera vez, siempre de día y en un sitio con gente.'],
-                ['SIN CARAS ANTES', 'Nadie ve tu cara antes de conoceros; os reconocéis con la señal de encuentro.'],
-                ['TU UBICACIÓN ES TUYA', 'Tu ubicación solo la ve quien tú elijas.'],
-                ['NADA NEGATIVO EN PÚBLICO', 'Lo negativo nunca es público.'],
-              ].map(([t, x]) => (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <span className="eti eti-11 eti-3">CON CALMA</span>
+              <h2 className="web-h2">Así quedamos.</h2>
+            </div>
+            <ul className="web-confianza">
+              {CONFIANZA.map(([Icono, t, x]) => (
                 <li key={t}>
-                  <span className="eti" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Led color="gente" tam={7} cuadrado />{t}</span>
+                  <Icono size={24} strokeWidth={1.5} aria-hidden />
+                  <h3 className="web-h3">{t}</h3>
                   <p className="web-p web-p-15">{x}</p>
                 </li>
               ))}
@@ -320,35 +369,20 @@ export default function Web() {
           </div>
         </section>
 
-        <Banda nombre="11-box" alt="Entreno en pareja en un box: una persona rema y otra lanza el balón medicinal mientras otras dos animan" pie="CROSS TRAINING EN PAREJA" />
+        <TuSitio />
 
-        <section aria-label="El instrumento" className="web-seccion">
-          <div className="web-ancho web-dos">
-            <Encabezado etiqueta="EL INSTRUMENTO" titulo="Escúchalo.">
-              <p className="web-p">Cada gesto suena. Pulsa y escucha cómo responde {MARCA}. Todo el sonido es opcional, no suena nada hasta que tocas algo y se apaga con una tecla.</p>
-            </Encabezado>
-            <div className="web-escucha">
-              <Tecla silenciosa led="tiempo" onClick={() => suena.clic()}>Rueda</Tecla>
-              <Tecla silenciosa led="gente" onClick={() => suena.sube()}>Cambio de ejercicio</Tecla>
-              <Tecla silenciosa led="gente" onClick={() => suena.fin()}>Fin</Tecla>
+        <section aria-label="Quién lo hace" className="web-seccion">
+          <div className="web-ancho web-quien">
+            <div className="web-foto-jose" role="img" aria-label="Foto de José (pendiente)">
+              <span className="eti eti-10 eti-3">FOTO · PENDIENTE JOSÉ</span>
             </div>
-          </div>
-        </section>
-
-        <Banda nombre="12-carrito" alt="Dos personas entrenan juntas a buen ritmo por un camino del parque, una empujando un carrito" pie="CON CARRITO · NIVEL ACTIVO · 10:00" />
-
-        <section id="lista" aria-label="Lista de espera" className="web-seccion">
-          <div className="web-ancho web-dos">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <span className="eti eti-11 eti-3">LISTA DE ESPERA</span>
-              <h2 className="web-h2" style={{ fontSize: 'clamp(40px, 5.6vw, 72px)' }}>Apúntate.</h2>
-              <p className="web-p">Te escribimos solo para avisarte cuando {MARCA} llegue a tu zona. Si nos cuentas dónde vives y cómo te gustaría empezar, sabremos por qué zona arrancar.</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <p className="web-h2" style={{ margin: 0, fontSize: 'clamp(26px, 3vw, 40px)' }}>Hecho en Las Rozas por José.</p>
+              <Link to="/por-que" className="web-enlace">Por qué existe {MARCA} →</Link>
             </div>
-            <Formulario />
           </div>
         </section>
       </main>
-
       <PieWeb />
     </div>
   )

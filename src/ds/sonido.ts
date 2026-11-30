@@ -33,6 +33,19 @@ export function activarSonido(si: boolean): void {
   oyentes.forEach((f) => f())
 }
 
+/**
+ * Sonido solo en un trozo de página (la web: «Cómo funciona»), apagado de inicio y sin tocar la
+ * preferencia guardada de la app. Al salir, vuelve la preferencia de siempre.
+ */
+export function sonidoLocal(si: boolean): () => void {
+  activo = si
+  oyentes.forEach((f) => f())
+  return () => {
+    activo = leer()
+    oyentes.forEach((f) => f())
+  }
+}
+
 /** Hook para la tecla general de sonido. */
 export function useSonido(): [boolean, (si: boolean) => void] {
   const v = useSyncExternalStore(

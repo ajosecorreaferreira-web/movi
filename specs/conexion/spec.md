@@ -242,7 +242,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 29. **R29 —** Después de un plan de grupo: «¿Volverías a este plan?» («Repetiría · Mejor otro plan · No era lo mío») y, opcional, «¿Con quién repetirías?», con las personas del grupo como teclas enclavadas. Un sí mutuo entre dos personas del grupo hace que más adelante se les proponga quedar en pareja. Quien organiza solo ve un total privado («6 VOLVERÍAN»), sin denominador y solo cuando han contestado al menos 4 personas, para que no se pueda adivinar quién contestó qué.
 30. **R30 —** Después de entrenar dura menos de 20 s: solo «¿Repetirías?» es obligatoria; compatibilidad y sellos van juntos en una pantalla opcional con «SALTAR», y la pregunta de la ficha también es opcional. El sí mutuo propone la misma hora y el mismo sitio con un toque.
 31. **R31 —** Antes del camino desde el móvil, consentimiento explícito con una casilla sin marcar. La pantalla nombra al proveedor (Didit) con `PROVEEDOR_IDENTIDAD` y resume: QUIÉN LO VE «Solo el proveedor, para comprobarlo» · CUÁNTO DURA «Se borra a los 7 días» · QUÉ GUARDA MOVI «Comprobado» y la fecha. Casilla: «Acepto que [proveedor] compare mi cara con la foto de mi DNI (datos biométricos) solo para comprobar mi identidad. Puedo retirar este permiso cuando quiera.», con enlace a la política de privacidad. «Prefiero hacerlo en persona» está siempre visible (lo exige la AEPD para datos biométricos: tiene que haber alternativa).
-32. **R32 —** Qué ve cada cual: la otra persona solo ve el sello «IDENTIDAD COMPROBADA» y el nombre de pila. Movi guarda solo «comprobado» y la fecha; el proveedor borra la foto y el DNI a los 7 días; se puede pedir que borremos el sello cuando se quiera. Las etiquetas de la tarjeta del plan lo dicen antes de apuntarse: «IDENTIDAD COMPROBADA» (en pareja), «CLASE GUIADA», «INSTALACIÓN MUNICIPAL». Sin presuponer el género de quien guía la clase (nada de «monitora» ni «monitor» en etiquetas ni títulos).
+32. **R32 —** Qué ve cada cual: la otra persona solo ve el sello «IDENTIDAD COMPROBADA» y el nombre de pila. Movi guarda solo «comprobado» y la fecha; el proveedor borra la foto y el DNI a los 7 días; se puede pedir que borremos el sello cuando se quiera. Las etiquetas de la tarjeta del plan lo dicen antes de apuntarse: «IDENTIDAD COMPROBADA» (en pareja), «CLASE GUIADA», «INSTALACIÓN MUNICIPAL». Sin presuponer el género de quien guía la clase (nada de «monitora» ni «monitor» en etiquetas ni títulos). En Didit, la retención está configurada a 7 días.
 
 ---
 
@@ -265,7 +265,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 
 ## Fuera de alcance
 
-- **Integración real con el proveedor de identidad.** En el piloto, simulada (`PROVEEDOR_IDENTIDAD` = Didit). Falta firmar con Didit el contrato de encargo del tratamiento.
+- **Integración real con el proveedor de identidad.** En el piloto, simulada (`PROVEEDOR_IDENTIDAD` = Didit). Falta firmar con Didit el contrato de encargo del tratamiento. La retención de imágenes y DNI en Didit se configura a 7 días, coherente con el consentimiento y con R32 («se borra a los 7 días»).
 - **SMS.** Los avisos llegan por notificación o por correo; el SMS queda opcional y para más adelante.
 - **Integración con los tornos municipales.** En el piloto, el personal comprueba el QR en pantalla. La integración con Deporsite depende del convenio.
 - **Pagos dentro de la app.**

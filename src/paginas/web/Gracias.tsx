@@ -1,62 +1,111 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Check } from 'lucide-react'
-import { Anillo, Tecla } from '@/ds'
+import { Led, SelectorCuando, Tecla, type Cuando } from '@/ds'
+import { diasSemana } from '@/ds/cuando'
 import { MARCA } from '@/lib/marca'
-import { CabeceraSimple, PieWeb } from './comun'
+import { HORA_MAX, recordatorio } from '@/lib/alta'
+import { CabeceraWeb, PieWeb } from './comun'
+import { CLAVE_ALTA, CLAVE_ELECCION, CLAVE_PENDIENTE, guardar, leer, type Alta, type Eleccion } from './almacen'
 
-/** /gracias — a donde lleva el enlace de confirmación de Brevo (y el modo demo). */
+async function enviarPreferencias(email: string, e: Eleccion): Promise<{ ok: boolean; guardado: boolean; demo?: boolean }> {
+  try {
+    const r = await fetch('/api/preferencias', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, dias: e.dias, rango: e.rango ?? undefined }),
+    })
+    const d = (await r.json().catch(() => null)) as { ok: boolean; guardado: boolean; demo?: boolean } | null
+    if (!r.ok || !d) return { ok: import.meta.env.DEV && r.status === 404, guardado: false, demo: true }
+    return d
+  } catch {
+    return { ok: false, guardado: false }
+  }
+}
+
+/**
+ * /gracias (specs/web-lista/spec.md v0.2). Si no hay días elegidos (vino del correo de la portada),
+ * primero «¿Qué días te vienen bien?»; después, lo que eligió; al final, la invitación por WhatsApp.
+ */
 export default function Gracias() {
   const [q] = useSearchParams()
   const demo = q.get('demo') === '1'
-  const codigo = /^[0-9a-z]{8}$/.test(q.get('codigo') ?? '') ? q.get('codigo')! : ''
-  const [copiado, setCopiado] = useState(false)
+  const nuevo = q.get('nuevo') === '1'
+  const confirmado = q.get('confirmado') === '1'
+  const alta = useMemo(() => leer<Alta>(CLAVE_ALTA), [])
+  const codigo = /^[0-9a-z]{8}$/.test(q.get('codigo') ?? '') ? q.get('codigo')! : alta?.codigo ?? ''
+  const dias = useMemo(() => diasSemana(), [])
+  const [eleccion, setEleccion] = useState<Eleccion | null>(() => leer<Eleccion>(CLAVE_ELECCION))
+  const [cuando, setCuando] = useState<Cuando>({ dias: [], rango: null })
+  const [guardando, setGuardando] = useState(false)
+  const [error, setError] = useState('')
+
   useEffect(() => {
-    document.title = `${MARCA} · Estás en la lista`
+    document.title = `${MARCA} · Ya tienes tu sitio`
   }, [])
 
-  const enlace = `${location.origin}/${codigo ? `?ref=${codigo}` : ''}`
-  const texto = `Me he apuntado a ${MARCA} para entrenar con gente de la zona. ¿Te apuntas y quedamos?`
+  // Al volver de la confirmación: si quedaron días sin guardar (el contacto aún no existía), se reintenta.
+  useEffect(() => {
+    const pendiente = leer<Eleccion>(CLAVE_PENDIENTE)
+    if (!confirmado || !pendiente || !alta?.email) return
+    void enviarPreferencias(alta.email, pendiente).then((r) => r.guardado && guardar(CLAVE_PENDIENTE, null))
+  }, [confirmado, alta])
 
-  async function invitar() {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: MARCA, text: texto, url: enlace })
-        return
-      } catch {
-        /* cancelado: no pasa nada */
-        return
-      }
-    }
-    window.open(`https://wa.me/?text=${encodeURIComponent(`${texto} ${enlace}`)}`, '_blank', 'noopener')
+  async function guardarDias() {
+    if (!alta?.email) return
+    if (!cuando.dias.length && !cuando.rango) return setError('Elige algún día o alguna hora.')
+    setError('')
+    setGuardando(true)
+    const e: Eleccion = { dias: cuando.dias, rango: cuando.rango ? [cuando.rango[0], cuando.rango[1]] : null }
+    const r = await enviarPreferencias(alta.email, e)
+    setGuardando(false)
+    if (!r.ok) return setError('No hemos podido guardarlo. Prueba otra vez en un rato.')
+    if (!r.guardado && !r.demo) guardar(CLAVE_PENDIENTE, e)
+    guardar(CLAVE_ELECCION, e)
+    setEleccion(e)
   }
+
+  const enlace = `${location.origin}/${codigo ? `?ref=${codigo}` : ''}`
+  const texto = `Me he guardado un sitio en ${MARCA} para entrenar con gente del barrio. ¿Te apuntas y vamos al mismo plan?`
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${texto} ${enlace}`)}`
+  const preguntarDias = !eleccion && !!alta?.email
 
   return (
     <div className="web">
-      <CabeceraSimple />
-      <main className="web-ancho" style={{ padding: '56px 16px 80px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24, textAlign: 'center', maxWidth: 520 }}>
-        {demo && <span className="eti eti-10 eti-3" style={{ border: '1px solid var(--color-linea)', borderRadius: 'var(--radio-tecla)', padding: '6px 10px' }}>DEMO · NO SE HA GUARDADO</span>}
-        <Anillo luces={40} diametro={180} radioLuz={4.5} encendida={() => true} naranja={Array.from({ length: 40 }, (_, i) => i)} etiqueta="Estás en la lista">
-          <Check size={40} strokeWidth={1.5} aria-hidden />
-        </Anillo>
-        <h1 className="web-h2">Estás en la lista.</h1>
-        <p className="web-p">Te avisamos cuando {MARCA} llegue a tu zona. Si conoces a alguien con quien entrenarías, mándale tu enlace.</p>
-        <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <Tecla variante="principal" onClick={invitar}>Invita a alguien con quien entrenarías</Tecla>
-          <Tecla
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(enlace)
-                setCopiado(true)
-              } catch {
-                setCopiado(false)
-              }
-            }}
-            led={copiado ? 'gente' : 'apagado'}
-          >
-            {copiado ? 'Enlace copiado' : 'Copiar el enlace'}
-          </Tecla>
-        </div>
+      <CabeceraWeb conTecla={false} />
+      <main className="web-ancho web-gracias">
+        {demo && <span className="eti eti-10 eti-3 web-demo">DEMO · NO SE HA GUARDADO</span>}
+        <span className="eti eti-11" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Led color="gente" tam={7} />TU SITIO ESTÁ GUARDADO</span>
+        <h1 className="web-h2">Ya tienes tu sitio.</h1>
+        <p className="web-p">Te escribimos en diciembre con el primer plan.</p>
+        {nuevo && !demo && (
+          <p className="eti eti-10" style={{ margin: 0, color: 'var(--color-tinta-2)' }}>CONFIRMA TU CORREO: TE HEMOS MANDADO UN ENLACE. SIN CONFIRMARLO, NO TE ESCRIBIMOS NADA.</p>
+        )}
+
+        {preguntarDias && (
+          <div className="web-modulo">
+            <span className="eti eti-10">¿QUÉ DÍAS TE VIENEN BIEN? · 10 SEGUNDOS · OPCIONAL</span>
+            <SelectorCuando dias={dias} valor={cuando} onCambio={setCuando} horaMax={HORA_MAX} />
+            {error && <p role="alert" className="campo-error" style={{ margin: 0 }}>{error}</p>}
+            <Tecla onClick={guardarDias} disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</Tecla>
+          </div>
+        )}
+        {eleccion && (
+          <div className="web-modulo">
+            <span className="eti eti-10 eti-3">LO QUE ELEGISTE</span>
+            <span className="eti" style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
+              <span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-tiempo)', flexShrink: 0 }} />
+              {recordatorio(eleccion.dias, eleccion.rango, eleccion.formato)}
+            </span>
+          </div>
+        )}
+
+        <hr className="web-raya" />
+        <h2 className="web-h3" style={{ fontSize: 'clamp(26px, 3vw, 32px)', fontWeight: 300 }}>¿Con quién te gustaría entrenar?</h2>
+        <p className="web-p">Apúntate con alguien y os ponemos en el mismo plan.</p>
+        <a className="tecla tecla-principal" href={whatsapp} target="_blank" rel="noopener noreferrer">
+          <span className="tecla-texto"><Led color="gente" />INVITAR POR WHATSAPP</span>
+        </a>
+        <span className="eti eti-10 eti-3" style={{ textAlign: 'center' }}>EL ENLACE OS PONE EN EL MISMO PLAN.</span>
       </main>
       <PieWeb />
     </div>

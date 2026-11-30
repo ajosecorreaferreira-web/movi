@@ -1,6 +1,7 @@
 # web-lista/spec.md — La web de la lista de espera
 
-**Versión:** 0.1 · **Fecha:** 2026-11-29 · **Estado:** borrador (pendiente de aprobar)
+**Versión:** 0.2 · **Fecha:** 2026-11-30 · **Estado:** borrador (pendiente de aprobar)
+**Cambios 0.2:** nueva portada («Entrena con alguien de tu barrio.»), el porqué con su fuente, un solo móvil fijo en «Cómo funciona», tres escenas, confianza en positivo, «Tu sitio» con el selector de cuándo, quién lo hace, `/gracias` con WhatsApp y `/por-que`. Fuera «Escúchalo».
 **Objetivo con fecha:** 100 personas confirmadas en Las Rozas el 21 de diciembre de 2026 (Puerta 1). La web tiene que estar publicada hacia el 5 de diciembre.
 **Referencia visual:** `design/web/referencia/web-lista.dc.html` (estructura, fotos y estilo Instrumento). El texto de la referencia está desfasado: manda esta spec.
 
@@ -18,34 +19,49 @@ El nombre está pendiente de comprobar (marca y dominio de «Compás»). Todo el
 
 ---
 
-## Secciones
+## Secciones (portada, `/`)
 
 1. **Portada.**
-   - «El deporte es la excusa. La conexión es el producto.»
-   - Debajo: «Ves quién entrena cerca de ti, te apuntas a un plan y quedáis de día, en un sitio con gente. Caminar, fuerza, funcional.»
-   - Tecla principal «APÚNTATE A LA LISTA».
-   - Línea en mono: «GRATIS PARA EMPEZAR · SIN INSTALAR NADA · LAS ROZAS».
-   - Foto 08 (grupo).
-2. **Cómo funciona.** Tres pasos, con componentes reales del DS en lugar de capturas:
-   - **01 · Ves planes cerca.** Sin registrarte. Lleva la tarjeta de plan con el muñeco quieto.
-   - **02 · Te apuntas en un toque.** Cuenta y nivel; si es en pareja, una foto que solo ve el equipo. Lleva C · Selector de cuándo (solo los días).
-   - **03 · Entrenáis a la vez.** «Mismo ritmo, cada cual a su nivel.» Lleva el muñeco real de la sentadilla en bucle (pose `lado_v2`) y la onda pequeña.
-3. **Para quién.** Las cuatro polaroids (primera vez, banco del parque, con perro, en familia) con su efecto de revelado al entrar en pantalla.
-4. **Seguridad** (sección nueva; es lo que más pesa para quien no conoce a nadie):
-   - La primera vez, siempre de día y en un sitio con gente.
-   - Nadie ve tu cara antes de conoceros; os reconocéis con la señal de encuentro.
-   - Tu ubicación solo la ve quien tú elijas.
-   - Lo negativo nunca es público.
-5. **El instrumento.** «Escúchalo»: tres teclas que suenan (Web Audio). El sonido es opcional y está apagado hasta que se toca algo.
-6. **Formulario** (se describe abajo).
-7. **Pie:**
-   - Privacidad, Aviso legal y contacto.
-   - «Fotografías generadas con IA, solo ilustrativas.»
+   - Línea en mono: «PILOTO · LAS ROZAS · ENERO · 100 PLAZAS».
+   - «Entrena con alguien de tu barrio.»
+   - «Ves quién entrena cerca, te apuntas y quedáis de día para entrenar a la vez.»
+   - Correo + **GUARDAR MI SITIO**: la única tecla en tinta de la portada (R3 de Instrumento). Guarda el sitio al momento (alta con doble confirmación) y lleva a `/gracias`.
+   - Debajo: «Gratis y sin instalar nada. Al guardar, aceptas que te escribamos solo para el piloto. Política de privacidad.» (consentimiento por acción clara; sin casillas marcadas).
+   - Un móvil con Cerca y los muñecos moviéndose (componentes reales del DS, nunca capturas).
+2. **El porqué.**
+   - «Una de cada cinco personas en España se siente sola sin quererlo. No falta gente: faltan excusas para encontrarse. El deporte es la excusa.»
+   - Enlace «Por qué existe {MARCA} →» a `/por-que`.
+   - Fuente en pequeño: Barómetro de la soledad no deseada 2024 (Fundación ONCE y Fundación AXA).
+3. **Cómo funciona.** Un solo móvil fijo (sticky) que cambia de pantalla al hacer scroll; al lado, tres pasos del mismo tamaño:
+   - «Ves planes cerca» (Cerca).
+   - «Te apuntas en un toque» (cuenta y nivel).
+   - «Entrenáis a la vez» (la serie en pareja con los dos muñecos).
+   - Una sola pantalla negra a la vez. Nada de escalera ni de «una foto que solo ve el equipo».
+   - Paso 3: «Mismo ritmo, cada cual a su nivel. El muñeco os marca el ejercicio y la voz os lleva la cuenta.»
+   - El sonido solo vive aquí, con su tecla, apagado de inicio (el Web Audio de Instrumento, el mismo de la app): paso 1, el clic del selector; paso 2, el clic de ME APUNTO y el acorde de «Estás dentro»; paso 3, la voz que cuenta («uno, dos») y el acorde del final.
+4. **Para quién.** Tres escenas con polaroids (revelado al entrar en pantalla y aviso de IA):
+   - «Tienes un bebé de cuatro meses y ganas de hablar con alguien adulto» (foto 12, carrito).
+   - «Has llegado al barrio hace poco» (p3, perros).
+   - «Te gustaba moverte y lo dejaste» (p2, banco).
+5. **Confianza, en positivo.** «CON CALMA · Así quedamos.» Cuatro módulos iguales: «De día, en tu parque» · «Con alguien que organiza o comprobado» · «Tú decides con quién repites» · «Gratis en el piloto». Sustituye a «Así cuidamos la primera vez».
+6. **Tu sitio.** «¿Qué días y a qué hora te viene bien?» con el `C · Selector de cuándo` real, con días de la semana sin fecha (LUN … DOM) y la franja de 7 a la puesta de sol, sin «N PLANES»; correo, código postal, «en pareja o en grupo» y consentimiento. **GUARDAR MI SITIO**.
+7. **Quién lo hace.** «Hecho en Las Rozas por José.», una foto real pequeña de José ([PENDIENTE JOSÉ]) y enlace al porqué.
+8. **Pie:** Privacidad, Aviso legal, contacto y «Fotografías generadas con IA, solo ilustrativas.».
 
-Fotos en `design/web/fotos/`: versiones de 2400 px y de móvil de 900 px, con `srcset`.
-- Usa la 10 tal cual: es la original, sin pantalla de app.
-- Solo imágenes fijas; nada de vídeo.
-- Ninguna foto se presenta como una persona real ni como un testimonio.
+Fuera: la sección «Escúchalo» y la foto de portada a sangre.
+
+Fotos en `design/web/fotos/`: versiones de 2400 px y de móvil de 900 px, con `srcset`. Solo imágenes fijas. Ninguna foto se presenta como una persona real ni como un testimonio.
+
+### `/gracias`
+- «Ya tienes tu sitio. Te escribimos en diciembre con el primer plan.»
+- Si aún no hay días elegidos (vino del correo de la portada), primero «¿Qué días te vienen bien? · 10 SEGUNDOS · OPCIONAL» con el selector y GUARDAR (`POST /api/preferencias`). Al guardar, o si ya venían de «Tu sitio», «LO QUE ELEGISTE» con el recordatorio («VIE, SÁB · 7–10 H · EN GRUPO»).
+- Si acaba de apuntarse: «Confirma tu correo: te hemos mandado un enlace. Sin confirmarlo, no te escribimos nada.» (R1).
+- «¿Con quién te gustaría entrenar? Apúntate con alguien y os ponemos en el mismo plan.»
+- **INVITAR POR WHATSAPP**, con el enlace `?ref=<código>`. Debajo: «El enlace os pone en el mismo plan.»
+
+### `/por-que` (nueva)
+- El manifiesto de José, tal cual (`src/paginas/web/manifiesto.ts`): siete bloques, cada uno con su frase grande y los párrafos debajo, con mucho aire. Firma «José» con el hueco de la foto [PENDIENTE JOSÉ].
+- Al final, el anillo de 40 luces se enciende entero y **GUARDAR MI SITIO** (lleva a «Tu sitio» de la portada).
 
 ---
 
@@ -55,19 +71,17 @@ Fotos en `design/web/fotos/`: versiones de 2400 px y de móvil de 900 px, con `s
 |---|---|---|
 | Email | Sí | Campo de texto |
 | Código postal | No (recomendado) | Campo de texto, 5 cifras |
-| ¿Cómo te gustaría empezar? | No | Teclas enclavadas: EN PAREJA · EN GRUPO · CON UNA CLASE · AÚN NO LO SÉ |
-| ¿Cuándo te viene mejor? | No | Teclas enclavadas: MAÑANAS · TARDES · FINES DE SEMANA |
+| ¿Qué días y a qué hora te viene bien? | No | `C · Selector de cuándo` (días como teclas y franja de horas en azul) |
+| ¿En pareja o en grupo? | No | Teclas enclavadas: EN PAREJA · EN GRUPO · ME DA IGUAL |
 | Consentimiento | Sí | Casilla sin marcar: «Acepto que me escribáis para avisarme del lanzamiento. He leído la política de privacidad» (con enlace) |
 
 - Antispam: un campo trampa oculto, sin captcha.
 - Al enviar: «CASI ESTÁ · Revisa tu correo. Te hemos enviado un enlace para confirmar. Sin confirmarlo, no te escribiremos nada.»
 - **Doble confirmación** con Brevo: la función `POST /api/apuntarse` (Vercel) llama al endpoint de alta con doble confirmación de Brevo (lista, plantilla y URL de redirección). Comprueba los detalles en la documentación de Brevo.
 - La clave `BREVO_API_KEY` va en las variables de entorno de Vercel y nunca en el repositorio.
-- Atributos que se guardan: `CP`, `FORMATO`, `FRANJA`, `REF`.
-- **Página de confirmación (`/gracias`):**
-  - «Estás en la lista.»
-  - Tecla «INVITA A ALGUIEN CON QUIEN ENTRENARÍAS», que abre el menú de compartir (WhatsApp primero en Android) con un enlace `?ref=<código>`.
-  - Quien se apunta con ese enlace guarda `REF`. Así medimos las invitaciones.
+- Atributos que se guardan: `CP`, `FORMATO`, `DIAS`, `FRANJA`, `REF`.
+- **Días desde /gracias:** `POST /api/preferencias` actualiza `DIAS` y `FRANJA` del contacto. Con doble confirmación el contacto solo existe al confirmar: si aún no existe, la web guarda la elección en este navegador y la reenvía al volver de la confirmación (`/gracias?confirmado=1`). El correo y la elección solo se guardan en el navegador de la persona.
+- **Página de confirmación (`/gracias`):** ver arriba. INVITAR POR WHATSAPP abre WhatsApp con el enlace `?ref=<código>`; quien se apunta con ese enlace guarda `REF`. Así medimos las invitaciones y os ponemos en el mismo plan.
 
 ---
 
@@ -94,7 +108,7 @@ Fotos en `design/web/fotos/`: versiones de 2400 px y de móvil de 900 px, con `s
 2. **R2 —** Ninguna casilla viene marcada de serie.
 3. **R3 —** Sin cookies no técnicas.
 4. **R4 —** Las imágenes generadas nunca se presentan como personas reales ni como testimonios. El pie lo dice.
-5. **R5 —** Las cifras públicas («N personas apuntadas») solo se enseñan cuando son reales y pasan de 25.
+5. **R5 —** Nada de contadores falsos ni urgencia inventada. Las cifras públicas («N personas apuntadas») solo se enseñan cuando son reales y pasan de 25. «100 PLAZAS» es el tamaño del piloto, no una cuenta atrás.
 6. **R6 —** Tokens de Instrumento, nunca colores en hex sueltos. Foco en tinta (R25 de Instrumento). Teclas de al menos 44 × 44 px.
 7. **R7 —** Nada de lenguaje que presuponga el género (voice.md).
 

@@ -66,7 +66,7 @@ export function SelectorCuando({
               key={d.clave}
               type="button"
               aria-pressed={on}
-              aria-label={`${d.etiqueta} ${d.numero}`}
+              aria-label={d.numero === undefined ? d.etiqueta : `${d.etiqueta} ${d.numero}`}
               className={`tecla selector-dia ${on ? 'enclavada' : ''}`}
               onClick={() => {
                 suena.tecla()
@@ -75,7 +75,7 @@ export function SelectorCuando({
             >
               <Led color={on ? 'tiempo' : 'apagado'} tam={5} />
               <span>{d.etiqueta}</span>
-              <span className="num">{d.numero}</span>
+              {d.numero !== undefined && <span className="num">{d.numero}</span>}
             </button>
           )
         })}

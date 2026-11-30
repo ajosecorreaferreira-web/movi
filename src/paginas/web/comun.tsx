@@ -7,31 +7,40 @@ export function Pendiente({ children = 'PENDIENTE JOSÉ' }: { children?: ReactNo
   return <span className="pendiente">[{children}]</span>
 }
 
+/** Cabecera de la web: marca, «Cómo funciona», «Por qué» y, si se pide, GUARDAR MI SITIO (secundaria). */
+export function CabeceraWeb({ conTecla = true }: { conTecla?: boolean }) {
+  return (
+    <header className="web-cabecera">
+      <div className="web-ancho">
+        <Link to="/" className="web-marca">{MARCA}</Link>
+        <nav aria-label="Secciones" className="web-nav">
+          <a href="/#como" className="solo-ancho">Cómo funciona</a>
+          <Link to="/por-que">Por qué</Link>
+          {conTecla && (
+            <a href="/#sitio" className="tecla web-tecla-mini solo-ancho">GUARDAR MI SITIO</a>
+          )}
+        </nav>
+      </div>
+    </header>
+  )
+}
+
 export function PieWeb() {
   return (
     <footer className="web-pie">
       <div className="web-ancho">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-          <span style={{ fontWeight: 300, fontSize: 24, letterSpacing: '-0.02em' }}>{MARCA.toLowerCase()}</span>
-          <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>EL DEPORTE ES LA EXCUSA. LA CONEXIÓN ES EL PRODUCTO.</span>
-        </div>
-        <nav aria-label="Legal" className="eti">
-          <Link to="/privacidad">PRIVACIDAD</Link>
-          <Link to="/aviso-legal">AVISO LEGAL</Link>
-          <span style={{ minHeight: 44, display: 'flex', alignItems: 'center' }}>CONTACTO: <Pendiente>PENDIENTE JOSÉ · CORREO DE CONTACTO</Pendiente></span>
+        <nav aria-label="Legal">
+          <Link to="/privacidad">Privacidad</Link>
+          <Link to="/aviso-legal">Aviso legal</Link>
+          <span style={{ minHeight: 44, display: 'flex', alignItems: 'center' }}>Contacto: <Pendiente>PENDIENTE JOSÉ · CORREO DE CONTACTO</Pendiente></span>
         </nav>
-        <p className="texto texto-3" style={{ fontSize: 13 }}>Fotografías generadas con IA, solo ilustrativas.</p>
+        <p className="eti eti-10 eti-3" style={{ margin: 0 }}>FOTOGRAFÍAS GENERADAS CON IA, SOLO ILUSTRATIVAS</p>
       </div>
     </footer>
   )
 }
 
+/** Cabecera mínima (páginas legales). */
 export function CabeceraSimple() {
-  return (
-    <header className="web-cabecera">
-      <div className="web-ancho">
-        <Link to="/" className="web-marca">{MARCA.toLowerCase()}</Link>
-      </div>
-    </header>
-  )
+  return <CabeceraWeb conTecla={false} />
 }

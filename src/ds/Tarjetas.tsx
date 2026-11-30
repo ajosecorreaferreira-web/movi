@@ -30,11 +30,12 @@ export type PlanResumen = {
  * (sin onda: R20, R21); a la derecha, cuándo (azul tiempo), título, sitio y quién va.
  * Si no encaja: texto en tinta 3, figura apagada y «FUERA DE TU HORARIO». Nunca opacidad.
  */
-export function TarjetaPlan({ plan, onAbrir }: { plan: PlanResumen; onAbrir?: () => void }) {
+/** `animada`: el muñeco en bucle (portada de la web). En la lista de la app, siempre quieto (R21). */
+export function TarjetaPlan({ plan, onAbrir, animada }: { plan: PlanResumen; onAbrir?: () => void; animada?: boolean }) {
   return (
     <button type="button" className={`tarjeta-plan ${plan.fuera ? 'fuera' : ''}`} onClick={() => { suena.tecla(); onAbrir?.() }}>
       <div className="tarjeta-plan-figura">
-        <FiguraLuces pose={plan.pose} ancho={112} alto={120} apagada={plan.fuera} etiqueta={`Ejercicio principal de ${plan.titulo}`} />
+        <FiguraLuces pose={plan.pose} modo={animada ? 'bucle' : 'quieta'} ancho={112} alto={120} apagada={plan.fuera} etiqueta={`Ejercicio principal de ${plan.titulo}`} />
       </div>
       <div className="tarjeta-plan-info">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

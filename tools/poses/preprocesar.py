@@ -11,7 +11,7 @@ Formato 2 (specs/workout-engine.md, «Figura de luces»):
   - Huesos rígidos con su longitud mediana. La pierna (muslo + tibia) mide el percentil 95 de la distancia
     cadera–tobillo, repartida como sus medianas: de pie queda recta. De lado, la rodilla por IK de dos huesos,
     del mismo lado que en la pose clave. Codo y muñeca desde el hombro, conservando la dirección. Tronco y
-    cuello rígidos.
+    cuello rígidos; la cabeza sigue la dirección del tronco (cuello mínimo 0,34 torsos).
   - Pies cortos: del tobillo hacia la punta, al 55 %; el pie lleva 1 o 2 tramos.
   - `cabeza`: centro de la cabeza por fotograma.
   - `huesos`: [a, b, n] con un número FIJO de puntos por hueso (n tramos; 1 luz cada 0,17 torsos).
@@ -142,7 +142,10 @@ def preprocesar(pose, pies_fijos):
         for e in (0, 1):
             ta, pu = L['tobillo'][e], L['punta'][e]
             g[pu][:2] = [g[ta][0] + (g[pu][0] - g[ta][0]) * PIE, g[ta][1] + (g[pu][1] - g[ta][1]) * PIE]
-        cabezas.append(hacia(Sm if lado else medio(g, 11, 12), cab(f), cuello))
+        # Cabeza: desde el hombro, en la dirección del tronco (cadera → hombro), a la distancia del cuello.
+        # Así la línea de los brazos nunca atraviesa el anillo de la cabeza en la sentadilla abajo.
+        base = Sm if lado else medio(g, 11, 12)
+        cabezas.append(hacia(base, [base[0] + (base[0] - Hm[0]), base[1] + (base[1] - Hm[1])], cuello))
         F.append(g)
 
     def tramos(a, b):

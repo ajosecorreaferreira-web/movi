@@ -10,20 +10,21 @@
  * Sin BREVO_API_KEY: modo demo. Valida igual, no guarda nada y lo dice.
  */
 import { createHash } from 'node:crypto'
+import { diasValidos, EMAIL, formatoValido, rangoValido } from '../src/lib/alta'
 
 type Cuerpo = {
   email?: string
   cp?: string
   formato?: string
-  franja?: string[]
+  /** LUN … DOM (opcional). */
+  dias?: string[]
+  /** Franja [desde, hasta] entre 7 y 18 (opcional). */
+  rango?: [number, number]
   ref?: string
   consentimiento?: boolean
   web?: string // campo trampa: las personas no lo ven ni lo rellenan
 }
 
-const FORMATOS = ['EN PAREJA', 'EN GRUPO', 'CON UNA CLASE', 'AÚN NO LO SÉ']
-const FRANJAS = ['MAÑANAS', 'TARDES', 'FINES DE SEMANA']
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const json = (datos: unknown, estado = 200) =>
   new Response(JSON.stringify(datos), { status: estado, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
@@ -51,8 +52,10 @@ export async function POST(peticion: Request): Promise<Response> {
   // Campo trampa relleno: respondemos como si todo fuera bien y no hacemos nada.
   if (c.web) return json({ ok: true, codigo })
 
-  const formato = FORMATOS.includes(c.formato ?? '') ? c.formato! : ''
-  const franja = (c.franja ?? []).filter((f) => FRANJAS.includes(f)).join(', ')
+  const formato = formatoValido(c.formato)
+  const dias = diasValidos(c.dias).join(', ')
+  const r = rangoValido(c.rango)
+  const franja = r ? `${r[0]}–${r[1]} H` : ''
   const ref = /^[0-9a-f]{8}$/.test(c.ref ?? '') && c.ref !== codigo ? c.ref! : ''
 
   const clave = process.env.BREVO_API_KEY
@@ -64,10 +67,10 @@ export async function POST(peticion: Request): Promise<Response> {
     headers: { 'api-key': clave, 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({
       email,
-      attributes: { CP: cp, FORMATO: formato, FRANJA: franja, REF: ref },
+      attributes: { CP: cp, FORMATO: formato, DIAS: dias, FRANJA: franja, REF: ref },
       includeListIds: [Number(process.env.BREVO_LISTA_ID)],
       templateId: Number(process.env.BREVO_PLANTILLA_ID),
-      redirectionUrl: `${origen}/gracias?codigo=${codigo}`,
+      redirectionUrl: `${origen}/gracias?codigo=${codigo}&confirmado=1`,
     }),
   })
 

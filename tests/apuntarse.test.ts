@@ -36,3 +36,29 @@ describe('POST /api/apuntarse', () => {
     expect(codigoDe('ana@correo.es')).toMatch(/^[0-9a-f]{8}$/)
   })
 })
+
+describe('días y franja (web-lista v0.2)', () => {
+  it('apuntarse acepta días LUN–DOM, franja 7–18 y EN PAREJA · EN GRUPO · ME DA IGUAL', async () => {
+    const r = await pedir({ email: 'a@b.es', consentimiento: true, dias: ['VIE', 'SÁB', 'XXX'], rango: [7, 10], formato: 'EN GRUPO' })
+    expect(r.status).toBe(200)
+  })
+
+  it('preferencias: sin clave, modo demo; sin días ni horas, error', async () => {
+    const { POST: guardar } = await import('../api/preferencias')
+    const p = (cuerpo: unknown) => guardar(new Request('https://movi.test/api/preferencias', { method: 'POST', body: JSON.stringify(cuerpo) }))
+    expect(await (await p({ email: 'a@b.es', dias: ['LUN'] })).json()).toEqual({ ok: true, demo: true, guardado: false })
+    expect((await p({ email: 'a@b.es' })).status).toBe(400)
+    expect((await p({ email: 'no', dias: ['LUN'] })).status).toBe(400)
+  })
+})
+
+describe('datos del alta', () => {
+  it('normaliza días, franja y recordatorio', async () => {
+    const { diasValidos, rangoValido, recordatorio } = await import('../src/lib/alta')
+    expect(diasValidos(['SÁB', 'VIE', 'nope'])).toEqual(['VIE', 'SÁB'])
+    expect(rangoValido([7, 10])).toEqual([7, 10])
+    expect(rangoValido([6, 10])).toBeNull()
+    expect(rangoValido([12, 20])).toBeNull()
+    expect(recordatorio(['VIE', 'SÁB'], [7, 10], 'EN GRUPO')).toBe('VIE, SÁB · 7–10 H · EN GRUPO')
+  })
+})

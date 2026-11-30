@@ -31,6 +31,7 @@ export function Privacidad() {
         <p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <Pendiente>PENDIENTE JOSÉ · CORREO</Pendiente>. Puedes darte de baja desde cualquier correo que te enviemos. Si crees que no tratamos bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
         <h2>Cookies y medición</h2>
         <p>Esta web solo usa lo técnico imprescindible para funcionar, así que no hay banner de cookies. Para contar visitas usamos Vercel Web Analytics, que no usa cookies ni identifica a nadie. Si algún día añadimos algo con cookies, te lo pediremos antes.</p>
+        <p>Al guardar tu sitio, tu propio navegador recuerda tu correo y los días que elegiste (almacenamiento local), solo para terminar el alta y enseñarte lo que elegiste. No sale de tu navegador salvo para guardarlo en la lista, y puedes borrarlo borrando los datos del sitio.</p>
         <p><Link to="/">Volver</Link></p>
       </main>
       <PieWeb />

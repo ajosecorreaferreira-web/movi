@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Web from '@/paginas/web/Web'
 import Gracias from '@/paginas/web/Gracias'
+import PorQue from '@/paginas/web/PorQue'
 import { AvisoLegal, Privacidad } from '@/paginas/web/Legal'
 
 const DS = lazy(() => import('@/paginas/DS'))
@@ -14,6 +15,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Web />} />
           <Route path="/gracias" element={<Gracias />} />
+          <Route path="/por-que" element={<PorQue />} />
           <Route path="/privacidad" element={<Privacidad />} />
           <Route path="/aviso-legal" element={<AvisoLegal />} />
           <Route path="/ds" element={<DS />} />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Play } from 'lucide-react'
 import { AnilloFin, FiguraLuces, Interruptor, Led, Onda, POSES, decir, suena, Tecla, useMovimientoReducido } from '@/ds'
 import { encuadrar, fotogramaAlPorcentaje, type Pose } from '@/ds/figura'
@@ -10,6 +10,8 @@ import { Cabecera, Movil, Texto, Titulo } from './ui'
 
 const lado = POSES.sentadilla_lado
 const ENCUADRE = encuadrar(lado, 150, 170)
+/** Pantalla alta (serie): ocupa el hueco hasta las teclas. */
+const ENCUADRE_ALTO = encuadrar(lado, 150, 250)
 /** «A la silla»: el 55 % de la bajada (R14 de Instrumento, variante de Ana). */
 const SILLA = fotogramaAlPorcentaje(lado, 0.55)
 
@@ -42,9 +44,11 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 type Figura = { pose: Pose; nombre: string; silla?: boolean; espejo?: boolean; quieta?: boolean }
 
 /** La pantalla del entreno: cifra grande, una línea de meta en mono (dos como mucho) y los dos muñecos a la vez (R14). */
-function PantallaEntreno({ cifra, meta, figuras, pausada, etiqueta }: { cifra: string; meta: string; figuras: Figura[]; pausada?: boolean; etiqueta?: string }) {
+function PantallaEntreno({ cifra, meta, figuras, pausada, etiqueta, alta }: { cifra: string; meta: string; figuras: Figura[]; pausada?: boolean; etiqueta?: string; alta?: boolean }) {
+  const alto = alta ? 250 : 170
+  const encuadre = alta ? ENCUADRE_ALTO : ENCUADRE
   return (
-    <section className="pantalla sobre-pantalla" aria-label={etiqueta ?? 'Pantalla del entreno'}>
+    <section className="pantalla sobre-pantalla" aria-label={etiqueta ?? 'Pantalla del entreno'} style={alta ? { flex: '1 1 auto', justifyContent: 'space-between' } : undefined}>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
         <span className="cifra" style={{ fontSize: 56, lineHeight: '52px', color: 'var(--color-pantalla-texto)' }}>{cifra}</span>
         <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-3)', whiteSpace: 'pre-line', paddingBottom: 4, minWidth: 0 }}>{meta}</span>
@@ -53,9 +57,9 @@ function PantallaEntreno({ cifra, meta, figuras, pausada, etiqueta }: { cifra: s
         {figuras.map((f) => (
           <div key={f.nombre} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 1 }}>
             {f.pose === lado ? (
-              <FiguraLuces pose={lado} modo="bucle" pausada={pausada || f.quieta} ancho={150} alto={170} encuadre={ENCUADRE} silla={f.silla} profundidad={f.silla ? 0.55 : undefined} fotograma={f.silla && (pausada || f.quieta) ? SILLA : undefined} />
+              <FiguraLuces pose={lado} modo="bucle" pausada={pausada || f.quieta} ancho={150} alto={alto} encuadre={encuadre} silla={f.silla} profundidad={f.silla ? 0.55 : undefined} fotograma={f.silla && (pausada || f.quieta) ? SILLA : undefined} />
             ) : (
-              <FiguraLuces pose={f.pose} ancho={150} alto={170} espejo={f.espejo} etiqueta={`${f.nombre} (pose provisional)`} />
+              <FiguraLuces pose={f.pose} ancho={150} alto={alto} espejo={f.espejo} etiqueta={`${f.nombre} (pose provisional)`} />
             )}
             <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>{f.nombre}</span>
           </div>
@@ -148,6 +152,9 @@ export function Serie() {
     return () => clearInterval(id)
   }, [])
   const meta = reducido ? '/ 10 · MOVIMIENTO REDUCIDO\nQUIETOS' : `/ 10 · SERIE ${serie} DE 3 · VOZ 3 S`
+  // Dos opciones para el hueco hasta PAUSA (a elegir por José): pantalla alta (por defecto) o línea «SIGUIENTE».
+  const [params] = useSearchParams()
+  const conLinea = params.get('pantalla') === 'linea'
   return (
     <Entreno
       titulo="Sentadilla con peso"
@@ -159,7 +166,12 @@ export function Serie() {
         </>
       }
     >
-      <PantallaEntreno cifra={String(rep).padStart(2, '0')} meta={meta} figuras={PAR_SENTADILLA(variante)} />
+      <PantallaEntreno cifra={String(rep).padStart(2, '0')} meta={meta} figuras={PAR_SENTADILLA(variante)} alta={!conLinea} />
+      {conLinea && (
+        <span className="eti eti-10 eti-3" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-pista)' }} />SIGUIENTE · RETO: PLANCHA · 30 S
+        </span>
+      )}
     </Entreno>
   )
 }
