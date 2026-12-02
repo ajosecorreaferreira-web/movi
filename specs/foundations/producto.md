@@ -1,7 +1,8 @@
 # producto.md — Hábito, métricas y límites
 
-**Versión:** 0.1
-**Fecha:** 2026-11-24
+**Versión:** 0.2
+**Fecha:** 2026-12-02
+**Cambios 0.2 (pedido por `specs/app-core/spec.md`, 2 dic):** R3 aclara que los avisos de una quedada en curso no cuentan para el límite de uno al día.
 **Estado:** aprobada por José (26 nov 2026)
 **Origen:** análisis «Dónde estamos y qué falta» (claude.ai, 24 nov 2026). Objetivo de José: adopción rápida y uso constante y continuado, con patrones de enganche usados para el bien.
 
@@ -56,7 +57,7 @@ type Notificacion = {
 
 1. **R1 — Al terminar cada sesión, la siguiente queda propuesta** (misma hora la semana siguiente, con la misma persona si hubo sí mutuo). Se acepta en un toque y se cambia en un toque.
 2. **R2 — Toda propuesta lleva día, hora, sitio y persona.** Nunca «entrena esta semana».
-3. **R3 — Como mucho una notificación al día**, siempre con una persona o un plan concreto.
+3. **R3 — Como mucho una notificación al día**, siempre con una persona o un plan concreto. Los avisos de una quedada en curso (el día antes, «Ya voy», «Estoy aquí», retrasos, «Hemos terminado») no cuentan para ese límite: son parte de quedar (v0.2).
 4. **R4 — Cancelar son dos toques** y avisa a la otra persona con un mensaje amable ya escrito.
 5. **R5 — Volver después de faltar se celebra igual que la primera vez** y se propone una sesión corta para volver.
 6. **R6 — Nunca:** rankings individuales entre desconocidos, rachas que se rompen, progreso que se pierde, escasez falsa, notificaciones que culpan, calorías o comparación de cuerpos, recompensas al azar a cambio de dinero.
