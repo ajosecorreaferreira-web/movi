@@ -44,7 +44,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 type Figura = { pose: Pose; nombre: string; silla?: boolean; espejo?: boolean; quieta?: boolean }
 
 /** La pantalla del entreno: cifra grande, una línea de meta en mono (dos como mucho) y los dos muñecos a la vez (R14). */
-function PantallaEntreno({ cifra, meta, figuras, pausada, etiqueta, alta }: { cifra: string; meta: string; figuras: Figura[]; pausada?: boolean; etiqueta?: string; alta?: boolean }) {
+function PantallaEntreno({ cifra, meta, figuras, pausada, etiqueta, alta, siguiente }: { cifra: string; meta: string; figuras: Figura[]; pausada?: boolean; etiqueta?: string; alta?: boolean; siguiente?: string }) {
   const alto = alta ? 250 : 170
   const encuadre = alta ? ENCUADRE_ALTO : ENCUADRE
   return (
@@ -65,6 +65,13 @@ function PantallaEntreno({ cifra, meta, figuras, pausada, etiqueta, alta }: { ci
           </div>
         ))}
       </div>
+      {/* Lo que viene, dentro de la pantalla y abajo: solo en la última serie del ejercicio (Instrumento v0.18). */}
+      {siguiente && (
+        <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-pantalla-texto-3)', borderTop: '1px solid var(--color-luz-apagada-pantalla)', paddingTop: 10 }}>
+          <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-pantalla-apagado)' }} />
+          {siguiente}
+        </span>
+      )}
     </section>
   )
 }
@@ -164,7 +171,7 @@ export function Serie() {
       }
     >
       {/* El hueco hasta PAUSA lo llena la pantalla alta (revisión de José, 2 dic). */}
-      <PantallaEntreno cifra={String(rep).padStart(2, '0')} meta={meta} figuras={PAR_SENTADILLA(variante)} alta />
+      <PantallaEntreno cifra={String(rep).padStart(2, '0')} meta={meta} figuras={PAR_SENTADILLA(variante)} alta siguiente={serie >= 3 ? 'SIGUIENTE · RETO: PLANCHA · 30 S' : undefined} />
     </Entreno>
   )
 }

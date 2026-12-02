@@ -231,6 +231,42 @@ export function encuadrar(pose: Pose, ancho: number, alto: number, margen = 0.08
   return { esc, ox, oy, suelo: alto - my + 4, ancho }
 }
 
+/**
+ * Escala común de las tarjetas de plan (Instrumento v0.18), en torsos: lo que ocupa una persona de pie con los
+ * brazos arriba (3,8 de alto) y una plancha (3,7 de ancho). Así todos los muñecos de una lista tienen el mismo
+ * tamaño de cuerpo, sea cual sea su postura.
+ */
+export const CUERPO_TARJETA = { alto: 3.8, ancho: 3.7 }
+
+/** Caja de la pose clave (huesos y cabeza), en torsos. */
+export function cajaClave(pose: Pose): { x0: number; x1: number; y0: number; y1: number } {
+  const P = preparar(pose)
+  const k = Math.min(pose.fotogramaClave, P.F.length - 1)
+  const f = P.F[k]
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
+  for (const [a, b] of P.huesos) {
+    for (const q of [punto(f, a), punto(f, b)]) {
+      x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1])
+    }
+  }
+  const c = P.cabeza[k]
+  x0 = Math.min(x0, c[0] - RADIO_CABEZA); x1 = Math.max(x1, c[0] + RADIO_CABEZA); y0 = Math.min(y0, c[1] - RADIO_CABEZA)
+  return { x0, x1, y0, y1 }
+}
+
+/**
+ * Encuadre de la Tarjeta de plan: la misma escala de cuerpo en todas (CUERPO_TARJETA), la figura centrada en la
+ * caja de su pose clave, margen fijo y la línea del suelo a la misma altura en todas las tarjetas.
+ */
+export function encuadrarTarjeta(pose: Pose, ancho: number, alto: number, margen = 10): Encuadre {
+  const esc = Math.min((alto - 2 * margen) / CUERPO_TARJETA.alto, (ancho - 2 * margen) / CUERPO_TARJETA.ancho)
+  const c = cajaClave(pose)
+  const suelo = alto - margen
+  const ox = ancho / 2 - ((c.x0 + c.x1) / 2) * esc
+  const oy = suelo - 4 - c.y1 * esc
+  return { esc, ox, oy, suelo, ancho }
+}
+
 export type Figura = { luces: Punto[]; juntas: Punto[]; clave: Punto[]; cabeza: Punto[]; cadera: Punto }
 
 /**

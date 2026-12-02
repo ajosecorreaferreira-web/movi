@@ -7,7 +7,7 @@ import { MARCA } from '@/lib/marca'
 import { usePiloto } from './estado'
 import { EJERCICIOS_PAREJA, ENTRENO_PAREJA } from './datos'
 import { calendario } from './calendario'
-import { AnilloEncendido, Cabecera, Etiqueta, Movil, PuntoExacto, Texto, Titulo } from './ui'
+import { AnilloEncendido, Cabecera, Etiqueta, Lugar, Movil, Texto, Titulo } from './ui'
 
 /**
  * Comprobar la identidad, solo si el plan la pide (specs/conexion/spec.md v0.12, R16, R27, R31, R32, R34).
@@ -384,14 +384,15 @@ export function PlanHecho() {
       }
     >
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
-        <AnilloEncendido etiqueta={`Plan hecho: ${dia} a las ${hora}`}>
+        <AnilloEncendido etiqueta={`Plan hecho: ${dia} a las ${hora}`} diametro={120}>
           <span className="eti eti-10 eti-3">{dia.slice(0, 3).toUpperCase()}</span>
-          <span className="cifra" style={{ fontSize: 50 }}>{hora}</span>
+          <span className="cifra" style={{ fontSize: 36 }}>{hora}</span>
         </AnilloEncendido>
         <Titulo>Tú y Ana · {cuando}</Titulo>
-        <Texto>Plan hecho. Ana te espera junto al cartel de las máquinas.</Texto>
+        <Texto>Plan hecho. Ana ya lo sabe.</Texto>
       </div>
-      <PuntoExacto sitio="Junto al cartel de las máquinas" detalle="DEHESA · 6 MIN ANDANDO" />
+      {/* El sitio, en una línea y sin foto: el punto exacto con foto queda para «Ya casi» (conexión v0.12). */}
+      <Lugar>JUNTO AL CARTEL · DEHESA · 6 MIN</Lugar>
       <Onda tramos={ENTRENO_PAREJA} modo="plan" inicio={hora} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 12 }}>
         {EJERCICIOS_PAREJA.map((e) => (
@@ -453,7 +454,7 @@ export function EnPersona() {
       <div className="modulo" style={{ gap: 10 }}>
         <Etiqueta led="tiempo">LUN A VIE · 8:00–21:00</Etiqueta>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 18, lineHeight: '23px' }}>Polideportivo de Navalcarbón</span>
+          <span style={{ fontSize: 18, lineHeight: '23px' }}>Polideportivo municipal (ejemplo)</span>
           <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>PUNTO MUNICIPAL · RECEPCIÓN · 8 MIN</span>
         </span>
       </div>

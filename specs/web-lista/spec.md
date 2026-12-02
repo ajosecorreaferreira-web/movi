@@ -43,7 +43,7 @@ El nombre está pendiente de comprobar (marca y dominio de «Compás»). Todo el
    - «Tienes un bebé de cuatro meses y ganas de hablar con alguien adulto» (foto 12, carrito).
    - «Has llegado al barrio hace poco» (p3, perros).
    - «Te gustaba moverte y lo dejaste» (p2, banco).
-5. **Confianza, en positivo.** «CON CALMA · Así quedamos.» Cuatro módulos iguales: «De día, en tu parque» · «Con alguien que organiza o comprobado» · «Tú decides con quién repites» · «Gratis en el piloto». Sustituye a «Así cuidamos la primera vez».
+5. **Confianza, en positivo.** «CON CALMA · Así quedamos.» Cuatro módulos iguales: «De día, en tu parque» · «Con alguien que organiza o comprobado» (texto: «En grupo hay alguien que lo lleva. A solas, si quien propone lo pide, con identidad comprobada.») · «Tú decides con quién repites» · «Gratis en el piloto». Sustituye a «Así cuidamos la primera vez».
 6. **Tu sitio.** «¿Qué días y a qué hora te viene bien?» con el `C · Selector de cuándo` real, con días de la semana sin fecha (LUN … DOM) y la franja de 7 a la puesta de sol, sin «N PLANES»; correo, código postal, «en pareja o en grupo» y consentimiento. **GUARDAR MI SITIO**.
 7. **Quién lo hace.** «Hecho en Las Rozas por José.», una foto real pequeña de José ([PENDIENTE JOSÉ]) y enlace al porqué.
 8. **Pie:** Privacidad, Aviso legal, contacto y «Fotografías generadas con IA, solo ilustrativas.».

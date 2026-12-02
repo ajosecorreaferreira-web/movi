@@ -20,7 +20,7 @@ export function Comprobada() {
         <span className="inicial" style={{ width: 64, height: 64, fontSize: 18, borderRadius: 'var(--radio-modulo)' }}>TÚ</span>
         <SelloComprobada grande />
         <Titulo>Ya está.</Titulo>
-        <Texto>Ana solo ve el sello. Tu DNI y tu vídeo se borran a los 7 días.</Texto>
+        <Texto>Vale para todos tus planes. Ana solo ve el sello; tu DNI y tu vídeo se borran a los 7 días.</Texto>
       </div>
       <TarjetaPlan plan={fuerza} onAbrir={() => navegar('/piloto/2/proximo')} />
     </Movil>
@@ -96,7 +96,7 @@ export function Pospuesta() {
     <Movil cabecera={<Cabecera atras={true} titulo="VIE · 8:00 · CON ANA" menu={false} />} pie={<Tecla variante="principal" icono="check" onClick={() => navegar('/piloto/2/chat')}>Aceptar el sábado</Tecla>}>
       <Etiqueta led="tiempo">POSPUESTA</Etiqueta>
       <Titulo>Os proponemos otro día</Titulo>
-      <Texto>Aún falta comprobar una identidad y el viernes no llegamos a tiempo.</Texto>
+      <Texto>Este plan pide identidad comprobada y el viernes no llegamos a tiempo.</Texto>
       <div className="modulo">
         <span className="eti eti-10 eti-3">OTRA HORA · PROPUESTA POR {MARCA.toUpperCase()}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 20 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-tiempo)' }} />Sábado · 9:00</span>

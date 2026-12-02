@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cabezal, duracionTotal, geometriaPlan, inicios, muestras, quedan, tramoEn, type Tramo } from './tramos'
+import { cabezal, duracionTotal, geometriaOnda, HUECO_TRAMOS, inicios, muestras, quedan, tramoEn, type Tramo } from './tramos'
 
 const ENTRENO: Tramo[] = [
   { nombre: 'Calentar', minutos: 5, intensidad: 2 },
@@ -49,29 +49,40 @@ describe('onda', () => {
   })
 })
 
-describe('onda sobre aluminio (Instrumento v0.17)', () => {
+describe('onda media cortada por tramos (Instrumento v0.18)', () => {
   const T: Tramo[] = [
     { nombre: 'Calentar', minutos: 5, intensidad: 2 },
     { nombre: 'Fuerza', minutos: 15, intensidad: 4, principal: true },
     { nombre: 'Estirar', minutos: 5, intensidad: 1 },
   ]
-  it('de borde a borde: el inicio y el fin llegan a los bordes', () => {
-    const g = geometriaPlan(T, 390, 88)
-    expect(g.marcadores[0].x).toBeLessThan(8)
-    expect(g.marcadores.at(-1)!.x).toBeGreaterThan(382)
+  const xs = (d: string) => [...d.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])])
+  it('un bloque por tramo, de borde a borde', () => {
+    const g = geometriaOnda(T, 390, 64)
+    expect(g.trozos).toHaveLength(3)
+    expect(Math.min(...xs(g.trozos[0].d).map(([x]) => x))).toBe(0)
+    expect(Math.max(...xs(g.trozos[2].d).map(([x]) => x))).toBe(390)
   })
-  it('la media tiene la base recta abajo: ningún punto baja de la línea', () => {
-    const g = geometriaPlan(T, 390, 72, 'media')
+  it('3 px de aluminio entre tramos', () => {
+    const g = geometriaOnda(T, 390, 64)
+    const fin0 = Math.max(...xs(g.trozos[0].d).map(([x]) => x))
+    const ini1 = Math.min(...xs(g.trozos[1].d).map(([x]) => x))
+    expect(ini1 - fin0).toBeCloseTo(HUECO_TRAMOS, 1)
+  })
+  it('base recta abajo: nada baja de la base y la cima está por encima', () => {
+    const g = geometriaOnda(T, 390, 64)
     for (const t of g.trozos) {
-      const ys = [...t.d.matchAll(/L?[\d.]+ ([\d.]+)/g)].map((m) => Number(m[1]))
-      expect(Math.max(...ys)).toBeLessThanOrEqual(g.linea + 0.01)
+      const ys = xs(t.d).map(([, y]) => y)
+      expect(Math.max(...ys)).toBeLessThanOrEqual(64)
+      expect(Math.min(...ys)).toBeLessThan(64)
     }
   })
-  it('la completa es simétrica alrededor de la línea central', () => {
-    const g = geometriaPlan(T, 390, 88)
-    expect(g.linea).toBe(44)
-    const ys = [...g.trozos[1].d.matchAll(/L?[\d.]+ ([\d.]+)/g)].map((m) => Number(m[1]))
-    expect(Math.min(...ys)).toBeLessThan(44)
-    expect(Math.max(...ys)).toBeGreaterThan(44)
+  it('el principal en naranja y el resto en tinta', () => {
+    expect(geometriaOnda(T, 390, 64).trozos.map((t) => t.color)).toEqual(['var(--color-tinta)', 'var(--color-gente)', 'var(--color-tinta)'])
+  })
+  it('durante: lo hecho en pista, partido en la aguja', () => {
+    const g = geometriaOnda(T, 300, 34, 10)
+    expect(g.aguja).toBeCloseTo(120, 5)
+    expect(g.trozos[0].color).toBe('var(--color-pista)')
+    expect(g.trozos.map((t) => t.color)).toEqual(['var(--color-pista)', 'var(--color-pista)', 'var(--color-gente)', 'var(--color-tinta)'])
   })
 })

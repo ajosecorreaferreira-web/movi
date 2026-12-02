@@ -83,73 +83,70 @@ export function muestras(tramos: Tramo[], n: number, suavizado = 1.5): number[] 
   })
 }
 
-export type FormaOnda = 'completa' | 'media'
-
-/**
- * Contorno de la onda entre las muestras [i0, i1).
- * - completa: simétrica arriba y abajo de `base` (la línea central), con `amp` como media altura.
- * - media: base recta en `base` (abajo) y solo el contorno de arriba sube con la intensidad; `amp` es la altura entera.
- */
-export function caminoOnda(a: number[], i0: number, i1: number, x: (i: number) => number, base: number, amp: number, forma: FormaOnda = 'completa'): string {
-  if (i1 <= i0) return ''
-  const r = (v: number) => Math.round(v * 10) / 10
-  let d = `M${r(x(i0))} ${r(base)}`
-  for (let i = i0; i < i1; i++) d += `L${r(x(i))} ${r(base - a[i] * amp)}`
-  if (forma === 'media') return d + `L${r(x(i1 - 1))} ${r(base)}Z`
-  for (let i = i1 - 1; i >= i0; i--) d += `L${r(x(i))} ${r(base + a[i] * amp)}`
-  return d + 'Z'
-}
+/** Separación entre tramos, en px de aluminio (Instrumento v0.18). */
+export const HUECO_TRAMOS = 3
 
 export type GeometriaOnda = {
   ancho: number
   alto: number
-  /** Trozos de la onda con su color (token). */
+  /** Bloques de la onda con su color (token). Durante el entreno, lo hecho va en su propio bloque, en pista. */
   trozos: { d: string; color: string }[]
-  /** Fondo del tramo principal (aluminio pulsado). */
-  zona?: { x0: number; x1: number }
-  /** Línea de referencia: la central (completa) o la base (media). */
-  linea: number
-  /** Marcadores de sampler con capuchón arriba y abajo. */
-  marcadores: { x: number; color: string }[]
   /** Centro de cada tramo, para su nombre. */
   nombres: { x: number; nombre: string; principal: boolean }[]
+  /** Posición de la aguja (solo durante el entreno). */
+  aguja?: number
 }
 
 /**
- * C · Onda · plan, sobre aluminio y de borde a borde (R20 de Instrumento): la onda en tinta, el tramo
- * principal en naranja entre dos marcas, el inicio en azul tiempo y el fin en tinta 3.
- * La misma geometría la usan el componente y el SVG de Paper (tools/onda-svg.ts).
+ * C · Onda, la única forma desde Instrumento v0.18 (R20): media y cortada por tramos. Base recta abajo; solo el
+ * contorno de arriba sube con la intensidad; cada tramo es un bloque separado del siguiente por 3 px de aluminio.
+ * Sin línea de base, sin marcas y sin fondo. El principal en naranja, el resto en tinta; con `cabezal` (minutos),
+ * lo hecho en pista. De borde a borde: el primer bloque empieza en 0 y el último acaba en `ancho`.
+ * La misma geometría la usan el componente y el SVG de Paper (tools/onda/onda-svg.ts).
  */
-export function geometriaPlan(tramos: Tramo[], ancho: number, alto: number, forma: FormaOnda = 'completa', n = 150): GeometriaOnda {
+export function geometriaOnda(tramos: Tramo[], ancho: number, alto: number, cabezalMin?: number, n = 150): GeometriaOnda {
   const total = duracionTotal(tramos)
   const ini = inicios(tramos)
   const a = muestras(tramos, n)
-  const ip = tramos.findIndex((t) => t.principal)
-  const borde = 6
-  const x = (i: number) => borde + ((ancho - 2 * borde) * (i + 0.5)) / n
-  const xm = (m: number) => borde + ((ancho - 2 * borde) * m) / total
-  const im = (m: number) => Math.round((m / total) * n)
-  const capuchon = 4
-  const base = forma === 'media' ? alto - capuchon - 1 : alto / 2
-  const amp = forma === 'media' ? alto - 2 * capuchon - 4 : alto / 2 - capuchon - 3
-  const pIni = ip >= 0 ? ini[ip] : 0
-  const pFin = ip >= 0 ? ini[ip] + tramos[ip].minutos : 0
-  const tinta = 'var(--color-tinta)'
-  const trozos = [
-    { d: caminoOnda(a, 0, im(pIni), x, base, amp, forma), color: tinta },
-    { d: caminoOnda(a, im(pIni), im(pFin), x, base, amp, forma), color: 'var(--color-gente)' },
-    { d: caminoOnda(a, im(pFin), n, x, base, amp, forma), color: tinta },
-  ].filter((t) => t.d)
-  const marcadores = [{ x: xm(0) - 2, color: 'var(--color-tiempo)' }]
-  if (ip >= 0) marcadores.push({ x: xm(pIni), color: 'var(--color-gente)' }, { x: xm(pFin), color: 'var(--color-gente)' })
-  marcadores.push({ x: xm(total) + 2, color: 'var(--color-tinta-3)' })
+  const r = (v: number) => Math.round(v * 10) / 10
+  const xm = (m: number) => (ancho * m) / total
+  const base = alto
+  const amp = alto - 2
+  /** Altura de la onda en la posición x (interpolando entre muestras). */
+  const y = (x: number) => {
+    const t = Math.min(n - 1, Math.max(0, (x / ancho) * n - 0.5))
+    const i = Math.floor(t), f = t - i
+    const v = a[i] + ((a[Math.min(n - 1, i + 1)] ?? a[i]) - a[i]) * f
+    return base - Math.max(0.04, v) * amp
+  }
+  const bloque = (x0: number, x1: number) => {
+    if (x1 - x0 < 0.5) return ''
+    const pasos = Math.max(2, Math.round((x1 - x0) / 2.5))
+    let d = `M${r(x0)} ${r(base)}`
+    for (let k = 0; k <= pasos; k++) {
+      const x = x0 + ((x1 - x0) * k) / pasos
+      d += `L${r(x)} ${r(y(x))}`
+    }
+    return d + `L${r(x1)} ${r(base)}Z`
+  }
+  const xc = cabezalMin === undefined ? undefined : xm(Math.min(total, Math.max(0, cabezalMin)))
+  const trozos: GeometriaOnda['trozos'] = []
+  tramos.forEach((t, k) => {
+    const x0 = xm(ini[k]) + (k > 0 ? HUECO_TRAMOS / 2 : 0)
+    const x1 = xm(ini[k] + t.minutos) - (k < tramos.length - 1 ? HUECO_TRAMOS / 2 : 0)
+    const color = t.principal ? 'var(--color-gente)' : 'var(--color-tinta)'
+    if (xc === undefined || xc <= x0) trozos.push({ d: bloque(x0, x1), color })
+    else if (xc >= x1) trozos.push({ d: bloque(x0, x1), color: 'var(--color-pista)' })
+    else {
+      trozos.push({ d: bloque(x0, xc), color: 'var(--color-pista)' })
+      trozos.push({ d: bloque(xc, x1), color })
+    }
+  })
   return {
     ancho,
     alto,
-    trozos,
-    zona: ip >= 0 ? { x0: xm(pIni), x1: xm(pFin) } : undefined,
-    linea: base,
-    marcadores,
+    trozos: trozos.filter((t) => t.d),
     nombres: tramos.map((t, i) => ({ x: xm(ini[i] + t.minutos / 2), nombre: t.nombre.toUpperCase(), principal: !!t.principal })),
+    aguja: xc,
   }
 }

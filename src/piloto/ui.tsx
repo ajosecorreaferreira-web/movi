@@ -177,7 +177,7 @@ export function Lugar({ children }: { children: ReactNode }) {
  * El anillo de 40 luces se enciende entero, en naranja, y suena el acorde (como el fin del entreno).
  * Con movimiento reducido, aparece ya encendido (R24 de Instrumento).
  */
-export function AnilloEncendido({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+export function AnilloEncendido({ etiqueta, children, diametro = 180 }: { etiqueta: string; children: ReactNode; diametro?: number }) {
   const reducido = useMovimientoReducido()
   const [n, setN] = useState(reducido ? 40 : 0)
   useEffect(() => {
@@ -189,7 +189,7 @@ export function AnilloEncendido({ etiqueta, children }: { etiqueta: string; chil
     if (n === 40) suena.acorde()
   }, [n])
   return (
-    <Anillo luces={40} diametro={180} encendida={(i) => i < n} naranja={Array.from({ length: n }, (_, i) => i)} etiqueta={etiqueta}>
+    <Anillo luces={40} diametro={diametro} encendida={(i) => i < n} naranja={Array.from({ length: n }, (_, i) => i)} etiqueta={etiqueta}>
       {children}
     </Anillo>
   )

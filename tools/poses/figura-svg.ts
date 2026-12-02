@@ -1,12 +1,16 @@
 // SVG de C · Figura de luces para Paper, con el mismo código que la app (src/ds/figura.ts).
-// Uso: node tools/poses/figura-svg.ts <pose.json> <ancho> <alto> [fotograma]
+// Uso: node tools/poses/figura-svg.ts <pose.json | provisional:nombre> <ancho> <alto> [fotograma] [--tarjeta]
+// --tarjeta: el encuadre común de la Tarjeta de plan (encuadrarTarjeta), para que Paper coincida con la app.
 import { readFileSync } from 'node:fs'
-import { ESCALA_JUNTA, SEPARACION, encuadrar, figura, type Pose } from '../../src/ds/figura.ts'
+import { ESCALA_JUNTA, SEPARACION, encuadrar, encuadrarTarjeta, figura, type Pose } from '../../src/ds/figura.ts'
+import { PROVISIONALES } from '../../src/ds/provisionales.ts'
 
-const [archivo, a = '300', b = '240', fr] = process.argv.slice(2)
-const pose = JSON.parse(readFileSync(archivo, 'utf8')) as Pose
+const args = process.argv.slice(2)
+const tarjeta = args.includes('--tarjeta')
+const [archivo, a = '300', b = '240', fr] = args.filter((x) => x !== '--tarjeta')
+const pose = (archivo.startsWith('provisional:') ? PROVISIONALES[archivo.slice(12) as keyof typeof PROVISIONALES] : JSON.parse(readFileSync(archivo, 'utf8'))) as Pose
 const ancho = Number(a), alto = Number(b)
-const e = encuadrar(pose, ancho, alto)
+const e = tarjeta ? encuadrarTarjeta(pose, ancho, alto) : encuadrar(pose, ancho, alto)
 const sep = SEPARACION * e.esc
 const r = Math.max(0.9, sep * 0.3)
 const f = figura(pose, fr === undefined ? pose.fotogramaClave : Number(fr), e)

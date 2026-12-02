@@ -4,7 +4,7 @@ import { FiguraLuces } from './FiguraLuces'
 import { Led, Tecla } from './Tecla'
 import { Interruptor } from './Interruptor'
 import type { Pose } from './figura'
-import { encuadrar } from './figura'
+import { encuadrar, encuadrarTarjeta } from './figura'
 import { suena } from './sonido'
 
 export type PlanResumen = {
@@ -41,7 +41,7 @@ export function TarjetaPlan({ plan, onAbrir, animada }: { plan: PlanResumen; onA
   return (
     <button type="button" className={`tarjeta-plan ${plan.fuera ? 'fuera' : ''}`} onClick={() => { suena.tecla(); onAbrir?.() }}>
       <div className="tarjeta-plan-figura">
-        <FiguraLuces pose={plan.pose} modo={animada ? 'bucle' : 'quieta'} ancho={112} alto={120} apagada={plan.fuera} etiqueta={`Ejercicio principal de ${plan.titulo}`} />
+        <FiguraLuces pose={plan.pose} modo={animada ? 'bucle' : 'quieta'} ancho={112} alto={120} encuadre={encuadrarTarjeta(plan.pose, 112, 120)} apagada={plan.fuera} etiqueta={`Ejercicio principal de ${plan.titulo}`} />
       </div>
       <div className="tarjeta-plan-info">
         <h3>{plan.titulo}</h3>

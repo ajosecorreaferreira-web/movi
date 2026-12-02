@@ -265,10 +265,9 @@ export default function DS() {
         </Estado>
       </Seccion>
 
-      <Seccion id="onda" titulo="Onda" codigo="C · ONDA · LA SESIÓN · R20 · SOBRE ALUMINIO, DE BORDE A BORDE" nota="La completa y la media, lado a lado, para elegir con capturas (Instrumento v0.17). La media es una variante a probar: base recta abajo y solo el contorno de arriba sube con la intensidad. Con movimiento reducido, el cabezal salta de tramo en tramo.">
+      <Seccion id="onda" titulo="Onda" codigo="C · ONDA · LA SESIÓN · R20 · SOBRE ALUMINIO, DE BORDE A BORDE" nota="Media y cortada por tramos, la única forma (Instrumento v0.18): base recta abajo, solo el contorno de arriba sube con la intensidad y 3 px de aluminio entre tramos. Con movimiento reducido, la aguja salta de tramo en tramo.">
         <Rejilla min={340}>
-          <Estado nombre="PLAN · COMPLETA"><Onda tramos={ENTRENO} modo="plan" /></Estado>
-          <Estado nombre="PLAN · MEDIA (A PROBAR)"><Onda tramos={ENTRENO} modo="plan" forma="media" /></Estado>
+          <Estado nombre="PLAN"><Onda tramos={ENTRENO} modo="plan" /></Estado>
           <Estado nombre={`DURANTE · MINUTO ${minuto}`}>
             <Onda tramos={ENTRENO} modo="durante" minuto={minuto} />
             <input type="range" min={0} max={30} value={minuto} onChange={(e) => setMinuto(+e.target.value)} aria-label="Minuto" style={{ accentColor: 'var(--color-tinta)', minHeight: 44 }} />

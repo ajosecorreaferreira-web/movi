@@ -200,6 +200,7 @@ export function TeProponen({ enChat }: { enChat?: boolean }) {
         <span className="linea" aria-hidden><span style={{ width: `${((t ?? 0) / 8) * 100}%` }} /></span>
         <span className="eti eti-10 eti-3">0:08</span>
       </button>
+      <span className="eti eti-10 eti-3" style={{ lineHeight: '14px' }}>CADA CUAL PROPONE UNA VEZ. SI NO ENCAJA, OTRO PLAN.</span>
     </Movil>
   )
 }
@@ -226,7 +227,7 @@ export function EstaVezNo() {
       </div>
       <Texto>El plan de Ana sigue en pie: el viernes a las 8:00, en la Dehesa.</Texto>
       <TarjetaPlan plan={fuerza} onAbrir={() => navegar('/piloto/1/plan-pareja')} />
-      <span className="eti eti-10 eti-3" style={{ lineHeight: '14px' }}>CADA CUAL PROPONE UNA VEZ. DESPUÉS, HABLAD POR EL CHAT.</span>
+      <span className="eti eti-10 eti-3" style={{ lineHeight: '14px' }}>CADA CUAL PROPONE UNA VEZ. SI NO ENCAJA, OTRO PLAN.</span>
     </Movil>
   )
 }

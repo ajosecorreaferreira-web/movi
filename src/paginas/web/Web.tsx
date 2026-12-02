@@ -233,7 +233,7 @@ function Polaroids() {
 
 const CONFIANZA = [
   [Sun, 'De día, en tu parque', 'La primera vez es siempre de día y en un sitio con gente.'],
-  [Check, 'Con alguien que organiza o comprobado', 'En grupo hay alguien que lo lleva. A solas, las dos personas tienen la identidad comprobada.'],
+  [Check, 'Con alguien que organiza o comprobado', 'En grupo hay alguien que lo lleva. A solas, si quien propone lo pide, con identidad comprobada.'],
   [RotateCcw, 'Tú decides con quién repites', 'Si las dos personas queréis, os proponemos otra vez. Si no, nadie se entera.'],
   [Gift, 'Gratis en el piloto', 'Sin tarjeta y sin instalar nada. Solo tu correo.'],
 ] as const
