@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react'
 
+/** El tiempo en azul (R17): sobre aluminio, --color-tiempo; sobre pantalla negra, --color-tiempo-pantalla (v0.21). */
+const AZUL = 'var(--color-tiempo)'
+const AZUL_PANTALLA = 'var(--color-tiempo-pantalla)'
+
 /**
  * C · Anillo de luces. Base de la cuenta atrás (R6), la grabadora (R15),
  * la señal de encuentro (R26 de conexión) y el fin del entreno.
@@ -31,7 +35,8 @@ export function Anillo({
 }) {
   const rl = radioLuz ?? Math.max(2, diametro / 64)
   const R = diametro / 2 - rl * 2
-  const on = tiempo ? 'var(--color-tiempo)' : superficie === 'pantalla' ? 'var(--color-pantalla-texto)' : 'var(--color-tinta)'
+  const azul = superficie === 'pantalla' ? AZUL_PANTALLA : AZUL
+  const on = tiempo ? azul : superficie === 'pantalla' ? 'var(--color-pantalla-texto)' : 'var(--color-tinta)'
   const off = superficie === 'pantalla' ? 'var(--color-luz-apagada-pantalla)' : 'var(--color-linea)'
   return (
     <div className="anillo" style={{ width: diametro, height: diametro }} role="img" aria-label={etiqueta}>

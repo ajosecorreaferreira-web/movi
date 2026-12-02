@@ -27,6 +27,7 @@
 
   /* Funciones */
   --color-tiempo: #2B4FD8;
+  --color-tiempo-pantalla: #6F8BFF; /* el tiempo sobre pantalla negra (6,2:1 sobre --color-pantalla) */
   --color-sobre-tiempo: #FFFFFF;
   --color-lugar: #E0A21C;
   --color-nivel: #9A9A96;

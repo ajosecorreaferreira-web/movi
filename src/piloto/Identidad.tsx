@@ -105,7 +105,7 @@ function AnilloSesenta({ encendidas, children }: { encendidas: number; children?
     <svg width={d} height={d} viewBox={`0 0 ${d} ${d}`} aria-hidden>
       {Array.from({ length: 60 }, (_, i) => {
         const a = -Math.PI / 2 + (i * Math.PI * 2) / 60
-        return <circle key={i} cx={80 + R * Math.cos(a)} cy={80 + R * Math.sin(a)} r={2.2} fill={i < encendidas ? 'var(--color-tiempo)' : 'var(--color-luz-apagada-pantalla)'} />
+        return <circle key={i} cx={80 + R * Math.cos(a)} cy={80 + R * Math.sin(a)} r={2.2} fill={i < encendidas ? 'var(--color-tiempo-pantalla)' : 'var(--color-luz-apagada-pantalla)'} />
       })}
       {children}
     </svg>
@@ -151,7 +151,7 @@ function SelloYPapelera() {
 function Leyenda({ children, tiempo }: { children: ReactNode; tiempo?: boolean }) {
   return (
     <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-pantalla-texto-2)' }}>
-      {tiempo && <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-tiempo)' }} />}
+      {tiempo && <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-tiempo-pantalla)' }} />}
       {children}
     </span>
   )
@@ -520,7 +520,7 @@ function Cara({ encendidas }: { encendidas: number }) {
     <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Tu cara, 3 segundos">
       <ellipse cx="80" cy="72" rx="34" ry="44" fill="none" stroke="var(--color-pantalla-texto)" strokeWidth={2.4} strokeDasharray="0.1 6" strokeLinecap="round" />
       {[66, 80, 94].map((x, i) => (
-        <circle key={x} cx={x} cy={140} r={4} fill={i < encendidas ? 'var(--color-tiempo)' : 'var(--color-luz-apagada-pantalla)'} />
+        <circle key={x} cx={x} cy={140} r={4} fill={i < encendidas ? 'var(--color-tiempo-pantalla)' : 'var(--color-luz-apagada-pantalla)'} />
       ))}
     </svg>
   )

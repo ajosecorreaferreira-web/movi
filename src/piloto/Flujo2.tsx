@@ -74,7 +74,7 @@ export function Proximo() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <span className="cifra" style={{ fontSize: 50 }}>14 h</span>
           <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-            <span className="eti" style={{ color: 'var(--color-pantalla-texto)', display: 'flex', alignItems: 'center', gap: 6 }}><span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-tiempo)' }} />VIE · 8:00</span>
+            <span className="eti" style={{ color: 'var(--color-pantalla-texto)', display: 'flex', alignItems: 'center', gap: 6 }}><span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-tiempo-pantalla)' }} />VIE · 8:00</span>
             <span className="eti" style={{ color: 'var(--color-gente)' }}>CON ANA</span>
           </span>
         </div>

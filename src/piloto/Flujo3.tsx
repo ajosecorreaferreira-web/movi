@@ -203,7 +203,8 @@ export function Empezamos() {
       <FilaVariante nombre={variante} cambiar />
       <section className="pantalla sobre-pantalla pantalla-entreno" style={{ alignItems: 'center', justifyContent: 'center' }} aria-label="Cuenta atrás">
         <Anillo luces={3} diametro={160} radioLuz={7} superficie="pantalla" encendida={(i) => listos && i < quedan} naranja={listos && quedan > 0 ? [quedan - 1] : []} etiqueta={listos ? `Empieza en ${quedan}` : 'Esperando'}>
-          <span className="cifra" style={{ fontSize: 64, lineHeight: '64px', color: 'var(--color-pantalla-texto)' }}>{listos ? Math.max(quedan, 1) : 3}</span>
+          {/* Mientras falta alguien: las tres luces apagadas y sin número (conexión v0.14). */}
+          {listos && <span className="cifra" style={{ fontSize: 64, lineHeight: '64px', color: 'var(--color-pantalla-texto)' }}>{Math.max(quedan, 1)}</span>}
         </Anillo>
         <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-3)' }}>{listos ? 'EMPIEZA SOLO · CALENTAR' : 'EMPIEZA CUANDO PULSÉIS TÚ Y ANA'}</span>
       </section>

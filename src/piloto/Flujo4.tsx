@@ -209,12 +209,12 @@ export function SiMutuo() {
   )
 }
 
-/** 06 · Sellos en «Yo» (48 h). El sonido vive en «Yo › Ajustes» (conexión v0.14). */
+/** 06 · Sellos en «Yo» (48 h). El sonido vive en «Yo › Ajustes», que se abre con «AJUSTES» arriba (conexión v0.14). */
 export function Sellos() {
   const navegar = useNavigate()
   return (
     <Movil
-      cabecera={<Cabecera titulo="YO · SELLOS" />}
+      cabecera={<Cabecera titulo="YO · SELLOS" derecha={<button type="button" className="tecla-cabecera" onClick={() => navegar('/piloto/4/ajustes')}>AJUSTES</button>} />}
       nav="YO"
       pie={<Tecla variante="principal" onClick={() => navegar('/piloto/4/organiza')}>Ver mi perfil</Tecla>}
     >
@@ -233,10 +233,6 @@ export function Sellos() {
         <Sello nombre="BUEN HUMOR" recuento={2} />
       </div>
       <Texto tenue>Solo existen sellos en positivo.</Texto>
-      <button type="button" className="fila-variante" onClick={() => navegar('/piloto/4/ajustes')}>
-        <span>AJUSTES</span>
-        <ChevronRight size={16} strokeWidth={1.5} aria-hidden />
-      </button>
     </Movil>
   )
 }
@@ -261,7 +257,7 @@ export function Ajustes() {
 /** 07 · Quien organiza: un total privado, sin denominador y solo con 4 respuestas o más (R29). */
 export function Organiza() {
   return (
-    <Movil cabecera={<Cabecera titulo="TU PLAN · CAMINATA" />} pie={<Tecla variante="principal" onClick={() => suena.acorde()}>Repetir el plan · vie 17:10</Tecla>}>
+    <Movil cabecera={<Cabecera titulo="TU PLAN · CAMINATA" />} pie={<Tecla variante="principal" onClick={() => suena.acorde()}>Repetir · vie 17:10</Tecla>}>
       <Titulo>Caminata por el pinar</Titulo>
       <Texto>Sale con 4 respuestas o más.</Texto>
       <Pantalla etiqueta="SOLO LO VES TÚ" contador="VIE · 17:10">

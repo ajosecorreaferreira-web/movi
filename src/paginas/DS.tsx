@@ -46,7 +46,7 @@ const COLORES = [
   ['--color-aluminio', 'Aluminio · fondo'], ['--color-aluminio-claro', 'Aluminio claro'], ['--color-aluminio-pulsado', 'Aluminio pulsado'],
   ['--color-linea', 'Línea'], ['--color-pista', 'Pista'], ['--color-tinta', 'Tinta'], ['--color-tinta-2', 'Tinta 2'], ['--color-tinta-3', 'Tinta 3'],
   ['--color-pantalla', 'Pantalla'], ['--color-pantalla-texto', 'Luz de pantalla'], ['--color-luz-apagada-pantalla', 'Luz apagada'],
-  ['--color-tiempo', 'Tiempo'], ['--color-lugar', 'Lugar'], ['--color-nivel', 'Nivel'], ['--color-gente', 'Gente · ahora'], ['--color-error', 'Error'],
+  ['--color-tiempo', 'Tiempo'], ['--color-tiempo-pantalla', 'Tiempo sobre pantalla'], ['--color-lugar', 'Lugar'], ['--color-nivel', 'Nivel'], ['--color-gente', 'Gente · ahora'], ['--color-error', 'Error'],
 ] as const
 
 export default function DS() {

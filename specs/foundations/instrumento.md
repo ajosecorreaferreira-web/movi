@@ -1,6 +1,7 @@
 # instrumento.md — El sistema visual de Movi
 
-**Versión:** 0.20
+**Versión:** 0.21
+**Cambios 0.21 (repaso de José, 2 dic):** token nuevo `--color-tiempo-pantalla` #6F8BFF (6,2:1 sobre `--color-pantalla`): todo el tiempo en azul sobre pantalla negra lo usa; `audit:tokens` lo comprueba (R17).
 **Cambios 0.20 (revisión de José, flujos 3 y 4, 2 dic):** nuevos `C · Canales` (TÚ / ANA, que se juntan) y `C · Pase` (la quedada como billete troquelado sobre pantalla); el Medidor LED pasa a pantalla y lleva su etiqueta; una figura parada en el entreno se queda en la postura de inicio.
 **Cambios 0.19 (revisión de José del flujo 3, 2 dic):** el Interruptor de variantes lleva el LED arriba y centrado; la pantalla del entreno baja hasta las teclas en todas las vistas; Figura de luces con la cabeza en la prolongación del tronco y objetos a escala del mundo; nuevo `C · Medidor LED` y Anillo de la semana (azul, R17).
 **Fecha:** 2026-12-02
@@ -71,6 +72,7 @@ Fuente de verdad. Cuando se migre el código, esto sustituye a la paleta de `src
   /* Funciones: un color = una función */
   --color-tiempo:  #2B4FD8;  /* texto encima: blanco (6,5:1) */
   --color-sobre-tiempo: #FFFFFF;  /* texto y aguja sobre azul tiempo; ningún otro uso */
+  --color-tiempo-pantalla: #6F8BFF;  /* el tiempo sobre pantalla negra (6,2:1 sobre --color-pantalla), v0.21 */
   --color-lugar:   #E0A21C;  /* texto encima: tinta (8,4:1) */
   --color-nivel:   #9A9A96;  /* texto encima: tinta (6,7:1) */
   --color-gente:   #FF5B1A;  /* personas y «ahora». Texto encima: tinta (6,1:1) */
@@ -143,7 +145,7 @@ Los títulos y el texto se escriben como en español: mayúscula inicial, el res
 | Tecla de selección | `C · Tecla de selección` | Para días, horas y cualquier elección entre varias. El LED arriba y centrado, con 8 px de margen al borde como mínimo; la etiqueta debajo (y, si la hay, una segunda línea: el número del día o el rango de horas). Elegida: tecla enclavada, `--color-aluminio-pulsado` sin sombra y el LED encendido en el color de su función (R19). Es la misma en el Selector de cuándo de /ds, en Cerca y en «Proponer otra cosa» | reposo · elegida · apagada (días pasados: sin sombra, texto en `--color-tinta-3`, no se pulsa) · hoy (LED naranja) |
 | Medidor LED | `C · Medidor LED` | 8 LED en fila, cuadrados de 8 px con 4 px de separación, **sobre pantalla** (v0.20): encendidos en `--color-gente`, apagados en `--color-luz-apagada-pantalla`. Debajo, su etiqueta visible en mono («30 DE 45 MIN»): la dosis de hoy frente a la del estudio, nunca una medida de la persona. Se enciende una vez, de izquierda a derecha; si hay varios, uno tras otro, y todos en menos de 5 s (R23). Con movimiento reducido, el fotograma final (R24) | encendiéndose · quieto · movimiento reducido |
 | Canales | `C · Canales` | Dos módulos de aluminio claro, «TÚ» y el nombre de la otra persona, cada uno con su LED (naranja al pulsar) y su estado en mono. En «¿Empezamos?», separados. En «Sí mutuo», encendidos, se juntan en uno con el acorde: una vez, en menos de 5 s (R23); con movimiento reducido, ya juntos (R24); el sonido es opcional (R10) | esperando · uno encendido · los dos · juntos |
-| Pase | `C · Pase` | La quedada como billete sobre pantalla OLED (la única de la vista, R7): cabecera en mono («REENCUENTRO Nº 1»), el cuándo en grande y en `--color-tiempo`, el sitio con su cuadro `--color-lugar`, el entreno; borde de puntos de luz y dos muescas a los lados, como un billete troquelado | normal |
+| Pase | `C · Pase` | La quedada como billete sobre pantalla OLED (la única de la vista, R7): cabecera en mono («REENCUENTRO Nº 1»), el cuándo en grande y en `--color-tiempo-pantalla`, el sitio con su cuadro `--color-lugar`, el entreno; borde de puntos de luz y dos muescas a los lados, como un billete troquelado | normal |
 | Sello | `C · Sello` | Cuadrado de función + nombre del sello en mono + recuento («PUNTUAL ×12»). Solo sellos positivos | un sello con su recuento |
 | Reputación | `C · Reputación` | Lo único público del perfil: el `C · Sello comprobada` (si la ha comprobado), sesiones hechas, personas que repiten y sellos. Nunca medias, estrellas ni comentarios. A una persona nueva no se le muestran ceros: «ACABA DE LLEGAR» y, si la tiene, el sello «COMPROBADA». Sin género: nunca «Verificada» ni «Nueva» (ver `docs/voice.md`) | con historial · acaba de llegar |
 | Chat | `CM · Chat` | Chat ligado a una quedada aceptada: burbujas de texto y de audio, respuestas rápidas en teclas, tarjeta de quedada (día, hora y punto Movi) y aviso si alguien intenta compartir el teléfono | burbuja de texto · burbuja de audio · respuesta rápida · tarjeta de quedada (propuesta, aceptada, otra hora) · aviso al compartir el teléfono |
@@ -170,7 +172,7 @@ Los títulos y el texto se escriben como en español: mayúscula inicial, el res
 14. **R14 — En pareja y en grupo se entrena a la vez.** Nunca por turnos ni con una persona contando o mirando. La pantalla muestra el mismo ejercicio y el mismo anillo para todos, y la variante de cada persona con su nombre («Tú · con banco», «Ana · sin banco»), nunca «más fácil». La tecla principal es «Hecho». El cierre es un bloque cooperativo.
 15. **R15 — Grabadora.** Máximo 20 s y parada automática en 0:00. El estado de grabación se indica con LED y texto («GRABANDO»), nunca solo con color. Con `prefers-reduced-motion` el anillo no gira. El recorte va en pasos de 0,5 s. Siempre hay alternativa en texto.
 16. **R16 — Figura de luces.** El cuerpo, en luces de `--color-pantalla-texto`; la articulación clave, en `--color-gente`: como mucho 2 o 3 juntas, las que trabaja el ejercicio y las de su indicación (sentadilla: las rodillas, «rodilla en la línea del pie»); nunca lo que solo se mueve de contrapeso (los hombros en la sentadilla); el error típico, en `--color-error` y siempre con el texto «Así no». Siempre sobre pantalla OLED. Con `prefers-reduced-motion`, se queda en su fotograma clave (R24 de Instrumento).
-17. **R17 — El tiempo, en azul.** El selector de horas y cualquier rango de tiempo usan `--color-tiempo`; los días son teclas.
+17. **R17 — El tiempo, en azul.** El selector de horas y cualquier rango de tiempo usan `--color-tiempo`; los días son teclas. Sobre pantalla negra, el tiempo usa `--color-tiempo-pantalla` (v0.21), nunca `--color-tiempo`; `audit:tokens` lo comprueba.
 18. **R18 — Nada negativo en público.** Sellos y reputación solo en positivo; los avisos de problemas van por un canal privado.
 19. **R19 — Tecla enclavada.** La tinta es solo para la acción principal: una por pantalla, con LED y flecha. Una tecla que se queda elegida (día, franja, nivel, vista) va en `--color-aluminio-pulsado`, sin sombra y con su LED encendido en el color de su función: azul para tiempo, naranja para lo demás.
 20. **R20 — La onda es la sesión.** Solo en el plan y, en pequeño, durante el entreno. Nunca en la tarjeta de la lista. Siempre sobre aluminio, de borde a borde y en su forma media cortada por tramos.

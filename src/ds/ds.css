@@ -135,7 +135,7 @@
   .pase::before { left: -8px; }
   .pase::after { right: -8px; }
   .pase-borde { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 3px dotted var(--color-pantalla-texto-2); border-radius: var(--radio-tecla); }
-  .pase-cuando { font-family: var(--font-display); font-weight: 200; font-size: 40px; line-height: 42px; letter-spacing: -0.02em; color: var(--color-tiempo); }
+  .pase-cuando { font-family: var(--font-display); font-weight: 200; font-size: 40px; line-height: 42px; letter-spacing: -0.02em; color: var(--color-tiempo-pantalla); }
   .pase-fila { display: flex; align-items: center; gap: 10px; }
   .pase-fila .cuadro { width: 8px; height: 8px; flex-shrink: 0; }
 

@@ -43,7 +43,7 @@ Fuente de verdad: `specs/foundations/instrumento.md` → copiados en `src/index.
 | Aluminio | `--color-aluminio` #EEEEEC (fondo) · `-claro` #F7F7F5 (teclas, módulos) · `-pulsado` #E4E4E0 · `--color-linea` #CFCFCB · `--color-pista` #D6D6D2 |
 | Tinta | `--color-tinta` #111 · `-2` #3A3A3A · `-3` #5A5A5A |
 | Pantalla OLED | `--color-pantalla` #0F0E12 · `-texto` #F2F2F0 · `-texto-2` · `-texto-3` · `-apagado` · `--color-luz-apagada-pantalla` |
-| Funciones | `--color-tiempo` #2B4FD8 (azul = tiempo) · `--color-lugar` #E0A21C (ocre = lugar) · `--color-nivel` #9A9A96 (gris = nivel) · `--color-gente` #FF5B1A (naranja = personas y «ahora») |
+| Funciones | `--color-tiempo` #2B4FD8 (azul = tiempo) · `--color-tiempo-pantalla` #6F8BFF (tiempo sobre pantalla negra) · `--color-lugar` #E0A21C (ocre = lugar) · `--color-nivel` #9A9A96 (gris = nivel) · `--color-gente` #FF5B1A (naranja = personas y «ahora») |
 | Estado | `--color-error` #B42318 |
 | Forma | `--radio-tecla` 6px · `--radio-modulo` 10px (no hay otros) · `--sombra-tecla` · `--sombra-tecla-principal` · `--brillo-led` |
 | Movimiento | `--muelle` · `--duracion-tecla` 60ms · `--duracion-rueda` 160ms · `--duracion-interruptor` 180ms |
