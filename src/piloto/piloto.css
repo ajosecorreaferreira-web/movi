@@ -117,8 +117,6 @@
   .fila-variante { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); color: var(--color-tinta); font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.08em; cursor: pointer; text-align: left; }
   .fila-variante:focus-visible { outline: 2px solid var(--color-tinta); }
   .fila-variante .eti-3 { color: var(--color-tinta-2); }
-  .canales { display: flex; gap: 10px; }
-  .canal { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 12px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
   .medido { display: flex; gap: 10px; }
   .medido > div { flex: 1; display: flex; flex-direction: column; gap: 4px; }
   .semana { display: flex; align-items: center; gap: 14px; padding-top: 12px; border-top: 1px solid var(--color-linea); }
@@ -128,4 +126,9 @@
   .lectura-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .de-donde { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--color-tinta-2); text-decoration: none; }
   .de-donde:focus-visible { outline: 2px solid var(--color-tinta); }
+  /* «Lo que pasa dentro», sobre pantalla (conexión v0.14). */
+  .pantalla .lectura-texto { color: var(--color-pantalla-texto); }
+  .pantalla .lectura + .lectura { border-top-color: var(--color-luz-apagada-pantalla); }
+  .pantalla .de-donde { color: var(--color-pantalla-texto-2); }
+  .pantalla .de-donde:focus-visible { outline-color: var(--color-pantalla-texto); }
 }

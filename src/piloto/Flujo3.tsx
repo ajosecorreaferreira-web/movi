@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
-import { Anillo, AnilloFin, AnilloSemana, FiguraLuces, Interruptor, Led, MedidorLed, Onda, POSES, decir, suena, Tecla, useMovimientoReducido } from '@/ds'
+import { Anillo, AnilloFin, AnilloSemana, Canales, FiguraLuces, Interruptor, Led, MedidorLed, Onda, PASO_MEDIDOR, POSES, decir, suena, Tecla, useMovimientoReducido } from '@/ds'
 import { encuadrar, fotogramaAlPorcentaje, type Modo, type Pose } from '@/ds/figura'
 import { PROVISIONALES } from '@/ds/provisionales'
 import { usePiloto } from './estado'
 import { ENTRENO_PAREJA } from './datos'
-import { lecturasDe, type Lectura, type Sesion } from './lecturas'
+import { lecturasDe, medidor, type Lectura, type Sesion } from './lecturas'
 import { Cabecera, Movil, Texto, Titulo } from './ui'
 
 const lado = POSES.sentadilla_lado
@@ -61,14 +61,18 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 
 type Figura = { pose: Pose; nombre: string; silla?: boolean; espejo?: boolean; quieta?: boolean; modo?: Modo }
 
+/** En pausa, el muñeco se queda en la postura de inicio del ejercicio (de pie, quieto), nunca en la pose clave (v0.20). */
+const INICIO = 0
+
 function Muneco({ f, ancho, alto, pausada }: { f: Figura; ancho: number; alto: number; pausada?: boolean }) {
   if (f.pose === lado) {
     const encuadre = ancho === GRANDE.ancho ? ENC_GRANDE : ENC_PAR
+    const fotograma = pausada ? INICIO : f.silla && f.quieta ? SILLA : undefined
     return (
-      <FiguraLuces pose={lado} modo="bucle" pausada={pausada || f.quieta} ancho={ancho} alto={alto} encuadre={encuadre} silla={f.silla} profundidad={f.silla ? 0.55 : undefined} fotograma={f.silla && (pausada || f.quieta) ? SILLA : undefined} etiqueta={f.nombre} />
+      <FiguraLuces pose={lado} modo="bucle" pausada={pausada || f.quieta} ancho={ancho} alto={alto} encuadre={encuadre} silla={f.silla} profundidad={f.silla ? 0.55 : undefined} fotograma={fotograma} etiqueta={f.nombre} />
     )
   }
-  return <FiguraLuces pose={f.pose} modo={f.modo ?? 'bucle'} pausada={pausada} ancho={ancho} alto={alto} espejo={f.espejo} etiqueta={`${f.nombre} (pose provisional)`} />
+  return <FiguraLuces pose={f.pose} modo={f.modo ?? 'bucle'} fotograma={pausada ? INICIO : undefined} ancho={ancho} alto={alto} espejo={f.espejo} etiqueta={`${f.nombre} (pose provisional)`} />
 }
 
 /**
@@ -192,27 +196,16 @@ export function Empezamos() {
     const id = setTimeout(() => setQuedan((q) => q - 1), 1000)
     return () => clearTimeout(id)
   }, [listos, quedan, navegar])
-  const canal = (nombre: string, on: boolean, estado: string) => (
-    <div className="canal">
-      <Led color={on ? 'gente' : 'apagado'} />
-      <span className="eti" style={{ fontSize: 13 }}>{nombre}</span>
-      <span className="eti eti-10 eti-3">{estado}</span>
-    </div>
-  )
   return (
     <Movil cabecera={<Cabecera titulo="TÚ + ANA · A LA VEZ" />} pie={<Tecla variante="principal" icono="check" enclavada={yo} onClick={() => setYo(true)}>Empezar</Tecla>}>
       <Titulo>¿Empezamos?</Titulo>
-      <Texto>Empezamos cuando Ana y tú pulséis «Empezar». La voz marca el mismo ritmo para ti y para Ana.</Texto>
-      <div className="canales">
-        {canal('TÚ', yo, yo ? 'PULSASTE' : 'FALTA TU «EMPEZAR»')}
-        {canal('ANA', ana, ana ? 'PULSÓ' : 'AÚN NO')}
-      </div>
+      <Canales canales={[{ nombre: 'TÚ', on: yo, estado: yo ? 'PULSASTE' : 'FALTA TU «EMPEZAR»' }, { nombre: 'ANA', on: ana, estado: ana ? 'PULSÓ' : 'AÚN NO' }]} />
       <FilaVariante nombre={variante} cambiar />
       <section className="pantalla sobre-pantalla pantalla-entreno" style={{ alignItems: 'center', justifyContent: 'center' }} aria-label="Cuenta atrás">
         <Anillo luces={3} diametro={160} radioLuz={7} superficie="pantalla" encendida={(i) => listos && i < quedan} naranja={listos && quedan > 0 ? [quedan - 1] : []} etiqueta={listos ? `Empieza en ${quedan}` : 'Esperando'}>
           <span className="cifra" style={{ fontSize: 64, lineHeight: '64px', color: 'var(--color-pantalla-texto)' }}>{listos ? Math.max(quedan, 1) : 3}</span>
         </Anillo>
-        <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-3)' }}>{listos ? 'EMPIEZA SOLO · CALENTAR' : 'EMPIEZA AL PULSAR TÚ Y ANA'}</span>
+        <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-3)' }}>{listos ? 'EMPIEZA SOLO · CALENTAR' : 'EMPIEZA CUANDO PULSÉIS TÚ Y ANA'}</span>
       </section>
     </Movil>
   )
@@ -225,7 +218,7 @@ export function Calentar() {
   const latido = useLatido()
   return (
     <Entreno titulo="Calentar · sentadilla al aire" minuto={2 + (252 - s) / 60} pie={<><Tecla onClick={() => navegar('/piloto/3/pausa')}>Pausa</Tecla><Tecla variante="principal" icono="check" onClick={() => { suena.sube(); navegar('/piloto/3/serie') }}>Siguiente</Tecla></>}>
-      <PantallaEntreno cifra={mmss(s)} meta="QUEDAN · VOZ SUAVE" tu={{ pose: lado, nombre: 'TÚ · LIBRE' }} ana={ANA_SILLA} latido={latido} siguiente="SIGUIENTE · SENTADILLA CON PESO · 3 × 10" />
+      <PantallaEntreno cifra={mmss(s)} meta="QUEDAN · VOZ SUAVE" tu={{ pose: lado, nombre: 'TÚ · LIBRE' }} ana={ANA_SILLA} latido={latido} siguiente="SIGUIENTE · SENTADILLA CON PESO" />
     </Entreno>
   )
 }
@@ -448,61 +441,86 @@ export function Fin() {
   )
 }
 
-/** «Lo que pasa dentro»: cada lectura con su medidor de 8 LED y «¿De dónde sale?», que abre la fuente (R37). */
-function Lecturas({ lista }: { lista: Lectura[] }) {
+/**
+ * «Lo que pasa dentro», sobre pantalla negra (la única de la vista, R7): cada lectura con su medidor de 8 LED y su
+ * etiqueta («30 DE 45 MIN»: la dosis de hoy frente a la del estudio) y «¿De dónde sale?», que abre la fuente (R37).
+ * Los medidores se encienden uno tras otro, una sola vez y en menos de 5 s.
+ */
+function Lecturas({ lista, sesion }: { lista: Lectura[]; sesion: Sesion }) {
+  const medidores = lista.map((l) => medidor(l, sesion))
+  // Uno tras otro: cada medidor empieza cuando el anterior ha encendido sus LED.
+  const retrasos = medidores.map((_, i) => medidores.slice(0, i).reduce((t, m) => t + (m ? m.nivel * PASO_MEDIDOR : 0), 0))
   return (
-    <div className="modulo">
-      <span className="eti eti-10 eti-3">LO QUE PASA DENTRO</span>
-      {lista.map((l) => (
-        <div key={l.id} className="lectura">
-          <p className="lectura-texto">{l.texto}</p>
-          <div className="lectura-pie">
-            <MedidorLed nivel={l.nivel} etiqueta={l.texto} />
-            <a className="de-donde eti eti-10" href={l.fuente.url} target="_blank" rel="noopener noreferrer" aria-label={`¿De dónde sale? ${l.fuente.cita}`}>
-              ¿DE DÓNDE SALE?
-              <ChevronRight size={14} strokeWidth={1.5} aria-hidden />
-            </a>
+    <section className="pantalla sobre-pantalla" aria-label="Lo que pasa dentro">
+      <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-3)' }}>LO QUE PASA DENTRO</span>
+      {lista.map((l, i) => {
+        const m = medidores[i]
+        return (
+          <div key={l.id} className="lectura">
+            <p className="lectura-texto">{l.texto}</p>
+            <div className="lectura-pie">
+              {m ? <MedidorLed nivel={m.nivel} etiqueta={l.texto} leyenda={m.etiqueta} retraso={retrasos[i]} /> : <span />}
+              <a className="de-donde eti eti-10" href={l.fuente.url} target="_blank" rel="noopener noreferrer" aria-label={`¿De dónde sale? ${l.fuente.cita}`}>
+                ¿DE DÓNDE SALE?
+                <ChevronRight size={14} strokeWidth={1.5} aria-hidden />
+              </a>
+            </div>
           </div>
+        )
+      })}
+    </section>
+  )
+}
+
+const SESION: Sesion = { minutos: 30, ritmo: 'moderado', aLaVez: 30, aireLibre: 30, semana: 105, perfil: [] }
+
+/** Lo medido: si los minutos con Ana o al aire libre coinciden con el total, una sola cifra (conexión v0.14). */
+function LoMedido({ s, nombre }: { s: Sesion; nombre: string }) {
+  const todo = [s.aLaVez === s.minutos && `TODO CON ${nombre.toUpperCase()}`, s.aireLibre === s.minutos && 'AL AIRE LIBRE'].filter(Boolean) as string[]
+  const aparte: [number, string][] = [
+    ...(s.aLaVez !== s.minutos ? [[s.aLaVez, `MIN A LA VEZ\nCON ${nombre.toUpperCase()}`] as [number, string]] : []),
+    ...(s.aireLibre !== s.minutos ? [[s.aireLibre, 'MIN AL\nAIRE LIBRE'] as [number, string]] : []),
+  ]
+  return (
+    <div className="medido">
+      <div style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, flex: aparte.length ? 1 : 'none' }}>
+        <span className="cifra" style={{ fontSize: 48, lineHeight: '46px' }}>{s.minutos}</span>
+        <span style={{ display: 'flex', flexDirection: 'column', gap: 3, paddingBottom: 3 }}>
+          <span className="eti eti-10">MIN</span>
+          {todo.length > 0 && <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>{todo.join(' · ')}</span>}
+        </span>
+      </div>
+      {aparte.map(([c, e]) => (
+        <div key={e}>
+          <span className="cifra" style={{ fontSize: 36, lineHeight: '36px' }}>{c}</span>
+          <span className="eti eti-10" style={{ whiteSpace: 'pre-line', color: 'var(--color-tinta-2)' }}>{e}</span>
         </div>
       ))}
     </div>
   )
 }
 
-const SESION: Sesion = { minutos: 30, ritmo: 'moderado', acompanado: true, aireLibre: true, perfil: [] }
-
 /** 10b · Lo que te llevas (R37): lo medido y, debajo, 2 lecturas distintas cada vez. Nunca calorías ni tono médico. */
 export function LoQueTeLlevas() {
   const navegar = useNavigate()
   const { posparto, sesiones, set } = usePiloto()
-  const lecturas = lecturasDe({ ...SESION, perfil: posparto ? ['posparto'] : [] }, 2, sesiones)
-  const medido: [string, string][] = [
-    ['30', 'MIN\nEN TOTAL'],
-    ['30', 'MIN A LA VEZ\nCON ANA'],
-    ['30', 'MIN AL\nAIRE LIBRE'],
-  ]
+  const sesion = { ...SESION, perfil: posparto ? ['posparto'] : [] }
+  const lecturas = lecturasDe(sesion, 2, sesiones)
   return (
     <Movil cabecera={<Cabecera titulo="8:30 · TÚ + ANA" />} pie={<Tecla variante="principal" onClick={() => { set({ sesiones: sesiones + 1 }); navegar('/piloto/2/terminado') }}>¿Cómo fue?</Tecla>}>
       <Titulo>Lo que te llevas</Titulo>
       <div className="modulo" style={{ gap: 14 }}>
         <span className="eti eti-10 eti-3">LO MEDIDO</span>
-        <div className="medido">
-          {medido.map(([c, e]) => (
-            <div key={e}>
-              <span className="cifra" style={{ fontSize: 36, lineHeight: '36px' }}>{c}</span>
-              <span className="eti eti-10" style={{ whiteSpace: 'pre-line', color: 'var(--color-tinta-2)' }}>{e}</span>
-            </div>
-          ))}
-        </div>
+        <LoMedido s={sesion} nombre="Ana" />
         <div className="semana">
-          <AnilloSemana minutos={105} />
+          <AnilloSemana minutos={sesion.semana} />
           <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span className="eti eti-10">MINUTOS ESTA SEMANA</span>
             <span className="texto" style={{ fontSize: 14.5 }}>La OMS recomienda 150 a la semana.</span>
           </span>
         </div>
       </div>
-      <Lecturas lista={lecturas} />
+      <Lecturas lista={lecturas} sesion={sesion} />
     </Movil>
   )
 }
@@ -511,7 +529,8 @@ export function LoQueTeLlevas() {
 export function TerminarAntes() {
   const navegar = useNavigate()
   const { posparto, sesiones } = usePiloto()
-  const lectura = lecturasDe({ ...SESION, minutos: 18, perfil: posparto ? ['posparto'] : [] }, 1, sesiones)
+  const sesion: Sesion = { ...SESION, minutos: 18, aLaVez: 18, aireLibre: 18, semana: 93, perfil: posparto ? ['posparto'] : [] }
+  const lectura = lecturasDe(sesion, 1, sesiones)
   return (
     <Entreno
       titulo="¿Tienes que irte?"
@@ -524,13 +543,13 @@ export function TerminarAntes() {
       }
     >
       <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <AnilloSemana minutos={93} />
+        <AnilloSemana minutos={sesion.semana} />
         <span style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontSize: 17, lineHeight: '23px' }}>Lo hecho cuenta: 18 minutos.</span>
           <span className="eti eti-10 eti-3">MINUTOS ESTA SEMANA</span>
         </span>
       </div>
-      <Lecturas lista={lectura} />
+      <Lecturas lista={lectura} sesion={sesion} />
       <Texto tenue>Ana recibe un aviso sin explicaciones y puede seguir o terminar también.</Texto>
     </Entreno>
   )

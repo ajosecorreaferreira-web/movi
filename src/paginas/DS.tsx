@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  AnilloCompartido, AnilloCuenta, AnilloFin, AnilloSemana, Campo, FiguraLuces, FilaEjercicio, Interruptor, Led, MedidorLed, Navegacion, Onda, Pantalla, Pestanas,
+  AnilloCompartido, AnilloCuenta, AnilloFin, AnilloSemana, Campo, FiguraLuces, FilaEjercicio, Canales, Interruptor, Led, MedidorLed, Navegacion, Pase, Onda, Pantalla, Pestanas,
   POSES, Reputacion, Sello, SelloComprobada, SelloElegible, SELLOS, SelectorCuando, SenalEncuentro, suena, TarjetaEjercicio, TarjetaPlan, Tecla, TeclaSeleccion,
   useMovimientoReducido, useSonido, type Cuando, type Destino, type NombreSello, type Tramo,
 } from '@/ds'
@@ -330,15 +330,30 @@ export default function DS() {
         </Rejilla>
       </Seccion>
 
-      <Seccion id="medidor-led" titulo="Medidor LED" codigo="C · MEDIDOR LED · 8 LUCES CUADRADAS · 8 PX · HUECO 4" nota="Acompaña cada lectura de «Lo que te llevas» (R37 de conexión). Se enciende una sola vez, de izquierda a derecha, en menos de 5 s (R23), y se queda quieto; con movimiento reducido aparece ya en su nivel (R24). Ilustra lo que ven los estudios, nunca una medida tuya: no lleva cifra.">
-        <Rejilla min={180}>
-          {[0, 3, 6, 8].map((n) => (
-            <Estado key={`${n}-${repMedidor}`} nombre={`${n} DE 8`}>
-              <MedidorLed nivel={n} etiqueta={`Ejemplo ${n} de 8`} />
-            </Estado>
-          ))}
-        </Rejilla>
+      <Seccion id="medidor-led" titulo="Medidor LED" codigo="C · MEDIDOR LED · SOBRE PANTALLA · 8 LUCES · ETIQUETA DEBAJO" nota="En «Lo que pasa dentro» (R37 de conexión). Compara la dosis de hoy con la del estudio, nunca una medida tuya, y lleva su etiqueta visible. Se enciende una sola vez, de izquierda a derecha; varios, uno tras otro, y todos en menos de 5 s (R23). Con movimiento reducido, el fotograma final (R24).">
+        <section key={repMedidor} className="pantalla sobre-pantalla" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 28 }}>
+          <MedidorLed nivel={5} etiqueta="Endocannabinoides" leyenda="30 DE 45 MIN" />
+          <MedidorLed nivel={3} etiqueta="Moveros a la vez" leyenda="18 DE 45 MIN" retraso={1000} />
+          <MedidorLed nivel={8} etiqueta="Aire libre" leyenda="5 DE 5 MIN" retraso={1600} />
+        </section>
         <div className="teclas-fila"><Tecla icono="play" onClick={() => setRepMedidor((r) => r + 1)}>Otra vez</Tecla></div>
+      </Seccion>
+
+      <Seccion id="canales" titulo="Canales" codigo="C · CANALES · TÚ Y LA OTRA PERSONA · UN LED CADA UNO" nota="Separados en «¿Empezamos?». En «Sí mutuo», ya encendidos, se juntan en uno con el acorde: una vez, en menos de 5 s (R23); con movimiento reducido, ya juntos (R24); el acorde es opcional (R10).">
+        <Rejilla min={260}>
+          <Estado nombre="SEPARADOS">
+            <Canales canales={[{ nombre: 'TÚ', on: true, estado: 'PULSASTE' }, { nombre: 'ANA', on: false, estado: 'AÚN NO' }]} />
+          </Estado>
+          <Estado nombre="JUNTOS">
+            <Canales key={repMedidor} juntar canales={[{ nombre: 'TÚ', on: true }, { nombre: 'ANA', on: true }]} />
+          </Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="pase" titulo="Pase" codigo="C · PASE · LA QUEDADA COMO BILLETE · SOBRE PANTALLA · R7" nota="La única pantalla de la vista. El cuándo en grande y en azul tiempo (R17); el sitio con su cuadro ocre; borde de puntos de luz y muescas, como un billete troquelado.">
+        <div style={{ maxWidth: 360 }}>
+          <Pase cabecera="REENCUENTRO Nº 1" con="CON ANA" cuando="VIE 4 · 8:00" sitio="Junto al cartel de las máquinas · Dehesa" entreno="FUERZA EN LAS MÁQUINAS · 30 MIN" />
+        </div>
       </Seccion>
 
       <Seccion id="anillo-semana" titulo="Anillo de la semana" codigo="C · ANILLO · MINUTOS DE LA SEMANA SOBRE 150 · AZUL TIEMPO (R17)" nota="40 luces en azul: los minutos de la semana sobre los 150 que recomienda la OMS. Se llena del todo y no pasa de ahí.">

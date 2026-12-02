@@ -93,6 +93,7 @@ const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
       { ruta: '4/hecho', nombre: 'Hecho', el: <F4.Hecho /> },
       { ruta: '4/si-mutuo', nombre: 'Sí mutuo', el: <F4.SiMutuo /> },
       { ruta: '4/sellos', nombre: 'Sellos en Yo', el: <F4.Sellos /> },
+      { ruta: '4/ajustes', nombre: 'Yo › Ajustes', el: <F4.Ajustes /> },
       { ruta: '4/organiza', nombre: 'Quien organiza', el: <F4.Organiza /> },
     ],
   },

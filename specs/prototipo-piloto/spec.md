@@ -21,7 +21,7 @@ Una PWA instalable que recorre las pantallas de Paper «Piloto 1» a «Piloto 4�
 | 1 · Primera interacción | Cerca (los tres estados), selector de cuándo, plan en pareja y en grupo, ejercicio abierto, cuenta, nivel, Estás dentro (grupo); en pareja, si el plan la pide, Por qué se comprueba (Tu sitio está guardado), Por qué (4 pasos), consentimiento, Didit (4 pasos), identidad comprobada, dudas y en persona; Plan hecho; Proponer otra cosa, Te proponen otra cosa y Esta vez no puede; Proponer un plan | Selector con sonido, muñeco real, onda, presentación «Por qué» con el dedo y con clic | Google/Apple (la tecla da paso sin más) y la comprobación de identidad: nunca se abre la cámara ni se pide el DNI; el proveedor (`PROVEEDOR_IDENTIDAD`) se simula |
 | 2 · El encuentro | Tu próximo plan, chat, ¿otro día?, llamada de voz, el día antes, Ya voy, Al llegar, señal de encuentro, Ana no llega, Hemos terminado | Señal: patrón de luces, acorde y vibración (`navigator.vibrate`) | Los mensajes de Ana, su llegada y su ubicación (solo el «faltan N min») |
 | 3 · Entrenar con Ana | ¿Empezamos?, calentar, serie, descanso, cambio de ejercicio, tu variante, pausa, reto, estirar, Bien hecho, Lo que te llevas, terminar antes | Muñeco en bucle con poses JSON, voz que cuenta (`speechSynthesis` en es-ES) y paso solo al descanso, cuenta atrás que arranca sola, onda con aguja, medidores LED | Que Ana pulse «Empezar»; las poses de descanso y de beber («POSE PROVISIONAL») |
-| 4 · Después de entrenar | ¿Repetirías?, encajasteis y sellos, pregunta de la ficha, Hecho, sí mutuo, sellos en Yo, quien organiza | Todo el recorrido | El sí de Ana y el total del grupo |
+| 4 · Después de entrenar | ¿Repetirías?, encajasteis y sellos, pregunta de la ficha, Hecho, sí mutuo, sellos en Yo, Yo › Ajustes (sonido y vibración), quien organiza | Todo el recorrido | El sí de Ana y el total del grupo |
 
 **Panel de demo:** se abre tocando tres veces el logo o con `?demo`. Desde ahí se puede:
 - saltar a cualquier flujo;
@@ -52,7 +52,7 @@ Todo el estado vive en memoria y en `localStorage` (solo el punto en el que te q
 - **PWA (`vite-plugin-pwa`):** `manifest` con nombre `MARCA`, iconos, `display: standalone` y color de tema de aluminio. Funciona sin conexión.
 - **Muñeco:** `C · Figura de luces` en `<canvas>` a partir de los JSON de `design/instrumento/poses/`. Ejercicios sin pose real: la pose provisional, marcada.
 - **Onda:** `C · Onda` a partir de los tramos (`Tramo`) del entreno de ejemplo.
-- **Sonido:** clic de tecla, acorde de llegada y de fin, y cuenta por voz. Una tecla de sonido en Yo; respeta el modo silencio del sistema cuando se puede saber.
+- **Sonido:** clic de tecla, acorde de llegada y de fin, y cuenta por voz. En «Yo › Ajustes», la fila «SONIDO Y VIBRACIÓN» con su interruptor; respeta el modo silencio del sistema cuando se puede saber.
 - **Vibración:** en Android sí; en iPhone no existe y no pasa nada.
 - **Movimiento reducido:** fotogramas clave y el cabezal salta de tramo en tramo.
 - **Despliegue:** Vercel, en un proyecto propio o en la ruta `/piloto`. José abre la URL en su móvil y la añade a la pantalla de inicio.

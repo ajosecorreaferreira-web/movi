@@ -112,9 +112,32 @@
   .teclas-fila > .tecla { flex: 1 1 0; min-width: 0; height: 58px; padding: 0 10px; }
 
   /* ── Medidor LED (Instrumento v0.19): 8 cuadrados de 8 px, encendidos en naranja ── */
+  .medidor { display: inline-flex; flex-direction: column; gap: 6px; }
   .medidor-led { display: inline-flex; gap: 4px; align-items: center; }
   .medidor-led > span { width: 8px; height: 8px; background: var(--color-linea); }
   .medidor-led > span.on { background: var(--color-gente); }
+  /* Sobre pantalla (v0.20): apagados en luz apagada de pantalla. */
+  .pantalla .medidor-led > span:not(.on), .sobre-pantalla .medidor-led > span:not(.on) { background: var(--color-luz-apagada-pantalla); }
+  .medidor-leyenda { color: var(--color-tinta-2); }
+  .pantalla .medidor-leyenda, .sobre-pantalla .medidor-leyenda { color: var(--color-pantalla-texto-2); }
+
+  /* ── Canales (v0.20): se juntan en uno ── */
+  .canales { display: flex; gap: 10px; transition: gap var(--duracion-interruptor) var(--muelle); }
+  .canal { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 12px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); transition: border-radius var(--duracion-interruptor) var(--muelle); }
+  .canales.juntos { gap: 0; }
+  .canales.juntos .canal:first-child { border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .canales.juntos .canal:last-child { border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  @media (prefers-reduced-motion: reduce) { .canales, .canal { transition: none; } }
+
+  /* ── Pase (v0.20): la quedada como billete troquelado ── */
+  .pase { position: relative; padding: 6px; background: var(--color-pantalla); border-radius: var(--radio-modulo); }
+  .pase::before, .pase::after { content: ''; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--color-aluminio); }
+  .pase::before { left: -8px; }
+  .pase::after { right: -8px; }
+  .pase-borde { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 3px dotted var(--color-pantalla-texto-2); border-radius: var(--radio-tecla); }
+  .pase-cuando { font-family: var(--font-display); font-weight: 200; font-size: 40px; line-height: 42px; letter-spacing: -0.02em; color: var(--color-tiempo); }
+  .pase-fila { display: flex; align-items: center; gap: 10px; }
+  .pase-fila .cuadro { width: 8px; height: 8px; flex-shrink: 0; }
 
   /* ── Sello comprobada (Instrumento v0.18) ── */
   .sello-comprobada { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px; border: 0; border-radius: var(--radio-tecla); background: var(--color-gente); color: var(--color-tinta); font-family: var(--font-mono); font-weight: 500; font-size: 10px; letter-spacing: 0.08em; line-height: 1; white-space: nowrap; position: relative; flex-shrink: 0; }

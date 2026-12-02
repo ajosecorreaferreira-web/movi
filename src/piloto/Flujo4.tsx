@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Lock, LockOpen } from 'lucide-react'
-import { Led, Pantalla, Sello, SelloElegible, SELLOS, suena, TarjetaPlan, Tecla, useSonido, type NombreSello } from '@/ds'
+import { ChevronRight, Lock, LockOpen } from 'lucide-react'
+import { AnilloSemana, Canales, Interruptor, Led, Pantalla, Pase, Sello, SelloElegible, SELLOS, suena, TarjetaPlan, Tecla, useSonido, type NombreSello } from '@/ds'
+import { lecturaSemanal } from './lecturas'
 import { usePiloto } from './estado'
 import { PLANES } from './datos'
 import { Cabecera, Movil, Texto, Titulo } from './ui'
@@ -129,7 +130,7 @@ export function Mas() {
   )
 }
 
-/** 03 · Una pregunta de la ficha (opcional, R17 de conexión). */
+/** 03 · Una pregunta de la ficha (opcional, R17 de conexión). Cuatro teclas, sin campo de texto (R25). */
 export function Pregunta() {
   const navegar = useNavigate()
   const [r, setR] = useState<string>()
@@ -138,14 +139,19 @@ export function Pregunta() {
       <Privado>PARA TU FICHA · SE CAMBIA EN «YO»</Privado>
       <Titulo>Después de entrenar…</Titulo>
       <Texto>Así te proponemos gente que lo vive igual.</Texto>
-      <Respuestas opciones={['Un café', 'Depende', 'A lo mío']} elegida={r} onElegir={(o) => { setR(o); setTimeout(() => navegar('/piloto/4/hecho'), 400) }} />
+      <Respuestas opciones={['Un café', 'Un paseo', 'Depende', 'A lo mío']} elegida={r} onElegir={(o) => { setR(o); setTimeout(() => navegar('/piloto/4/hecho'), 400) }} />
     </Movil>
   )
 }
 
-/** 04 · Hecho. No dice nada de la otra persona. */
+/**
+ * 04 · Hecho. No dice nada de la otra persona. Cifras: sesiones, personas distintas y reencuentros (los minutos de hoy
+ * ya están en «Lo que te llevas»); una lectura semanal con el anillo de la semana; y el plan que mejor encaja.
+ */
 export function Hecho() {
   const navegar = useNavigate()
+  const sesiones = usePiloto((s) => s.sesiones)
+  const lectura = lecturaSemanal(sesiones)
   // Sin aviso dibujado (R26 de Instrumento): «Ana también repetiría» se abre desde el panel de demo.
   return (
     <Movil
@@ -154,15 +160,28 @@ export function Hecho() {
     >
       <Titulo>Hecho.</Titulo>
       <Texto>Lo que has contestado solo lo ves tú. Si hay algo, te avisamos.</Texto>
-      <div style={{ display: 'flex', gap: 10, paddingTop: 4 }}>
-        {[['13', 'SESIONES HECHAS'], ['30', 'MINUTOS HOY']].map(([c, e]) => (
-          <div key={e} className="modulo" style={{ flex: 1 }}>
-            <span className="cifra" style={{ fontSize: 36 }}>{c}</span>
-            <span className="eti eti-10 eti-3">{e}</span>
+      <div style={{ display: 'flex', gap: 8 }}>
+        {[['13', 'SESIONES\nHECHAS'], ['5', 'PERSONAS\nDISTINTAS'], ['3', 'REENCUENTROS']].map(([c, e]) => (
+          <div key={e} className="modulo" style={{ flex: 1, padding: 12, gap: 6 }}>
+            <span className="cifra" style={{ fontSize: 32, lineHeight: '32px' }}>{c}</span>
+            <span className="eti eti-10 eti-3" style={{ whiteSpace: 'pre-line', letterSpacing: '0.02em' }}>{e}</span>
           </div>
         ))}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 10 }}>
+      {lectura && (
+        <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <AnilloSemana minutos={105} />
+          <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+            <span className="eti eti-10 eti-3">ESTA SEMANA</span>
+            <span className="texto" style={{ fontSize: 15, lineHeight: '21px', color: 'var(--color-tinta)' }}>{lectura.texto}</span>
+            <a className="de-donde eti eti-10" href={lectura.fuente.url} target="_blank" rel="noopener noreferrer" aria-label={`¿De dónde sale? ${lectura.fuente.cita}`}>
+              ¿DE DÓNDE SALE?
+              <ChevronRight size={14} strokeWidth={1.5} aria-hidden />
+            </a>
+          </span>
+        </div>
+      )}
+      <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 4 }}>
         <span className="eti">ESTA SEMANA, CERCA DE TI</span>
         <span className="eti eti-10 eti-3">EN TU HORARIO</span>
       </div>
@@ -171,41 +190,33 @@ export function Hecho() {
   )
 }
 
-/** 05 · Sí mutuo: la misma hora y el mismo sitio a un toque; ya se puede compartir el teléfono (R6). */
+/**
+ * 05 · Sí mutuo: los canales se juntan con el acorde; la quedada como pase (la única pantalla de la vista); el
+ * teléfono y el correo, abiertos (R6). La misma hora y el mismo sitio, a un toque.
+ */
 export function SiMutuo() {
   const navegar = useNavigate()
   return (
     <Movil cabecera={<Cabecera titulo="CON ANA" />} pie={<><Tecla onClick={() => navegar('/piloto/2/otro-dia')}>Otra hora</Tecla><Tecla variante="principal" onClick={() => { suena.acorde(); navegar('/piloto/2/proximo') }}>Repetir · vie 8:00</Tecla></>}>
+      <Canales juntar canales={[{ nombre: 'TÚ', on: true }, { nombre: 'ANA', on: true }]} />
       <Titulo>Ana también repetiría.</Titulo>
-      <Texto>Misma hora y mismo sitio, a un toque. Ana lo acepta o propone otra.</Texto>
-      <div className="modulo" style={{ gap: 12 }}>
-        <span className="eti eti-10 eti-3">LA MISMA QUEDADA, UNA SEMANA DESPUÉS</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 20 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-tiempo)' }} />Viernes 4 · 8:00</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-lugar)' }} />Junto al cartel de las máquinas · Dehesa</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-gente)' }} />Fuerza en las máquinas · 30 min</span>
+      <Pase cabecera="REENCUENTRO Nº 1" con="CON ANA" cuando="VIE 4 · 8:00" sitio="Junto al cartel de las máquinas · Dehesa" entreno="FUERZA EN LAS MÁQUINAS · 30 MIN" />
+      <div className="modulo" style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
+        <LockOpen size={18} strokeWidth={1.5} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
+        <span className="texto" style={{ fontSize: 15, lineHeight: '21px', color: 'var(--color-tinta)' }}>Teléfono y correo, abiertos. Podéis daros el teléfono en el chat.</span>
       </div>
-      <span style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-        <LockOpen size={14} strokeWidth={1.5} aria-hidden style={{ marginTop: 4, flexShrink: 0 }} />
-        <Texto>Desde ahora, Ana y tú podéis daros el teléfono o el correo en el chat.</Texto>
-      </span>
     </Movil>
   )
 }
 
-/** 06 · Sellos en «Yo» (48 h). Aquí vive también la tecla de sonido del piloto. */
+/** 06 · Sellos en «Yo» (48 h). El sonido vive en «Yo › Ajustes» (conexión v0.14). */
 export function Sellos() {
   const navegar = useNavigate()
-  const [sonido, setSonido] = useSonido()
   return (
     <Movil
       cabecera={<Cabecera titulo="YO · SELLOS" />}
       nav="YO"
-      pie={
-        <>
-          <Tecla led="apagado" enclavada={sonido} onClick={() => setSonido(!sonido)}>{sonido ? 'Sonido' : 'Sin sonido'}</Tecla>
-          <Tecla variante="principal" onClick={() => navegar('/piloto/4/organiza')}>Ver mi perfil</Tecla>
-        </>
-      }
+      pie={<Tecla variante="principal" onClick={() => navegar('/piloto/4/organiza')}>Ver mi perfil</Tecla>}
     >
       <Titulo>Tienes dos sellos nuevos</Titulo>
       <Texto>De tu sesión del viernes con Ana. Se publican cuando las dos personas han valorado, o a las&nbsp;48&nbsp;h.</Texto>
@@ -222,6 +233,27 @@ export function Sellos() {
         <Sello nombre="BUEN HUMOR" recuento={2} />
       </div>
       <Texto tenue>Solo existen sellos en positivo.</Texto>
+      <button type="button" className="fila-variante" onClick={() => navegar('/piloto/4/ajustes')}>
+        <span>AJUSTES</span>
+        <ChevronRight size={16} strokeWidth={1.5} aria-hidden />
+      </button>
+    </Movil>
+  )
+}
+
+/** 06b · Yo › Ajustes: la fila «SONIDO Y VIBRACIÓN» con su interruptor (R10 de Instrumento; spec del piloto). */
+export function Ajustes() {
+  const [sonido, setSonido] = useSonido()
+  return (
+    <Movil cabecera={<Cabecera atras="/piloto/4/sellos" titulo="YO · AJUSTES" />} nav="YO">
+      <Titulo>Ajustes</Titulo>
+      <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 10px 10px 14px' }}>
+        <span className="eti">SONIDO Y VIBRACIÓN</span>
+        <div style={{ width: 140 }}>
+          <Interruptor compacto etiqueta="Sonido y vibración" opciones={['SÍ', 'NO']} valor={sonido ? 'SÍ' : 'NO'} onCambio={(v) => setSonido(v === 'SÍ')} />
+        </div>
+      </div>
+      <Texto tenue>Clic de las teclas, acordes y la voz que cuenta. Nunca son la única señal. En iPhone, la app no puede vibrar; el sonido sigue.</Texto>
     </Movil>
   )
 }
@@ -229,9 +261,9 @@ export function Sellos() {
 /** 07 · Quien organiza: un total privado, sin denominador y solo con 4 respuestas o más (R29). */
 export function Organiza() {
   return (
-    <Movil cabecera={<Cabecera titulo="TU PLAN · CAMINATA" />} pie={<Tecla variante="principal" onClick={() => suena.acorde()}>Repetir el plan</Tecla>}>
+    <Movil cabecera={<Cabecera titulo="TU PLAN · CAMINATA" />} pie={<Tecla variante="principal" onClick={() => suena.acorde()}>Repetir el plan · vie 17:10</Tecla>}>
       <Titulo>Caminata por el pinar</Titulo>
-      <Texto>Solo tú ves este total. Sale cuando han contestado al menos 4 personas, para que no se pueda adivinar quién contestó qué.</Texto>
+      <Texto>Sale con 4 respuestas o más.</Texto>
       <Pantalla etiqueta="SOLO LO VES TÚ" contador="VIE · 17:10">
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10 }}>
           <span className="cifra" style={{ fontSize: 72, color: 'var(--color-pantalla-texto)' }}>6</span>
@@ -241,7 +273,6 @@ export function Organiza() {
           {Array.from({ length: 6 }, (_, i) => <span key={i} style={{ width: 14, height: 14, borderRadius: '50%', background: 'var(--color-gente)', boxShadow: 'var(--brillo-led)' }} />)}
         </div>
       </Pantalla>
-      <Texto tenue>«Repetir el plan» lo publica a la misma hora la semana que viene. Te avisamos de quién se apunta, como siempre.</Texto>
     </Movil>
   )
 }
