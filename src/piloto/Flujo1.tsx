@@ -242,15 +242,18 @@ export function Dentro() {
       cabecera={<Cabecera atras="/piloto/1/cerca" menu={false} titulo="VOLVER A CERCA" />}
       pie={<Tecla variante="principal" icono="check" onClick={calendario}>Añadir al calendario</Tecla>}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center', paddingTop: 12 }}>
-        <AnilloEncendido etiqueta="Hoy a las 16:30">
-          <span className="eti eti-10 eti-3">HOY</span>
-          <span className="cifra" style={{ fontSize: 50 }}>16:30</span>
-        </AnilloEncendido>
-        <Titulo>Estás dentro.</Titulo>
-        <Texto>Lucía te espera hoy a las 16:30, al empezar el camino de la Dehesa de Navalcarbón.</Texto>
+      {/* Sin «Grabar mi saludo» (aún sin pantalla en Paper), el conjunto se centra en el alto: margin-block auto no recorta si no cabe. */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBlock: 'auto' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
+          <AnilloEncendido etiqueta="Hoy a las 16:30">
+            <span className="eti eti-10 eti-3">HOY</span>
+            <span className="cifra" style={{ fontSize: 50 }}>16:30</span>
+          </AnilloEncendido>
+          <Titulo>Estás dentro.</Titulo>
+          <Texto>Lucía te espera hoy a las 16:30, al empezar el camino de la Dehesa de Navalcarbón.</Texto>
+        </div>
+        <PuntoExacto sitio="Inicio del camino" detalle="DEHESA · 8 MIN ANDANDO" />
       </div>
-      <PuntoExacto sitio="Inicio del camino" detalle="DEHESA · 8 MIN ANDANDO" />
     </Movil>
   )
 }

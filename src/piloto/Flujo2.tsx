@@ -18,7 +18,7 @@ export function Comprobada() {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center', paddingTop: 36 }}>
         <span className="inicial" style={{ width: 64, height: 64, fontSize: 18, borderRadius: 'var(--radio-modulo)' }}>TÚ</span>
         <span className="eti" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Check size={14} strokeWidth={2} aria-hidden />IDENTIDAD COMPROBADA</span>
-        <Titulo>Ya está</Titulo>
+        <Titulo>Ya está.</Titulo>
         <Texto>Ana solo ve «Identidad comprobada». Tu DNI y tu vídeo se borran a los 7 días.</Texto>
       </div>
       <div className="modulo">
@@ -136,7 +136,7 @@ export function Chat() {
   const [mensajes, setMensajes] = useState<Mensaje[]>(INICIO)
   const [texto, setTexto] = useState('')
   const fin = useRef<HTMLDivElement>(null)
-  useEffect(() => fin.current?.scrollIntoView({ block: 'end' }), [mensajes])
+  useEffect(() => { fin.current?.scrollIntoView({ block: 'end' }) }, [mensajes])
   const mandar = (t: string) => {
     if (!t.trim()) return
     suena.tecla()
@@ -150,12 +150,11 @@ export function Chat() {
         <Cabecera
           atras="/piloto/2/proximo"
           titulo={
-            <span style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left' }}>
-              <span className="inicial" style={{ width: 32, height: 32, fontSize: 11 }}>A</span>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span className="eti">ANA · IDENTIDAD COMPROBADA</span>
-                <span className="eti eti-10 eti-3">VIE · 8:00 · DEHESA</span>
-              </span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
+              <span className="eti">ANA</span>
+              <button type="button" className="sello-identidad" onClick={() => { suena.tecla(); navegar('/piloto/1/por-que?sin-plan') }} aria-label="Identidad comprobada. Por qué se comprueba">
+                <Check size={12} strokeWidth={2} aria-hidden />IDENTIDAD COMPROBADA
+              </button>
             </span>
           }
           derecha={
@@ -334,7 +333,7 @@ export function YaVoy() {
             if (navigator.share) navigator.share(datos).catch(() => undefined)
           }}
         >
-          Compartir con alguien de confianza
+          Compartir mi ubicación
         </Tecla>
       </div>
     </Movil>
@@ -418,7 +417,10 @@ export function NoLlega() {
             <Tecla variante="principal" onClick={() => navegar('/piloto/2/otro-dia')}>¿Otro día?</Tecla>
           </>
         ) : (
-          <Tecla>Seguir esperando</Tecla>
+          <>
+            <Tecla>Seguir esperando</Tecla>
+            <Tecla variante="principal" onClick={() => { set({ avisoEnviado: true }); vibrar(15) }}>Avisar a Ana</Tecla>
+          </>
         )
       }
     >
@@ -436,7 +438,6 @@ export function NoLlega() {
         </>
       ) : (
         <>
-          <Tecla led="apagado" onClick={() => { set({ avisoEnviado: true }); vibrar(15) }}>Avisar a Ana</Tecla>
           <span className="eti eti-10 eti-3">LE LLEGA «ESTOY AQUÍ, ¿TODO BIEN?»</span>
           <div className="modulo">
             <Etiqueta led="apagado">SI NO LLEGA</Etiqueta>
@@ -463,7 +464,7 @@ export function Terminado() {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, paddingTop: 4 }}>
           <span className="eti eti-10 eti-3">ALGUIEN DE CONFIANZA</span>
-          <Etiqueta led="gente">LE AVISAMOS: TODO BIEN</Etiqueta>
+          <span style={{ whiteSpace: 'nowrap' }}><Etiqueta led="gente">AVISAMOS: TODO BIEN</Etiqueta></span>
         </div>
       </div>
     </Movil>
