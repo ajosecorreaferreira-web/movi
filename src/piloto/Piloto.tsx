@@ -69,7 +69,7 @@ const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
   {
     titulo: '3 · Entrenar con Ana',
     rutas: [
-      { ruta: '3/a-punto', nombre: '¿A punto?', el: <F3.APunto /> },
+      { ruta: '3/empezamos', nombre: '¿Empezamos?', el: <F3.Empezamos /> },
       { ruta: '3/calentar', nombre: 'Calentar', el: <F3.Calentar /> },
       { ruta: '3/serie', nombre: 'Serie', el: <F3.Serie /> },
       { ruta: '3/descanso', nombre: 'Descanso', el: <F3.Descanso /> },
@@ -78,7 +78,8 @@ const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
       { ruta: '3/pausa', nombre: 'Pausa', el: <F3.Pausa /> },
       { ruta: '3/reto', nombre: 'Reto', el: <F3.Reto /> },
       { ruta: '3/estirar', nombre: 'Estirar', el: <F3.Estirar /> },
-      { ruta: '3/fin', nombre: 'Fin', el: <F3.Fin /> },
+      { ruta: '3/fin', nombre: 'Bien hecho', el: <F3.Fin /> },
+      { ruta: '3/lo-que-te-llevas', nombre: 'Lo que te llevas', el: <F3.LoQueTeLlevas /> },
       { ruta: '3/terminar-antes', nombre: 'Terminar antes', el: <F3.TerminarAntes /> },
     ],
   },
@@ -155,7 +156,7 @@ function PanelDemo() {
             {interruptor(p.anaLlega === 'llega', 'Ana llega', () => p.set({ anaLlega: 'llega' }))}
             {interruptor(p.anaLlega === 'tarde', 'Ana llega tarde', () => p.set({ anaLlega: 'tarde' }))}
             {interruptor(p.anaLlega === 'no', 'Ana no llega', () => p.set({ anaLlega: 'no' }))}
-            {interruptor(p.anaAPunto, 'Pulsa «A punto»', () => p.set({ anaAPunto: !p.anaAPunto }))}
+            {interruptor(p.anaAPunto, 'Pulsa «Empezar»', () => p.set({ anaAPunto: !p.anaAPunto }))}
             {interruptor(p.anaRepetiria, 'Dice «repetiría»', () => p.set({ anaRepetiria: !p.anaRepetiria }))}
           </div>
           <span className="eti">SALTAR A</span>
@@ -165,7 +166,9 @@ function PanelDemo() {
             <Tecla onClick={() => ir('1/por-que?sin-plan')}>Por qué (sin plan)</Tecla>
             <Tecla onClick={() => ir('2/comprobada')}>2 · Identidad comprobada</Tecla>
             <Tecla onClick={() => ir('2/dia-antes')}>Día de la quedada</Tecla>
-            <Tecla onClick={() => ir('3/a-punto')}>3 · Entrenar</Tecla>
+            <Tecla onClick={() => ir('3/empezamos')}>3 · Entrenar</Tecla>
+            <Tecla onClick={() => ir('3/descanso?agua')}>Descanso · agua</Tecla>
+            <Tecla onClick={() => ir('3/lo-que-te-llevas')}>Lo que te llevas</Tecla>
             <Tecla onClick={() => ir(p.modo === 'grupo' ? '4/volverias' : '4/repetirias')}>4 · Después</Tecla>
             <Tecla onClick={() => ir('4/si-mutuo')}>Sí mutuo</Tecla>
             <Tecla onClick={() => ir('1/te-proponen')}>Ana te propone otra hora</Tecla>
@@ -192,6 +195,10 @@ function PanelDemo() {
           <div className="demo-rejilla">
             {interruptor(p.sinPlanes, 'Sin planes', () => p.set({ sinPlanes: !p.sinPlanes }))}
             {interruptor(sonido, 'Sonido', () => setSonido(!sonido))}
+          </div>
+          <span className="eti">PERFIL</span>
+          <div className="demo-rejilla">
+            {interruptor(p.posparto, 'Después del parto', () => p.set({ posparto: !p.posparto }))}
           </div>
           <details>
             <summary className="eti" style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' }}>TODAS LAS PANTALLAS</summary>

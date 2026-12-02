@@ -95,7 +95,7 @@ export function Cabecera({
 /** El marco de una pantalla de Paper (390 × 844). */
 export function Movil({ cabecera, children, pie, nav }: { cabecera?: ReactNode; children: ReactNode; pie?: ReactNode; nav?: Destino }) {
   const navegar = useNavigate()
-  const destinos: Record<Destino, string> = { CERCA: '/piloto/1/cerca', ENTRENAR: '/piloto/3/a-punto', 'MI GENTE': '/piloto/2/proximo', YO: '/piloto/4/sellos' }
+  const destinos: Record<Destino, string> = { CERCA: '/piloto/1/cerca', ENTRENAR: '/piloto/3/empezamos', 'MI GENTE': '/piloto/2/proximo', YO: '/piloto/4/sellos' }
   return (
     <div className="piloto-fondo">
       <div className="movil">

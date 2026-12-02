@@ -86,6 +86,9 @@
     transition: background var(--duracion-interruptor) var(--muelle);
   }
   .interruptor button[aria-checked="true"] { background: var(--color-aluminio-pulsado); border-color: var(--color-linea); color: var(--color-tinta); }
+  /* Variantes (Instrumento v0.19): el LED arriba y centrado, como en la Tecla de selección; en el compacto, delante. */
+  .interruptor:not(.compacto) button { flex-direction: column; justify-content: flex-start; padding-top: 10px; gap: 6px; }
+  .interruptor .led-hueco { background: transparent; }
   .interruptor button:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 0; }
 
   /* ── Pestañas y navegación ── */
@@ -107,6 +110,11 @@
   /* Dos teclas en una fila: mismo ancho y mismo alto (Instrumento v0.18). */
   .teclas-fila { display: flex; gap: 8px; }
   .teclas-fila > .tecla { flex: 1 1 0; min-width: 0; height: 58px; padding: 0 10px; }
+
+  /* ── Medidor LED (Instrumento v0.19): 8 cuadrados de 8 px, encendidos en naranja ── */
+  .medidor-led { display: inline-flex; gap: 4px; align-items: center; }
+  .medidor-led > span { width: 8px; height: 8px; background: var(--color-linea); }
+  .medidor-led > span.on { background: var(--color-gente); }
 
   /* ── Sello comprobada (Instrumento v0.18) ── */
   .sello-comprobada { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px; border: 0; border-radius: var(--radio-tecla); background: var(--color-gente); color: var(--color-tinta); font-family: var(--font-mono); font-weight: 500; font-size: 10px; letter-spacing: 0.08em; line-height: 1; white-space: nowrap; position: relative; flex-shrink: 0; }

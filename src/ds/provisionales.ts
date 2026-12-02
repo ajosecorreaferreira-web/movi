@@ -39,6 +39,17 @@ function construir(ejercicio: string, vista: 'lado' | 'frente', p: Puntos, clave
   return { ejercicio, vista, fps: 30, duracionMs: 3000, fotogramaClave: 0, fotogramas: [f], clave, provisional: true }
 }
 
+/**
+ * Respirar una vez (Instrumento v0.19, R23): un segundo fotograma con el tronco, los brazos y la cabeza un poco
+ * más arriba. En «una repetición» sube y vuelve a la pose clave, y se queda quieto.
+ */
+function respira(pose: Pose): Pose {
+  const f0 = pose.fotogramas[0]
+  const arriba = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22])
+  const f1 = f0.map((p, i) => (arriba.has(i) ? [p[0], p[1] - 0.05, p[2]] : p))
+  return { ...pose, fotogramas: [f0, f1], duracionMs: 4000 }
+}
+
 export const PROVISIONALES = {
   remo: construir(
     'remo de pie (provisional)',
@@ -119,6 +130,44 @@ export const PROVISIONALES = {
       pie: [[-0.44, 1.12], [0.36, 1.76]],
     },
     [23],
+  ),
+  /** Descanso: de pie, manos en la cadera. Provisional hasta el rodaje. */
+  descanso: respira(
+    construir(
+      'descanso de pie (provisional)',
+      'frente',
+      {
+        cabeza: { nariz: [0, -1.32], oreja: [-0.12, -1.38], oreja2: [0.12, -1.38] },
+        hombro: [[-0.42, -1], [0.42, -1]],
+        codo: [[-0.66, -0.52], [0.66, -0.52]],
+        muneca: [[-0.3, -0.04], [0.3, -0.04]],
+        cadera: [[-0.2, 0], [0.2, 0]],
+        rodilla: [[-0.24, 0.85], [0.24, 0.85]],
+        tobillo: [[-0.26, 1.7], [0.26, 1.7]],
+        talon: [[-0.26, 1.74], [0.26, 1.74]],
+        pie: [[-0.38, 1.76], [0.38, 1.76]],
+      },
+      [],
+    ),
+  ),
+  /** Beber agua: de lado, la mano en la boca. Provisional hasta el rodaje. */
+  beber: respira(
+    construir(
+      'beber agua (provisional)',
+      'lado',
+      {
+        cabeza: { nariz: [-0.18, -1.38], oreja: [0, -1.4] },
+        hombro: [[0, -1]],
+        codo: [[-0.3, -0.72]],
+        muneca: [[-0.2, -1.28]],
+        cadera: [[0, 0]],
+        rodilla: [[-0.04, 0.85]],
+        tobillo: [[0, 1.7]],
+        talon: [[0.08, 1.76]],
+        pie: [[-0.22, 1.76]],
+      },
+      [],
+    ),
   ),
 }
 export type NombreProvisional = keyof typeof PROVISIONALES

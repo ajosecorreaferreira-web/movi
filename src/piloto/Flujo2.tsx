@@ -361,7 +361,7 @@ export function Senal() {
   return (
     <Movil
       cabecera={<Cabecera tiempo titulo="8:01 · JUNTO AL CARTEL" />}
-      pie={encontrados ? <Tecla variante="principal" onClick={() => navegar('/piloto/3/a-punto')}>Empezar el entreno</Tecla> : <Tecla onClick={() => navegar('/piloto/2/chat')}>Abrir el chat</Tecla>}
+      pie={encontrados ? <Tecla variante="principal" onClick={() => navegar('/piloto/3/empezamos')}>Empezar el entreno</Tecla> : <Tecla onClick={() => navegar('/piloto/2/chat')}>Abrir el chat</Tecla>}
     >
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, textAlign: 'center', paddingTop: 16 }}>
         <SenalEncuentro patron={encontrados ? PATRON_SENAL : null} titulo={encontrados ? 'Ana está aquí' : 'Estás aquí'} subtitulo={encontrados ? 'EL MISMO PATRÓN' : 'ESPERANDO A ANA'} diametro={210} />

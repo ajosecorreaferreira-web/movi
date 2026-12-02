@@ -1,7 +1,8 @@
 # conexion.md — La primera vez y la siguiente
 
-**Versión:** 0.12
+**Versión:** 0.13
 **Fecha:** 2026-12-02
+**Cambios 0.13 (revisión de José del flujo 3, 2 dic):** entrenar con Ana: «¿Empezamos?» con dos canales y cuenta atrás que arranca sola; tu muñeco solo y grande, con Ana en una línea; la voz cuenta y el descanso llega solo; descanso con postura y agua; cambio de ejercicio con cuenta atrás; pantalla nueva «Lo que te llevas» con lecturas de lo que ven los estudios (R37).
 **Cambios 0.12 (revisión de José, 2 dic):** la confianza, a elección. Mirar, grupos, clases y planes municipales, sin comprobación y sin DNI. Quien crea un plan en pareja elige «Solo con identidad comprobada» (encendido por defecto); la comprobación solo aparece al apuntarse a un plan que la pide. El sello solo en positivo. La vía sin biometría pasa a la recepción de un sitio Movi, nunca en un plan. Nuevas: «Proponer otra cosa» (solo en pareja, R33), «Plan hecho» (R34) y la nota técnica del borrado en Didit. Cambian R1, R16, R27, R31, R32, C2 y C5.
 **Cambios 0.12, flujo 2 (revisión de José, 2 dic, tarde):** retraso con «LLEGO TARDE»; sin respuesta, «AVISAR A ANA» a los 5 min y «¿Qué hacemos?» a los 10; entrenar por tu cuenta con el anillo de dos mitades (R35); después de un plantón, «¿Qué pasó?» en privado (R36); «Poco margen» solo si el plan pide identidad; «¿Otro día?» pasa a «Proponer otra cosa»; compartir la ubicación con un enlace a una web, sin instalar nada; pista escrita o grabada; punto exacto con foto y «MAPA». El sello «COMPROBADA» sustituye al texto «IDENTIDAD COMPROBADA».
 **Cambios 0.11 (decisiones de José, 29 y 30 nov):** fuera el selfie del registro. El registro es cuenta en un toque y nivel; en grupo, nada más. La identidad se comprueba solo para quedar en pareja, a solas, en un punto Movi: después de «ME APUNTO», con el sitio ya guardado, desde el móvil (DNI y vídeo selfie con un proveedor europeo) o en persona en un plan con alguien que organiza, antes de la quedada (nunca la otra persona de la pareja). Con menos de 12 h, solo desde el móvil y antes de guardar el sitio. Nadie del equipo ve imágenes. «IDENTIDAD COMPROBADA» sustituye a «FOTO VERIFICADA» en todo (R16, R27, R31, R32).
@@ -90,6 +91,26 @@ Después de «Identidad comprobada», o directo si el plan no la pedía. Arriba,
 4d. **Entrenar por tu cuenta (R35):** la misma sesión con tu variante. Al acabar, «Hecho. Tu parte cuenta.». La otra persona recibe «Ana entrenó hoy en la Dehesa y te guardó tu parte. Hazla cuando puedas, hasta el lunes» (3 días como máximo).
 4e. **Después de un plantón, en privado (R36):** «¿Qué pasó?» con «No vino», «Vino tarde» y «Al final no fui yo»; después, «INTENTARLO OTRO DÍA», «PREFIERO NO VOLVER A QUEDAR» (en silencio: dejáis de veros) y «Bloquear» a un toque.
 5. **Al terminar:** «Hemos terminado» manda el aviso de fin, apaga el enlace y avisa a tu persona de confianza de que todo fue bien («Se apaga tu ubicación y avisamos a quien elegiste de que todo fue bien.»). Después, «Después de entrenar».
+
+### Entrenar con Ana (flujo 3)
+
+1. **¿Empezamos?** Título «¿Empezamos?» y tecla «EMPEZAR» (fuera «A punto»). Dos canales grandes, «TÚ» y «ANA», cada uno con su LED, que se enciende cuando esa persona pulsa. Con los dos encendidos, el anillo de cuenta atrás 3-2-1 (una luz por segundo, R6 de Instrumento) y el entreno arranca solo. Se ve solo tu variante, con «CAMBIAR».
+2. **Durante el entreno** (calentar, serie, reto, estirar): tu muñeco, solo y grande (R22 de Instrumento). Ana va en una línea abajo, «ANA · A LA SILLA · A LA VEZ», con un LED que late con la voz. La tecla «VER LAS DOS» enseña los dos muñecos a quien lo quiera.
+3. **Descansos automáticos:** la voz cuenta las repeticiones al ritmo de la pose; al acabar la serie, pasa sola al descanso. «SERIE HECHA» se queda para terminar antes.
+4. **Descanso:** el muñeco en postura de descanso (de pie, manos en la cadera) respira una vez y se queda quieto (R23 de Instrumento). En uno de cada dos descansos, «BEBE UN POCO DE AGUA» con la postura de beber. Abajo, en mono, «SIGUIENTE · [EJERCICIO]».
+5. **Cambio de ejercicio** (el descanso entre ejercicios): cuenta atrás; el muñeco nuevo hace una repetición; al llegar a cero arranca solo. «YA» para empezar antes y «PAUSA». Fila «TU VARIANTE · [NOMBRE] ›», que abre «Tu variante». En el piloto, el ejercicio que llega tras la sentadilla es el reto (plancha chocando manos, «RODILLAS APOYADAS»), como anuncia la línea «SIGUIENTE» de la última serie.
+6. **Bien hecho** y después **«Lo que te llevas»** (R37). Arriba, lo medido: minutos, minutos a la vez con Ana, minutos al aire libre y el anillo de la semana (minutos de la semana sobre 150, la recomendación de la OMS). Debajo, «Lo que pasa dentro»: 2 lecturas, distintas cada vez según la sesión, cada una con su medidor de 8 LED (se enciende una vez, en menos de 5 s) y «¿De dónde sale?», que abre la fuente.
+7. **Terminar antes:** «Lo hecho cuenta: 18 minutos.», el anillo de la semana y 1 lectura.
+
+Lecturas y cuándo salen (en `src/piloto/lecturas.json`, con su texto, su condición y su fuente, para añadir más sin tocar código):
+
+| Lectura | Sale si | Fuente |
+|---|---|---|
+| «Endocannabinoides en marcha: la química del buen humor.» | 30 min o más a ritmo moderado | Siebers et al., 2021 |
+| «BDNF arriba: el abono de tus neuronas.» | cualquier sesión | metaanálisis de 2015, 29 estudios |
+| «Moveros a la vez une: acerca y hace aguantar más.» | en pareja o en grupo | Cohen et al., 2010; Tarr et al., 2016 |
+| «Cinco minutos al aire libre ya suben el ánimo.» | al aire libre | Barton y Pretty, 2010 |
+| «80 minutos a la semana: la dosis que los estudios ven buena para el ánimo después del parto.» | solo si el perfil lo dice | BJSM, 2025 |
 
 ### Después de entrenar (flujo 4)
 
@@ -299,6 +320,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 34. **R34 —** «Plan hecho» cierra el apuntarse en pareja: «Tú y Ana · día, hora», el punto exacto, la onda y los ejercicios, «VER LA SESIÓN» (tinta) y «AÑADIR AL CALENDARIO». El anillo se enciende una vez en menos de 5 s (R23 de Instrumento), queda fijo con movimiento reducido (R24) y el acorde es opcional (R10).
 35. **R35 —** Entrenar por tu cuenta, asíncrono. Si la otra persona no aparece, puedes hacer la misma sesión con tu variante; la otra persona tiene 3 días como máximo para hacer su parte. Un anillo compartido de dos mitades de LED: cada mitad se enciende cuando esa persona completa su parte y el anillo se cierra con las dos. Cifras: minutos, series y días seguidos; nunca calorías.
 36. **R36 —** Después de un plantón, todo es privado (R20; R18 de Instrumento): «¿Qué pasó?», «INTENTARLO OTRO DÍA», «PREFIERO NO VOLVER A QUEDAR» (silencioso: dejáis de veros) y «Bloquear» a un toque. Regla interna, nunca visible: con 2 plantones, solo planes de grupo durante 30 días.
+37. **R37 —** Lo que te llevas: lo medido arriba (minutos, minutos a la vez con la otra persona, al aire libre y la semana sobre 150, OMS) y, debajo, lo que ven los estudios, nunca lo que midamos en ti. Nunca calorías, nunca «has creado neuronas», nunca tono médico. Cada lectura enseña su fuente.
 
 ---
 

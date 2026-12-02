@@ -20,6 +20,12 @@ type Estado = {
   variante: string
   /** Número de serie en curso (flujo 3). */
   serie: number
+  /** Descansos hechos en la sesión: en uno de cada dos, «Bebe un poco de agua» (conexión v0.13). */
+  descansos: number
+  /** Sesiones terminadas: rota las lecturas de «Lo que te llevas» para que cambien cada vez (R37). */
+  sesiones: number
+  /** El perfil dice «después del parto»: sale su lectura (R37). Se marca en el panel de demo. */
+  posparto: boolean
   avisoEnviado: boolean
   comprobacion: Comprobacion
   /** Ya comprobada: una vez y para siempre. */
@@ -46,6 +52,9 @@ const INICIAL = {
   pista: 'Llevo una mochila amarilla',
   variante: 'CON PESO',
   serie: 2,
+  descansos: 0,
+  sesiones: 0,
+  posparto: false,
   avisoEnviado: false,
   comprobacion: 'aprobada' as Comprobacion,
   identidadComprobada: false,

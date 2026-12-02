@@ -20,7 +20,7 @@ Una PWA instalable que recorre las pantallas de Paper «Piloto 1» a «Piloto 4�
 |---|---|---|---|
 | 1 · Primera interacción | Cerca (los tres estados), selector de cuándo, plan en pareja y en grupo, ejercicio abierto, cuenta, nivel, Estás dentro (grupo); en pareja, si el plan la pide, Por qué se comprueba (Tu sitio está guardado), Por qué (4 pasos), consentimiento, Didit (4 pasos), identidad comprobada, dudas y en persona; Plan hecho; Proponer otra cosa, Te proponen otra cosa y Esta vez no puede; Proponer un plan | Selector con sonido, muñeco real, onda, presentación «Por qué» con el dedo y con clic | Google/Apple (la tecla da paso sin más) y la comprobación de identidad: nunca se abre la cámara ni se pide el DNI; el proveedor (`PROVEEDOR_IDENTIDAD`) se simula |
 | 2 · El encuentro | Tu próximo plan, chat, ¿otro día?, llamada de voz, el día antes, Ya voy, Al llegar, señal de encuentro, Ana no llega, Hemos terminado | Señal: patrón de luces, acorde y vibración (`navigator.vibrate`) | Los mensajes de Ana, su llegada y su ubicación (solo el «faltan N min») |
-| 3 · Entrenar con Ana | ¿A punto?, calentar, serie, descanso, cambio de ejercicio, variante, pausa, reto, estirar, Bien hecho, terminar antes | Muñeco en bucle con poses JSON, voz que cuenta (`speechSynthesis` en es-ES), onda con cabezal, temporizadores | Que Ana pulse «A punto» o «Serie hecha» |
+| 3 · Entrenar con Ana | ¿Empezamos?, calentar, serie, descanso, cambio de ejercicio, tu variante, pausa, reto, estirar, Bien hecho, Lo que te llevas, terminar antes | Muñeco en bucle con poses JSON, voz que cuenta (`speechSynthesis` en es-ES) y paso solo al descanso, cuenta atrás que arranca sola, onda con aguja, medidores LED | Que Ana pulse «Empezar»; las poses de descanso y de beber («POSE PROVISIONAL») |
 | 4 · Después de entrenar | ¿Repetirías?, encajasteis y sellos, pregunta de la ficha, Hecho, sí mutuo, sellos en Yo, quien organiza | Todo el recorrido | El sí de Ana y el total del grupo |
 
 **Panel de demo:** se abre tocando tres veces el logo o con `?demo`. Desde ahí se puede:
@@ -33,6 +33,8 @@ Una PWA instalable que recorre las pantallas de Paper «Piloto 1» a «Piloto 4�
 - elegir si el plan de Ana pide identidad comprobada (si no, «Me apunto» lleva directo a «Plan hecho»);
 - elegir qué contesta Ana a tu propuesta: «acepta» o «esta vez no»;
 - abrir «Poco margen» (menos de 12 h);
+- marcar en el perfil «después del parto» (activa su lectura en «Lo que te llevas»);
+- saltar al descanso con «Bebe un poco de agua» (`/piloto/3/descanso?agua`) y a «Lo que te llevas»;
 - reiniciar.
 
 Las teclas que aún no tienen pantalla en Paper («Grabar mi saludo», el enlace «Algo no fue bien» del flujo 4) no se enseñan en el piloto. El saludo de «Proponer otra cosa» se simula: cuenta hasta 20 s sin abrir el micrófono.

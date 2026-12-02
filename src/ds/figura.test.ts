@@ -105,12 +105,14 @@ describe('figura de luces · poses en formato 2', () => {
   })
 
   it('en naranja, como mucho 3 juntas y nunca las de contrapeso (R16)', () => {
-    const todas: Pose[] = [lado, frente, ...Object.values(PROVISIONALES)]
-    for (const p of todas) {
+    // Descanso y beber agua no enseñan un ejercicio: van sin articulación clave (conexión v0.13).
+    const { descanso, beber, ...ejercicios } = PROVISIONALES
+    for (const p of [lado, frente, ...Object.values(ejercicios)] as Pose[]) {
       const c = preparar(p).clave
       expect(c.length).toBeGreaterThan(0)
       expect(c.length).toBeLessThanOrEqual(MAX_CLAVE)
     }
+    for (const p of [descanso, beber]) expect(preparar(p).clave).toHaveLength(0)
     // Sentadilla: de lado, cadera y rodilla cercanas; de frente, las dos rodillas. Nunca hombros ni brazos (contrapeso).
     const c = lado.ladoCercano!
     expect(preparar(lado).clave).toEqual([23 + c, 25 + c])

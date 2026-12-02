@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  AnilloCompartido, AnilloCuenta, AnilloFin, Campo, FiguraLuces, FilaEjercicio, Interruptor, Led, Navegacion, Onda, Pantalla, Pestanas,
+  AnilloCompartido, AnilloCuenta, AnilloFin, AnilloSemana, Campo, FiguraLuces, FilaEjercicio, Interruptor, Led, MedidorLed, Navegacion, Onda, Pantalla, Pestanas,
   POSES, Reputacion, Sello, SelloComprobada, SelloElegible, SELLOS, SelectorCuando, SenalEncuentro, suena, TarjetaEjercicio, TarjetaPlan, Tecla, TeclaSeleccion,
   useMovimientoReducido, useSonido, type Cuando, type Destino, type NombreSello, type Tramo,
 } from '@/ds'
@@ -64,6 +64,7 @@ export default function DS() {
   const [corre, setCorre] = useState(false)
   const [eleccion, setEleccion] = useState('HORA')
   const [mitades, setMitades] = useState<[boolean, boolean]>([true, false])
+  const [repMedidor, setRepMedidor] = useState(0)
 
   useEffect(() => {
     if (!corre) return
@@ -326,6 +327,27 @@ export default function DS() {
               </div>
             </div>
           </Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="medidor-led" titulo="Medidor LED" codigo="C · MEDIDOR LED · 8 LUCES CUADRADAS · 8 PX · HUECO 4" nota="Acompaña cada lectura de «Lo que te llevas» (R37 de conexión). Se enciende una sola vez, de izquierda a derecha, en menos de 5 s (R23), y se queda quieto; con movimiento reducido aparece ya en su nivel (R24). Ilustra lo que ven los estudios, nunca una medida tuya: no lleva cifra.">
+        <Rejilla min={180}>
+          {[0, 3, 6, 8].map((n) => (
+            <Estado key={`${n}-${repMedidor}`} nombre={`${n} DE 8`}>
+              <MedidorLed nivel={n} etiqueta={`Ejemplo ${n} de 8`} />
+            </Estado>
+          ))}
+        </Rejilla>
+        <div className="teclas-fila"><Tecla icono="play" onClick={() => setRepMedidor((r) => r + 1)}>Otra vez</Tecla></div>
+      </Seccion>
+
+      <Seccion id="anillo-semana" titulo="Anillo de la semana" codigo="C · ANILLO · MINUTOS DE LA SEMANA SOBRE 150 · AZUL TIEMPO (R17)" nota="40 luces en azul: los minutos de la semana sobre los 150 que recomienda la OMS. Se llena del todo y no pasa de ahí.">
+        <Rejilla min={180}>
+          {[18, 105, 150].map((m) => (
+            <Estado key={m} nombre={`${m} / 150`}>
+              <div style={{ display: 'flex', justifyContent: 'center' }}><AnilloSemana minutos={m} /></div>
+            </Estado>
+          ))}
         </Rejilla>
       </Seccion>
 

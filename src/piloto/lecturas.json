@@ -1,0 +1,40 @@
+{
+  "nota": "Lecturas de «Lo que te llevas» (conexión v0.13, R37). Lo que ven los estudios, nunca lo que medimos en ti. Nunca calorías, nunca «has creado neuronas», nunca tono médico. Para añadir una, añade un objeto: texto, nivel (de 0 a 8), condición y fuente. La URL abre la búsqueda de la fuente en PubMed hasta tener el DOI comprobado.",
+  "lecturas": [
+    {
+      "id": "endocannabinoides",
+      "texto": "Endocannabinoides en marcha: la química del buen humor.",
+      "nivel": 6,
+      "condicion": { "minutosMin": 30, "ritmo": "moderado" },
+      "fuente": { "cita": "Siebers et al., 2021", "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Siebers+2021+exercise+endocannabinoid+euphoria" }
+    },
+    {
+      "id": "bdnf",
+      "texto": "BDNF arriba: el abono de tus neuronas.",
+      "nivel": 5,
+      "condicion": {},
+      "fuente": { "cita": "Metaanálisis de 2015, 29 estudios", "url": "https://pubmed.ncbi.nlm.nih.gov/?term=BDNF+exercise+meta-analysis+2015" }
+    },
+    {
+      "id": "a-la-vez",
+      "texto": "Moveros a la vez une: acerca y hace aguantar más.",
+      "nivel": 7,
+      "condicion": { "acompanado": true },
+      "fuente": { "cita": "Cohen et al., 2010; Tarr et al., 2016", "url": "https://pubmed.ncbi.nlm.nih.gov/?term=synchrony+exercise+bonding+Cohen+2010+Tarr+2016" }
+    },
+    {
+      "id": "aire-libre",
+      "texto": "Cinco minutos al aire libre ya suben el ánimo.",
+      "nivel": 8,
+      "condicion": { "aireLibre": true },
+      "fuente": { "cita": "Barton y Pretty, 2010", "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Barton+Pretty+2010+green+exercise+dose" }
+    },
+    {
+      "id": "posparto",
+      "texto": "80 minutos a la semana: la dosis que los estudios ven buena para el ánimo después del parto.",
+      "nivel": 6,
+      "condicion": { "perfil": "posparto" },
+      "fuente": { "cita": "British Journal of Sports Medicine, 2025", "url": "https://pubmed.ncbi.nlm.nih.gov/?term=postpartum+depression+exercise+80+minutes+British+Journal+of+Sports+Medicine+2025" }
+    }
+  ]
+}

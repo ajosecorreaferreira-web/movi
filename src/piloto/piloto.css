@@ -100,4 +100,32 @@
   .demo-rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .demo-rejilla .tecla { font-size: 10px; letter-spacing: 0.06em; padding: 0 10px; }
   .demo-boton { position: fixed; top: 42%; left: 8px; bottom: auto; z-index: 40; width: auto; height: 44px; padding: 0 10px; }
+
+  /* Flujo 3 (conexión v0.13): la pantalla negra baja hasta las teclas en todas las vistas, a la misma altura. */
+  .pantalla-entreno { flex: 1 1 auto; justify-content: space-between; min-height: 0; }
+  .pantalla-entreno-arriba { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .pantalla-entreno-figura { display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
+  .pantalla-entreno-abajo { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid var(--color-luz-apagada-pantalla); }
+  .fila-ana { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .fila-ana .eti { color: var(--color-pantalla-texto-2); white-space: nowrap; letter-spacing: 0; }
+  .tecla-pantalla { height: 44px; padding: 0 8px; flex-shrink: 0; background: transparent; color: var(--color-pantalla-texto); border: 1px solid var(--color-luz-apagada-pantalla); border-radius: var(--radio-tecla); font-family: var(--font-mono); font-weight: 500; font-size: 10px; letter-spacing: 0.06em; cursor: pointer; white-space: nowrap; }
+  .tecla-pantalla[aria-pressed="true"] { border-color: var(--color-pantalla-texto-3); }
+  /* El LED de Ana late con la voz: un destello corto por repetición. Con movimiento reducido, fijo (R24). */
+  .late > .led { animation: latido var(--duracion-interruptor) ease-out; }
+  @keyframes latido { from { opacity: 0.3; transform: scale(1.4); } to { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .late > .led { animation: none; } }
+  .fila-variante { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); color: var(--color-tinta); font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.08em; cursor: pointer; text-align: left; }
+  .fila-variante:focus-visible { outline: 2px solid var(--color-tinta); }
+  .fila-variante .eti-3 { color: var(--color-tinta-2); }
+  .canales { display: flex; gap: 10px; }
+  .canal { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 12px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+  .medido { display: flex; gap: 10px; }
+  .medido > div { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .semana { display: flex; align-items: center; gap: 14px; padding-top: 12px; border-top: 1px solid var(--color-linea); }
+  .lectura { display: flex; flex-direction: column; gap: 4px; }
+  .lectura + .lectura { padding-top: 10px; border-top: 1px solid var(--color-linea); }
+  .lectura-texto { font-family: var(--font-display); font-size: 16px; line-height: 23px; color: var(--color-tinta); margin: 0; }
+  .lectura-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .de-donde { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--color-tinta-2); text-decoration: none; }
+  .de-donde:focus-visible { outline: 2px solid var(--color-tinta); }
 }

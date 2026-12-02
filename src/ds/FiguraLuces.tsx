@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { encuadrar, ESCALA_JUNTA, figura, posicionEn, posicionParcial, SEPARACION, type Encuadre, type Modo, type Pose } from './figura'
+import { alturaDePie, ASIENTO, encuadrar, ESCALA_JUNTA, figura, fotogramaAlPorcentaje, posicionEn, posicionParcial, SEPARACION, type Encuadre, type Modo, type Pose } from './figura'
 import { token, useMovimientoReducido } from './movimiento'
 
 export type FiguraProps = {
@@ -70,6 +70,8 @@ export function FiguraLuces({
   const sep = separacion / escala
   const r = radio ?? Math.max(0.9, sep * 0.3)
   const modoReal: Modo = reducido || fotograma !== undefined ? 'quieta' : modo
+  const altoDePie = useMemo(() => alturaDePie(pose), [pose])
+  const sillaX = useMemo(() => (silla ? figura(pose, fotogramaAlPorcentaje(pose, profundidad ?? 0.55), e, 1, espejo).cadera[0] : 0), [silla, pose, e, espejo, profundidad])
 
   useEffect(() => {
     const cv = lienzo.current
@@ -105,8 +107,10 @@ export function FiguraLuces({
         for (let i = 0; i <= n; i++) disco(ancho * 0.08 + (ancho * 0.84 * i) / n, e.suelo, r * 0.55)
       }
       if (silla) {
-        const [hx, hy] = f.cadera
-        const y = hy + 0.16 * e.esc
+        // La silla, anclada al suelo y a escala del mundo (Instrumento v0.19): el asiento a un 26 % de la altura
+        // de pie y quieto durante toda la animación; x, la de la cadera en el fotograma de «a la silla».
+        const hx = sillaX
+        const y = e.suelo - ASIENTO * altoDePie * e.esc
         const x0 = hx + (espejo ? 0.12 : -0.12) * e.esc
         const x1 = hx + (espejo ? -0.45 : 0.45) * e.esc
         const linea = (ax: number, ay: number, bx: number, by: number) => {
@@ -146,7 +150,7 @@ export function FiguraLuces({
     dibujar(modoReal === 'bucle' ? 0 : pose.fotogramaClave)
     raf = requestAnimationFrame(bucle)
     return () => cancelAnimationFrame(raf)
-  }, [pose, e, escala, sep, r, ancho, alto, modoReal, fotograma, velocidad, pausada, apagada, tenue, sinClave, malla, suelo, silla, espejo, repeticion, profundidad])
+  }, [pose, e, escala, sep, r, ancho, alto, modoReal, fotograma, velocidad, pausada, apagada, tenue, sinClave, malla, suelo, silla, espejo, repeticion, profundidad, sillaX, altoDePie])
 
   return <canvas ref={lienzo} role="img" aria-label={etiqueta ?? `Figura: ${pose.ejercicio}`} style={{ width: ancho, height: alto, display: 'block' }} />
 }

@@ -12,6 +12,7 @@ export function Anillo({
   superficie = 'aluminio',
   encendida,
   naranja = [],
+  tiempo = false,
   children,
   etiqueta,
 }: {
@@ -23,12 +24,14 @@ export function Anillo({
   encendida: (i: number) => boolean
   /** Índices en naranja (el «ahora» o el patrón de la señal). */
   naranja?: number[]
+  /** Luces encendidas en azul: el anillo cuenta tiempo (R17 de Instrumento). */
+  tiempo?: boolean
   children?: ReactNode
   etiqueta: string
 }) {
   const rl = radioLuz ?? Math.max(2, diametro / 64)
   const R = diametro / 2 - rl * 2
-  const on = superficie === 'pantalla' ? 'var(--color-pantalla-texto)' : 'var(--color-tinta)'
+  const on = tiempo ? 'var(--color-tiempo)' : superficie === 'pantalla' ? 'var(--color-pantalla-texto)' : 'var(--color-tinta)'
   const off = superficie === 'pantalla' ? 'var(--color-luz-apagada-pantalla)' : 'var(--color-linea)'
   return (
     <div className="anillo" style={{ width: diametro, height: diametro }} role="img" aria-label={etiqueta}>
@@ -103,6 +106,20 @@ export function AnilloCompartido({ tu, otra, nombre, diametro = 180 }: { tu: boo
     >
       <span className="eti eti-10 eti-3">TÚ · {nombre.toUpperCase()}</span>
       <span className="cifra" style={{ fontSize: 50 }}>{hechas}/2</span>
+    </Anillo>
+  )
+}
+
+/**
+ * Anillo de la semana (conexión v0.13, R37): minutos de la semana sobre los 150 que recomienda la OMS.
+ * 40 luces en azul, porque cuenta tiempo (R17 de Instrumento); se llena del todo y no pasa de ahí.
+ */
+export function AnilloSemana({ minutos, meta = 150, diametro = 96 }: { minutos: number; meta?: number; diametro?: number }) {
+  const enc = Math.min(40, Math.round((minutos / meta) * 40))
+  return (
+    <Anillo luces={40} diametro={diametro} radioLuz={2.6} tiempo encendida={(i) => i < enc} etiqueta={`${minutos} de ${meta} minutos esta semana`}>
+      <span className="cifra" style={{ fontSize: 28, lineHeight: '28px' }}>{minutos}</span>
+      <span className="eti eti-10 eti-3">/ {meta}</span>
     </Anillo>
   )
 }

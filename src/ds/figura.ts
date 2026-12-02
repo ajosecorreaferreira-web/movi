@@ -101,24 +101,14 @@ export function preparar(pose: Pose): Preparada {
     }
     return g
   })
-  // Cabeza: las preprocesadas la traen; a las provisionales se les pone desde el hombro, en la dirección
-  // del tronco, a un cuello de al menos 0,34 torsos (como prepara() en muneco-fluido.html).
-  const cabeza0 =
-    pose.cabeza?.map((c) => [c[0], c[1]] as Punto) ??
-    F.map((f) => {
-      const h = lado ? f[I.hombro[cerca]] : medio(f, 11, 12)
-      const c = lado ? f[I.cad[cerca]] : medio(f, 23, 24)
-      const centro: Punto = [(f[0][0] + f[7][0] + f[8][0]) / 3, (f[0][1] + f[7][1] + f[8][1]) / 3]
-      const cuello = Math.max(0.34, dist(h, centro))
-      const d = dist(h, c) || 1
-      return [h[0] + ((h[0] - c[0]) / d) * cuello, h[1] + ((h[1] - c[1]) / d) * cuello] as Punto
-    })
-  // Separación de la cabeza: la cabeza se aleja del hombro, en su misma dirección, hasta dejar sitio al cuello.
-  const cabeza = cabeza0.map((c, i) => {
-    const h = hombroDe(F[i], lado, cerca)
-    const d = dist(h, c) || 1
-    const largo = Math.max(d, CUELLO + RADIO_CABEZA)
-    return [h[0] + ((c[0] - h[0]) / d) * largo, h[1] + ((c[1] - h[1]) / d) * largo] as Punto
+  // La cabeza, en la prolongación del tronco y mirando al frente (Instrumento v0.19): no sigue a la nariz de la
+  // grabación. Sale del hombro en la dirección cadera → hombro, dejando sitio al cuello de 2 luces.
+  const cabeza = F.map((f) => {
+    const h = hombroDe(f, lado, cerca)
+    const k = lado ? f[I.cad[cerca]] : medio(f, 23, 24)
+    const d = dist(h, k) || 1
+    const largo = CUELLO + RADIO_CABEZA
+    return [h[0] + ((h[0] - k[0]) / d) * largo, h[1] + ((h[1] - k[1]) / d) * largo] as Punto
   })
   let huesos = pose.huesos
   if (!huesos) {
@@ -240,8 +230,22 @@ export const CUERPO_TARJETA = { alto: 3.8, ancho: 3.7 }
 
 /** Caja de la pose clave (huesos y cabeza), en torsos. */
 export function cajaClave(pose: Pose): { x0: number; x1: number; y0: number; y1: number } {
+  return cajaFotograma(pose, pose.fotogramaClave)
+}
+
+/** Altura del cuerpo de pie (el primer fotograma), en torsos: la escala del mundo para los objetos. */
+export function alturaDePie(pose: Pose): number {
+  const c = cajaFotograma(pose, 0)
+  return c.y1 - c.y0
+}
+
+/** Lo alto que queda el asiento de una silla: un 26 % de la altura de pie (Instrumento v0.19). */
+export const ASIENTO = 0.26
+
+/** Caja de un fotograma (huesos y cabeza), en torsos. */
+export function cajaFotograma(pose: Pose, fotograma: number): { x0: number; x1: number; y0: number; y1: number } {
   const P = preparar(pose)
-  const k = Math.min(pose.fotogramaClave, P.F.length - 1)
+  const k = Math.min(Math.max(0, Math.round(fotograma)), P.F.length - 1)
   const f = P.F[k]
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
   for (const [a, b] of P.huesos) {

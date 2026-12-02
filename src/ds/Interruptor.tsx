@@ -37,7 +37,7 @@ export function Interruptor({
               onCambio(o)
             }}
           >
-            {elegida && <Led color="gente" />}
+            {elegida ? <Led color="gente" tam={compacto ? 9 : 5} /> : !compacto && <span aria-hidden className="led led-5 led-hueco" />}
             {o.toUpperCase()}
           </button>
         )
