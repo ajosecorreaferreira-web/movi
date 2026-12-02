@@ -8,7 +8,10 @@
 export type Punto = readonly [number, number]
 export type Pose = {
   ejercicio: string
+  /** Desde dónde se grabó esta pose. */
   vista: 'lado' | 'frente'
+  /** La vista con la que se abre el ejercicio (Instrumento v0.17). El muñeco nunca cambia de vista solo. */
+  vistaPrincipal?: 'lado' | 'frente'
   fps: number
   duracionMs: number
   fotogramaClave: number
@@ -43,6 +46,16 @@ export const PIE = 0.55
 /** Torsos entre dos luces (la misma que en tools/poses/preprocesar.py). */
 export const SEPARACION = 0.17
 
+/** Radio de la cabeza, en torsos. */
+export const RADIO_CABEZA = 0.19
+
+/**
+ * Cuello: 2 luces del mismo tamaño que las del cuerpo, nunca naranjas (Figura de luces, Instrumento v0.17).
+ * Del hombro al borde de la cabeza hay al menos este largo: las 2 luces y el hueco de una luz antes de la cabeza.
+ */
+export const CUELLO = 0.4
+export const LUCES_CUELLO = 2
+
 const I = { hombro: [11, 12], codo: [13, 14], mun: [15, 16], cad: [23, 24], rod: [25, 26], tob: [27, 28], talon: [29, 30], pie: [31, 32] } as const
 
 /** Lo que hace falta para dibujar, calculado una vez por pose. */
@@ -62,6 +75,11 @@ const cache = new WeakMap<Pose, Preparada>()
 const medio = (f: readonly Punto[], a: number, b: number): Punto => [(f[a][0] + f[b][0]) / 2, (f[a][1] + f[b][1]) / 2]
 const mediana = (v: number[]) => [...v].sort((x, y) => x - y)[Math.floor(v.length / 2)]
 const dist = (a: Punto, b: Punto) => Math.hypot(a[0] - b[0], a[1] - b[1])
+
+/** De dónde sale el cuello: el hombro cercano de lado; el centro de los hombros de frente. */
+function hombroDe(f: readonly Punto[], lado: boolean, cerca: 0 | 1): Punto {
+  return lado ? f[I.hombro[cerca]] : medio(f, 11, 12)
+}
 
 function punto(f: readonly Punto[], j: number): Punto {
   return j === 33 ? medio(f, 11, 12) : j === 34 ? medio(f, 23, 24) : f[j]
@@ -85,7 +103,7 @@ export function preparar(pose: Pose): Preparada {
   })
   // Cabeza: las preprocesadas la traen; a las provisionales se les pone desde el hombro, en la dirección
   // del tronco, a un cuello de al menos 0,34 torsos (como prepara() en muneco-fluido.html).
-  const cabeza =
+  const cabeza0 =
     pose.cabeza?.map((c) => [c[0], c[1]] as Punto) ??
     F.map((f) => {
       const h = lado ? f[I.hombro[cerca]] : medio(f, 11, 12)
@@ -95,6 +113,13 @@ export function preparar(pose: Pose): Preparada {
       const d = dist(h, c) || 1
       return [h[0] + ((h[0] - c[0]) / d) * cuello, h[1] + ((h[1] - c[1]) / d) * cuello] as Punto
     })
+  // Separación de la cabeza: la cabeza se aleja del hombro, en su misma dirección, hasta dejar sitio al cuello.
+  const cabeza = cabeza0.map((c, i) => {
+    const h = hombroDe(F[i], lado, cerca)
+    const d = dist(h, c) || 1
+    const largo = Math.max(d, CUELLO + RADIO_CABEZA)
+    return [h[0] + ((c[0] - h[0]) / d) * largo, h[1] + ((c[1] - h[1]) / d) * largo] as Punto
+  })
   let huesos = pose.huesos
   if (!huesos) {
     const pares: [number, number][] = []
@@ -224,7 +249,12 @@ export function figura(pose: Pose, x: number, e: Encuadre, escala = 1, espejo = 
   }
   const juntas = P.juntas.map((j) => px(punto(g, j)))
   const clave = P.clave.map((j) => px(punto(g, j)))
-  const c = px(cabeza), r = 0.19 * e.esc
+  const c = px(cabeza), r = RADIO_CABEZA * e.esc
+  // Cuello: 2 luces entre el hombro y el borde de la cabeza, repartidas en tres tramos (queda el hueco de una luz).
+  const h = px(hombroDe(g, P.lado, P.cerca))
+  const dc = dist(h, c) || 1
+  const borde: Punto = [c[0] - ((c[0] - h[0]) / dc) * r, c[1] - ((c[1] - h[1]) / dc) * r]
+  for (let k = 1; k <= LUCES_CUELLO; k++) luces.push([h[0] + ((borde[0] - h[0]) * k) / (LUCES_CUELLO + 1), h[1] + ((borde[1] - h[1]) * k) / (LUCES_CUELLO + 1)])
   const nc = Math.max(6, Math.round(10 * Math.min(1, escala * 1.2)))
   const anillo: Punto[] = Array.from({ length: nc }, (_, k) => [c[0] + r * Math.cos((k * 2 * Math.PI) / nc), c[1] + r * Math.sin((k * 2 * Math.PI) / nc)] as Punto)
   const cadera = px(P.lado ? g[I.cad[P.cerca]] : medio(g, 23, 24))

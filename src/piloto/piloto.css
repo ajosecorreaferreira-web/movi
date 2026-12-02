@@ -15,6 +15,16 @@
 
   .modulo { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
   .modulo-fila { display: flex; align-items: center; gap: 10px; }
+  .quien-va { padding: 16px; gap: 14px; }
+  /* Proponer otra cosa y la propuesta que recibes (R33 de conexión). */
+  .tecla-cambio { padding: 0 8px; gap: 6px; font-size: 10px; letter-spacing: 0.02em; white-space: nowrap; }
+  .saludo-opcional { display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--color-linea); }
+  .saludo-grabar { width: 44px; flex: 0 0 44px; height: 44px; padding: 0; }
+  .saludo-grabar .rec { width: 12px; height: 12px; border-radius: 50%; background: var(--color-gente); }
+  .saludo-grabar .rec.parar { border-radius: 0; background: var(--color-tinta); }
+  .antes-despues { padding: 16px; gap: 12px; }
+  .antes-despues .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .despues-tiempo { padding: 6px 12px; border-radius: var(--radio-tecla); background: var(--color-tiempo); color: var(--color-sobre-tiempo); font-size: 40px; line-height: 44px; font-weight: 200; letter-spacing: -0.02em; }
   .punto-exacto { display: flex; overflow: clip; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
   .punto-exacto .foto { width: 96px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--color-pista); color: var(--color-tinta-3); }
   .punto-exacto.grande { flex-direction: column; }
@@ -45,6 +55,15 @@
   .lineas > div + div { border-top: 1px solid var(--color-linea); }
   .lineas svg { flex-shrink: 0; }
   .por-que-pantalla { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 300px; padding: 40px 12px 28px; touch-action: pan-y; }
+  .didit-pantalla { min-height: 240px; padding: 24px 12px 20px; }
+  .sellos-didit { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding-bottom: 8px; color: var(--color-tinta-3); font-family: var(--font-mono); font-weight: 500; font-size: 10px; line-height: 15px; letter-spacing: 0.04em; }
+  .sellos-didit svg { flex-shrink: 0; margin-top: 1px; }
+  /* Saludo: fila a todo el ancho, play de 44 × 44, una línea fina y la duración en mono (revisión del 2 dic). */
+  .saludo-fila { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0 0; border: 0; border-top: 1px solid var(--color-linea); background: none; cursor: pointer; text-align: left; color: var(--color-tinta); }
+  .saludo-fila:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  .saludo-fila .play { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--color-aluminio); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); box-shadow: var(--sombra-tecla); }
+  .saludo-fila .linea { flex: 1; height: 1px; background: var(--color-tinta); position: relative; }
+  .saludo-fila .linea > span { position: absolute; left: 0; top: -1px; height: 3px; background: var(--color-gente); }
   .tecla-texto-cabecera { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; cursor: pointer; color: var(--color-tinta-2); border-radius: var(--radio-tecla); }
   .por-que-columna { width: 104px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .sello-pantalla { display: inline-flex; align-items: center; gap: 5px; padding: 3px 6px; white-space: nowrap; border: 1px dashed var(--color-pantalla-apagado); border-radius: var(--radio-tecla); font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.06em; color: var(--color-pantalla-texto-3); }

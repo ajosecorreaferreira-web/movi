@@ -1,20 +1,18 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Check, EyeOff, IdCard, Sun, User, X } from 'lucide-react'
-import { FiguraLuces, Led, Pantalla, POSES, suena, Tecla, useMovimientoReducido } from '@/ds'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Check, EyeOff, IdCard, Lock, MapPin, Sun, User, X } from 'lucide-react'
+import { FilaEjercicio, FiguraLuces, Led, Onda, Pantalla, POSES, suena, Tecla, useMovimientoReducido } from '@/ds'
 import { PROVEEDOR_IDENTIDAD, DIAS_BORRADO } from '@/lib/identidad'
 import { MARCA } from '@/lib/marca'
 import { usePiloto } from './estado'
-import { PLANES } from './datos'
+import { EJERCICIOS_PAREJA, ENTRENO_PAREJA } from './datos'
 import { calendario } from './calendario'
 import { AnilloEncendido, Cabecera, Etiqueta, Movil, PuntoExacto, Texto, Titulo } from './ui'
 
 /**
- * Comprobar la identidad, solo en pareja (specs/conexion/spec.md v0.11, R16, R27, R31, R32).
+ * Comprobar la identidad, solo si el plan la pide (specs/conexion/spec.md v0.12, R16, R27, R31, R32, R34).
  * Todo simulado: nunca se abre la cámara ni se pide el DNI. El resultado se elige en el panel de demo.
  */
-
-const caminata = PLANES.find((p) => p.id === 'caminata')!
 
 /** Plazo: 12 h antes de la quedada del viernes a las 8:00 (R27 de conexión). */
 const PLAZO = 'HASTA EL JUE · 20:00'
@@ -43,7 +41,7 @@ function Lineas({ filas }: { filas: [ReactNode, string][] }) {
 
 const ICONO = { size: 20, strokeWidth: 1.5, 'aria-hidden': true } as const
 
-/** Tu sitio está guardado: el último paso, comprobar que eres tú (paso 1 de «Comprobar la identidad»). */
+/** 08 · Por qué se comprueba (tu sitio está guardado): el último paso, comprobar que eres tú, porque el plan lo pide. */
 export function Sitio() {
   const navegar = useNavigate()
   return (
@@ -57,13 +55,14 @@ export function Sitio() {
       }
     >
       <Etiqueta led="gente">TU SITIO ESTÁ GUARDADO</Etiqueta>
-      <Titulo>Tienes tu sitio el viernes a las 8:00 con Ana.</Titulo>
-      <Texto>Último paso: comprobar que eres tú. Ana ya lo ha hecho.</Texto>
+      <Titulo>Una vez, y para todos tus planes</Titulo>
+      <Texto>Ana ha pedido quedar con personas con identidad comprobada. Es lo que querría cualquiera antes de quedar a solas con alguien.</Texto>
       <Lineas
         filas={[
-          [<IdCard key="i" {...ICONO} />, '1 minuto con tu DNI y un vídeo selfie'],
-          [<EyeOff key="e" {...ICONO} />, `Ni ${MARCA} ni Ana ven tu DNI ni tu cara`],
-          [<Check key="c" {...ICONO} />, 'Ana solo ve: Identidad comprobada'],
+          [<IdCard key="i" {...ICONO} />, 'Lo haces una sola vez.'],
+          [<EyeOff key="e" {...ICONO} />, `Ni Ana ni ${MARCA} ven tu DNI ni tu cara: solo el sello.`],
+          [<Lock key="c" {...ICONO} />, `Lo comprueba ${PROVEEDOR_IDENTIDAD}, en la UE, y se borra en ${DIAS_BORRADO} días.`],
+          [<Sun key="s" {...ICONO} />, 'Comprobar no lo garantiza todo. Por eso la primera vez es de día y en un sitio con gente.'],
         ]}
       />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
@@ -166,8 +165,8 @@ function pasos(sinPlan: boolean): Paso[] {
       dibujo: <DosFiguras sinPlan={sinPlan} />,
       titulo: sinPlan ? 'Ana ha comprobado su identidad' : 'Ana ya ha comprobado su identidad',
       texto: sinPlan
-        ? 'En los planes a solas, todo el mundo comprueba quién es. Así sabes con quién quedas. Si algún día quedas a solas, te llevará 1 minuto.'
-        : 'Cuando quedáis a solas, todo el mundo comprueba quién es. Así sabes con quién quedas, y Ana también. Ahora te toca a ti.',
+        ? 'Quien crea un plan a solas puede pedirla. Así sabes con quién quedas. Si algún día te la piden, te llevará 1 minuto.'
+        : 'Ana ha pedido quedar con personas con identidad comprobada. Así sabes con quién quedas, y Ana también. Ahora te toca a ti.',
     },
     {
       dibujo: (
@@ -180,7 +179,7 @@ function pasos(sinPlan: boolean): Paso[] {
         </>
       ),
       titulo: '1 minuto, desde el móvil',
-      texto: 'Una foto de tu DNI y un vídeo selfie de unos segundos. Si lo prefieres, puedes hacerlo en persona con quien organiza.',
+      texto: `Una foto de tu DNI y un vídeo selfie de unos segundos. Si lo prefieres, puedes hacerlo en persona, en la recepción de un sitio ${MARCA}.`,
     },
     {
       dibujo: (
@@ -281,7 +280,7 @@ export function Consentimiento() {
       pie={
         <>
           <Tecla onClick={() => navegar('/piloto/1/en-persona')}>Prefiero hacerlo en persona</Tecla>
-          <Tecla variante="principal" disabled={!acepto} onClick={() => navegar('/piloto/1/comprobando')}>Empezar</Tecla>
+          <Tecla variante="principal" disabled={!acepto} onClick={() => navegar('/piloto/1/didit/1')}>Empezar</Tecla>
         </>
       }
     >
@@ -302,6 +301,7 @@ export function Consentimiento() {
           <a href="/privacidad" style={{ color: 'var(--color-tinta)', textDecoration: 'underline' }}>Política de privacidad</a>
         </span>
       </label>
+      <SellosDidit />
     </Movil>
   )
 }
@@ -328,11 +328,6 @@ export function Comprobando() {
     } else navegar(comprobacion === 'dudas' ? '/piloto/1/dudas' : '/piloto/1/en-persona', { replace: true })
   }, [s, navegar])
   const encendidas = reducido ? 45 : Math.round(15 + (s / DURACION_COMPROBANDO) * 45)
-  const filas: [string, string, 'tinta' | 'gente'][] = [
-    ['Foto del DNI', 'HECHO', 'tinta'],
-    ['Vídeo selfie', 'HECHO', 'tinta'],
-    ['Comparar tu cara con tu DNI', 'AHORA', 'gente'],
-  ]
   return (
     <Movil cabecera={<Cabecera menu={false} titulo="COMPROBAR QUE ERES TÚ" />}>
       <Pantalla className="por-que-pantalla">
@@ -342,39 +337,66 @@ export function Comprobando() {
         </svg>
         <Leyenda tiempo>COMPROBANDO · 0:{String(Math.max(0, 45 - s * 11)).padStart(2, '0')}</Leyenda>
       </Pantalla>
-      <span className="eti eti-10 eti-3">EN LA DEMO, SIMULADO</span>
+      <span className="eti eti-10 eti-3">PASO 4 DE 4 · EN LA DEMO, SIMULADO</span>
       <Titulo>Comprobando…</Titulo>
       <Texto>Suele tardar menos de un minuto. Si sales, te avisamos cuando esté.</Texto>
-      <div className="lineas">
-        {filas.map(([t, e, c]) => (
-          <div key={t}>
-            {c === 'gente' ? <Led color="gente" tam={7} /> : <span aria-hidden style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--color-tinta)', flexShrink: 0 }} />}
-            <span style={{ flex: 1 }}>{t}</span>
-            <span className="eti eti-10 eti-3">{e}</span>
-          </div>
-        ))}
+      <PasosDidit actual={4} />
+      <SellosDidit />
+    </Movil>
+  )
+}
+
+/** 12 · Identidad comprobada: sola, sin más contenido. El anillo entero y el acorde; CONTINUAR lleva a «Plan hecho» (R34). */
+export function Comprobada() {
+  const navegar = useNavigate()
+  return (
+    <Movil cabecera={<Cabecera menu={false} titulo="" />} pie={<Tecla variante="principal" onClick={() => navegar('/piloto/1/plan-hecho')}>Continuar</Tecla>}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center', marginBlock: 'auto' }}>
+        <AnilloEncendido etiqueta="Identidad comprobada">
+          <span className="eti eti-10 eti-3">IDENTIDAD</span>
+          <Check size={44} strokeWidth={1.5} aria-hidden />
+        </AnilloEncendido>
+        <Titulo>Ya está.</Titulo>
+        <Texto>Tu identidad está comprobada. Una vez, y para todos tus planes.</Texto>
       </div>
     </Movil>
   )
 }
 
-/** Identidad comprobada: el anillo entero y el acorde. «Ya está. Nos vemos el viernes.» */
-export function Comprobada() {
-  const pocoMargen = usePiloto((s) => s.pocoMargen)
+/**
+ * Plan hecho (R34 de conexión): después de «Identidad comprobada» o directo si el plan no la pedía.
+ * El anillo se enciende una vez en menos de 5 s (R23 de Instrumento), queda fijo con movimiento reducido (R24)
+ * y el acorde suena solo con el sonido encendido (R10). «Tú y Ana», nunca «los dos» ni «juntas».
+ */
+export function PlanHecho() {
+  const navegar = useNavigate()
+  const { pocoMargen, propuesta } = usePiloto()
+  const cuando = propuesta?.cambia === 'hora' ? propuesta.despues : pocoMargen ? 'hoy, 13:00' : 'viernes, 8:00'
+  const [dia, hora] = cuando.split(', ')
   return (
-    <Movil cabecera={<Cabecera atras="/piloto/1/cerca" menu={false} titulo="VOLVER A CERCA" />} pie={<Tecla variante="principal" icono="check" onClick={calendario}>Añadir al calendario</Tecla>}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center', paddingTop: 12 }}>
-        <AnilloEncendido etiqueta={pocoMargen ? 'Hoy a las 13:00' : 'Viernes a las 8:00'}>
-          <span className="eti eti-10 eti-3">{pocoMargen ? 'HOY' : 'VIE'}</span>
-          <span className="cifra" style={{ fontSize: 50 }}>{pocoMargen ? '13:00' : '8:00'}</span>
+    <Movil
+      cabecera={<Cabecera menu={false} titulo="" />}
+      pie={
+        <>
+          <Tecla icono="check" onClick={calendario}>Añadir al calendario</Tecla>
+          <Tecla variante="principal" onClick={() => navegar('/piloto/2/proximo')}>Ver la sesión</Tecla>
+        </>
+      }
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
+        <AnilloEncendido etiqueta={`Plan hecho: ${dia} a las ${hora}`}>
+          <span className="eti eti-10 eti-3">{dia.slice(0, 3).toUpperCase()}</span>
+          <span className="cifra" style={{ fontSize: 50 }}>{hora}</span>
         </AnilloEncendido>
-        <Titulo>Ya está.</Titulo>
-        <Texto>{pocoMargen ? 'Tienes tu sitio. Nos vemos hoy a las 13:00.' : 'Nos vemos el viernes. Ana te espera a las 8:00, junto al cartel de las máquinas.'}</Texto>
+        <Titulo>Tú y Ana · {cuando}</Titulo>
+        <Texto>Plan hecho. Ana te espera junto al cartel de las máquinas.</Texto>
       </div>
-      {!pocoMargen && <PuntoExacto sitio="Junto al cartel de las máquinas" detalle="DEHESA · 6 MIN ANDANDO" />}
-      <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, background: 'transparent' }}>
-        <span className="sello-identidad" style={{ cursor: 'default', background: 'var(--color-aluminio-claro)' }}><Check size={12} strokeWidth={2} aria-hidden />IDENTIDAD COMPROBADA</span>
-        <span style={{ fontSize: 15, color: 'var(--color-tinta-2)' }}>Ana solo ve esto.</span>
+      <PuntoExacto sitio="Junto al cartel de las máquinas" detalle="DEHESA · 6 MIN ANDANDO" />
+      <Onda tramos={ENTRENO_PAREJA} modo="plan" inicio={hora} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 12 }}>
+        {EJERCICIOS_PAREJA.map((e) => (
+          <FilaEjercicio key={e.nombre} nombre={e.nombre} dosis={e.dosis} pose={e.pose} onAbrir={() => e.pose === POSES.sentadilla_lado && navegar('/piloto/1/ejercicio')} />
+        ))}
       </div>
     </Movil>
   )
@@ -409,50 +431,140 @@ export function Dudas() {
 }
 
 /**
- * En persona: en un plan con alguien que organiza (grupo, clase o sesión municipal) antes de la quedada.
- * Quien organiza mira el DNI o MiDNI y pulsa «Comprobado». Nunca lo comprueba la otra persona de la pareja.
+ * En persona, sin biometría (conexión v0.12): en la recepción de un sitio Movi (un local colaborador o un punto
+ * municipal), nunca en un plan. En recepción miran el DNI o MiDNI y pulsan «Comprobado». Nunca lo comprueba Ana.
  */
 export function EnPersona() {
   const navegar = useNavigate()
-  const sinPlanes = usePiloto((s) => s.sinPlanes)
   return (
     <Movil
       cabecera={<Cabecera atras={true} tiempo titulo="VIE · 8:00" menu={false} />}
       pie={
-        sinPlanes ? (
-          <>
-            <Tecla onClick={() => navegar('/piloto/2/otro-dia')}>Mover la quedada</Tecla>
-            <Tecla variante="principal" onClick={() => navegar('/piloto/1/consentimiento')}>Comprobar · 1 min</Tecla>
-          </>
-        ) : (
-          <>
-            <Tecla onClick={() => navegar('/piloto/1/consentimiento')}>Mejor desde el móvil</Tecla>
-            <Tecla variante="principal" onClick={() => navegar('/piloto/1/cerca')}>Ver planes antes del vie</Tecla>
-          </>
-        )
+        <>
+          <Tecla onClick={() => navegar('/piloto/1/consentimiento')}>Mejor desde el móvil</Tecla>
+          <Tecla variante="principal" icono={<MapPin size={18} strokeWidth={1.5} />}>Cómo llegar</Tecla>
+        </>
       }
     >
       <Etiqueta led="gente">EN PERSONA</Etiqueta>
-      <Titulo>En un plan con alguien que organiza</Titulo>
-      <Texto>Antes del viernes, en un plan de grupo, una clase o una sesión municipal. Quien organiza mira tu DNI o MiDNI y pulsa «Comprobado». Sin fotos. Nunca lo comprueba Ana.</Texto>
-      {sinPlanes ? (
-        <div className="sin-planes">
-          <span aria-hidden style={{ width: 7, height: 7, marginTop: 8, flexShrink: 0, background: 'var(--color-tiempo)' }} />
-          <span>No hay planes con alguien que organice antes del viernes. Puedes hacerlo desde el móvil en 1 minuto o mover la quedada.</span>
-        </div>
+      <Titulo>En la recepción de un sitio {MARCA}</Titulo>
+      <Texto>Un local colaborador o un punto municipal, nunca en un plan. En recepción miran tu DNI o MiDNI y pulsan «Comprobado». Sin fotos. Nunca lo comprueba Ana.</Texto>
+      <span className="eti eti-10 eti-3">SITIOS CERCA · SIN CITA</span>
+      <div className="modulo" style={{ gap: 10 }}>
+        <Etiqueta led="tiempo">LUN A VIE · 8:00–21:00</Etiqueta>
+        <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <span style={{ fontSize: 18, lineHeight: '23px' }}>Polideportivo de Navalcarbón</span>
+          <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>PUNTO MUNICIPAL · RECEPCIÓN · 8 MIN</span>
+        </span>
+      </div>
+      <Plazo />
+    </Movil>
+  )
+}
+
+const PASOS_DIDIT = ['Frente del DNI', 'Reverso del DNI', 'Tu cara · 3 s', 'Comprobando']
+
+/** Los 4 pasos de Didit con su estado: hechos en tinta, el de ahora en naranja, los que faltan apagados. */
+function PasosDidit({ actual }: { actual: 1 | 2 | 3 | 4 }) {
+  return (
+    <div className="lineas">
+      {PASOS_DIDIT.map((t, i) => {
+        const n = i + 1
+        return (
+          <div key={t}>
+            {n === actual ? <Led color="gente" tam={7} /> : <span aria-hidden style={{ width: 8, height: 8, borderRadius: '50%', background: n < actual ? 'var(--color-tinta)' : 'var(--color-linea)', flexShrink: 0 }} />}
+            <span style={{ flex: 1 }}>{t}</span>
+            <span className="eti eti-10 eti-3">{n < actual ? 'HECHO' : n === actual ? 'AHORA' : '—'}</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Los sellos de Didit en texto, con un candado y sin logos de terceros. */
+function SellosDidit() {
+  return (
+    <p className="sellos-didit">
+      <Lock size={16} strokeWidth={1.5} aria-hidden />
+      <span>DATOS EN LA UE · CIFRADO AES-256 Y TLS 1.3 · ISO/IEC 27001 · SOC 2 TIPO 2 · PRUEBA DE VIDA CERTIFICADA (IBETA NIVEL 2)</span>
+    </p>
+  )
+}
+
+function DniLineas({ reverso }: { reverso?: boolean }) {
+  const linea = { fill: 'none', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+  return (
+    <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label={reverso ? 'Reverso de un DNI genérico, sin datos' : 'Frente de un DNI genérico, sin datos'}>
+      <rect x="22" y="40" width="116" height="76" rx="8" stroke="var(--color-pantalla-texto)" strokeDasharray="0.1 6" {...linea} />
+      {reverso ? (
+        <>
+          <rect x="34" y="52" width="22" height="16" rx="3" stroke="var(--color-pantalla-texto)" strokeDasharray="0.1 5" {...linea} />
+          <path d="M32 86h96M32 95h96M32 104h96" stroke="var(--color-pantalla-texto-3)" strokeDasharray="0.1 5" {...linea} />
+        </>
       ) : (
         <>
-          <span className="eti eti-10 eti-3">CABEN ANTES DEL VIE · 8:00</span>
-          <div className="modulo" style={{ gap: 10 }}>
-            <Etiqueta led="tiempo">{caminata.cuando}</Etiqueta>
-            <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 18, lineHeight: '23px' }}>{caminata.titulo}</span>
-              <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>LUCÍA ORGANIZA · DEHESA DE NAVALCARBÓN</span>
-            </span>
-            <Tecla led="gente" onClick={() => { usePiloto.getState().set({ modo: 'grupo' }); navegar('/piloto/1/plan-grupo') }}>Me apunto y lo enseño allí</Tecla>
-          </div>
+          <rect x="32" y="52" width="30" height="40" rx="3" stroke="var(--color-pantalla-texto)" strokeDasharray="0.1 5" {...linea} />
+          <path d="M72 58h50M72 70h40M72 82h46M32 104h96" stroke="var(--color-pantalla-texto-3)" strokeDasharray="0.1 5" {...linea} />
         </>
       )}
+      <path d="M14 44v-12h12M134 32h12v12M146 112v12h-12M26 124h-12v-12" fill="none" stroke="var(--color-pantalla-texto-3)" strokeWidth={2} />
+    </svg>
+  )
+}
+
+/** Óvalo de la cara y 3 luces, una por segundo (R6 de Instrumento). */
+function Cara({ encendidas }: { encendidas: number }) {
+  return (
+    <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Tu cara, 3 segundos">
+      <ellipse cx="80" cy="72" rx="34" ry="44" fill="none" stroke="var(--color-pantalla-texto)" strokeWidth={2.4} strokeDasharray="0.1 6" strokeLinecap="round" />
+      {[66, 80, 94].map((x, i) => (
+        <circle key={x} cx={x} cy={140} r={4} fill={i < encendidas ? 'var(--color-tiempo)' : 'var(--color-luz-apagada-pantalla)'} />
+      ))}
+    </svg>
+  )
+}
+
+const DIDIT: Record<1 | 2 | 3, { leyenda: string; titulo: string; texto: string; tecla: string }> = {
+  1: { leyenda: 'FRENTE DEL DNI · DENTRO DEL MARCO', titulo: 'Frente del DNI', texto: 'Ponlo sobre una mesa, con buena luz y sin reflejos.', tecla: 'Hacer la foto' },
+  2: { leyenda: 'REVERSO DEL DNI · DENTRO DEL MARCO', titulo: 'Reverso del DNI', texto: 'Dale la vuelta. Igual: sobre la mesa y sin reflejos.', tecla: 'Hacer la foto' },
+  3: { leyenda: 'TU CARA · 3 S', titulo: 'Tu cara, 3 segundos', texto: 'Nadie la ve; se compara con el DNI y se borra.', tecla: 'Empezar · 3 s' },
+}
+
+/**
+ * 10–11 · Didit, pasos 1 a 3 (simulados: nunca se abre la cámara). En el paso 3 se encienden 3 luces, una por
+ * segundo, y pasa solo a «Comprobando», el último paso.
+ */
+export function DiditPaso() {
+  const navegar = useNavigate()
+  const { paso: p } = useParams()
+  const paso = (Number(p) === 2 ? 2 : Number(p) === 3 ? 3 : 1) as 1 | 2 | 3
+  const d = DIDIT[paso]
+  const [segundos, setSegundos] = useState<number | null>(null)
+  useEffect(() => {
+    if (segundos === null) return
+    if (segundos >= 3) {
+      navegar('/piloto/1/comprobando', { replace: true })
+      return
+    }
+    const id = setTimeout(() => {
+      suena.clic()
+      setSegundos((s) => (s === null ? null : s + 1))
+    }, 1000)
+    return () => clearTimeout(id)
+  }, [segundos, navegar])
+  const seguir = () => (paso === 3 ? setSegundos(0) : navegar(`/piloto/1/didit/${paso + 1}`))
+  return (
+    <Movil cabecera={<Cabecera menu={false} titulo="COMPROBAR QUE ERES TÚ" />} pie={<Tecla variante="principal" disabled={segundos !== null} onClick={seguir}>{d.tecla}</Tecla>}>
+      <Pantalla className="por-que-pantalla didit-pantalla">
+        {paso === 3 ? <Cara encendidas={segundos ?? 0} /> : <DniLineas reverso={paso === 2} />}
+        <Leyenda tiempo>{d.leyenda}</Leyenda>
+      </Pantalla>
+      <span className="eti eti-10 eti-3">PASO {paso} DE 4 · EN LA DEMO, SIMULADO</span>
+      <Titulo>{d.titulo}</Titulo>
+      <Texto>{d.texto}</Texto>
+      <PasosDidit actual={paso} />
+      <SellosDidit />
     </Movil>
   )
 }

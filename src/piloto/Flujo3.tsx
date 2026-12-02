@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Play } from 'lucide-react'
 import { AnilloFin, FiguraLuces, Interruptor, Led, Onda, POSES, decir, suena, Tecla, useMovimientoReducido } from '@/ds'
 import { encuadrar, fotogramaAlPorcentaje, type Pose } from '@/ds/figura'
@@ -152,9 +152,6 @@ export function Serie() {
     return () => clearInterval(id)
   }, [])
   const meta = reducido ? '/ 10 · MOVIMIENTO REDUCIDO\nQUIETOS' : `/ 10 · SERIE ${serie} DE 3 · VOZ 3 S`
-  // Dos opciones para el hueco hasta PAUSA (a elegir por José): pantalla alta (por defecto) o línea «SIGUIENTE».
-  const [params] = useSearchParams()
-  const conLinea = params.get('pantalla') === 'linea'
   return (
     <Entreno
       titulo="Sentadilla con peso"
@@ -166,12 +163,8 @@ export function Serie() {
         </>
       }
     >
-      <PantallaEntreno cifra={String(rep).padStart(2, '0')} meta={meta} figuras={PAR_SENTADILLA(variante)} alta={!conLinea} />
-      {conLinea && (
-        <span className="eti eti-10 eti-3" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-pista)' }} />SIGUIENTE · RETO: PLANCHA · 30 S
-        </span>
-      )}
+      {/* El hueco hasta PAUSA lo llena la pantalla alta (revisión de José, 2 dic). */}
+      <PantallaEntreno cifra={String(rep).padStart(2, '0')} meta={meta} figuras={PAR_SENTADILLA(variante)} alta />
     </Entreno>
   )
 }
@@ -218,7 +211,7 @@ export function Cambio() {
       <span className="eti eti-10 eti-3">3 × 12 · CADA CUAL SU VARIANTE</span>
       <button type="button" className="pantalla sobre-pantalla" style={{ border: 0, cursor: 'pointer', textAlign: 'left' }} onClick={() => setRep((r) => r + 1)} aria-label="Otra vez">
         <span className="pantalla-cabecera">
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Led color="gente" tam={7} cuadrado /><span className="eti">DE LADO</span></span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Led color="gente" tam={7} cuadrado /><span className="eti">LADO</span></span>
           <span className="eti">RITMO 3 S</span>
         </span>
         <span style={{ display: 'flex', justifyContent: 'center' }}>

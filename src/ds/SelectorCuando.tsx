@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Led } from './Tecla'
 import { suena } from './sonido'
-import { atajoDeRango, atajosHasta, enRango, horaDesdePosicion, horasHasta, rangoEntre, resumen, type Dia, type Rango } from './cuando'
+import { atajoDeRango, atajosHasta, enRango, horaDesdePosicion, horasHasta, rangoEntre, resumen, semanaFija, type Dia, type Rango } from './cuando'
 
 export type Cuando = { dias: string[]; rango: Rango | null }
 
@@ -9,7 +10,8 @@ export type Cuando = { dias: string[]; rango: Rango | null }
  * C · Selector de cuándo. Días como teclas enclavables con LED azul (R19), franja de 7 a 22
  * en un solo control de 44 px que se arrastra (R17), y atajos como alternativa accesible.
  * `horaMax` 18 = «hasta la puesta de sol» (la primera vez, siempre de día). `plegado`: la franja
- * aparece cuando se elige un día, como en «Cerca» de Paper.
+ * aparece cuando se elige un día, como en «Cerca» de Paper. Con `hoy`, la semana fija de lunes a domingo
+ * (Instrumento v0.17): días pasados apagados y sin pulsar, hoy con punto naranja y flecha a la semana siguiente.
  */
 export function SelectorCuando({
   dias,
@@ -18,14 +20,19 @@ export function SelectorCuando({
   planes,
   horaMax = 22,
   plegado = false,
+  hoy,
 }: {
-  dias: Dia[]
+  /** Días a mano (la web). Con `hoy` se ignoran y manda la semana fija. */
+  dias?: Dia[]
+  hoy?: Date
   valor: Cuando
   onCambio: (v: Cuando) => void
   planes?: number
   horaMax?: number
   plegado?: boolean
 }) {
+  const [semana, setSemana] = useState(0)
+  const lista = hoy ? semanaFija(hoy, semana) : dias ?? []
   const sol = horaMax < 22
   const horas = horasHasta(horaMax)
   const atajos = atajosHasta(horaMax)
@@ -33,7 +40,7 @@ export function SelectorCuando({
   const abierto = !plegado || valor.dias.length > 0 || !!valor.rango
   const franja = useRef<HTMLDivElement>(null)
   const inicio = useRef<number | null>(null)
-  const elegidos = dias.filter((d) => valor.dias.includes(d.clave)).map((d) => d.etiqueta)
+  const elegidos = (hoy ? [...semanaFija(hoy, 0), ...semanaFija(hoy, 1)] : lista).filter((d) => valor.dias.includes(d.clave)).map((d) => d.nombre ?? d.etiqueta)
   const atajo = atajoDeRango(valor.rango, horaMax)
 
   const horaEn = (clientX: number) => {
@@ -59,26 +66,40 @@ export function SelectorCuando({
       </div>
 
       <div className="selector-dias">
-        {dias.map((d) => {
+        {lista.map((d) => {
           const on = valor.dias.includes(d.clave)
           return (
             <button
               key={d.clave}
               type="button"
-              aria-pressed={on}
-              aria-label={d.numero === undefined ? d.etiqueta : `${d.etiqueta} ${d.numero}`}
-              className={`tecla selector-dia ${on ? 'enclavada' : ''}`}
+              aria-pressed={d.pasado ? undefined : on}
+              disabled={d.pasado}
+              aria-label={d.numero === undefined ? d.etiqueta : `${d.nombre ?? d.etiqueta} ${d.numero}${d.hoy ? ', hoy' : ''}`}
+              className={`tecla selector-dia ${on ? 'enclavada' : ''} ${hoy ? 'semana' : ''}`}
               onClick={() => {
                 suena.tecla()
                 onCambio({ ...valor, dias: on ? valor.dias.filter((k) => k !== d.clave) : [...valor.dias, d.clave] })
               }}
             >
-              <Led color={on ? 'tiempo' : 'apagado'} tam={5} />
+              {d.pasado ? <span aria-hidden className="led led-5 led-hueco" /> : <Led color={on ? 'tiempo' : d.hoy ? 'gente' : 'apagado'} tam={5} />}
               <span>{d.etiqueta}</span>
               {d.numero !== undefined && <span className="num">{d.numero}</span>}
             </button>
           )
         })}
+        {hoy && (
+          <button
+            type="button"
+            className="tecla selector-semana"
+            aria-label={semana === 0 ? 'Semana siguiente' : 'Esta semana'}
+            onClick={() => {
+              suena.tecla()
+              setSemana((s) => (s === 0 ? 1 : 0))
+            }}
+          >
+            {semana === 0 ? <ChevronRight size={18} strokeWidth={1.5} aria-hidden /> : <ChevronLeft size={18} strokeWidth={1.5} aria-hidden />}
+          </button>
+        )}
       </div>
 
       {abierto && (

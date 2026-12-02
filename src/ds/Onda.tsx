@@ -1,8 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Play } from 'lucide-react'
-import { cabezal, duracionTotal, inicios, muestras, quedan, tramoEn, type Tramo } from './tramos'
+import { cabezal, duracionTotal, geometriaPlan, inicios, muestras, quedan, tramoEn, type FormaOnda, type Tramo } from './tramos'
 import { useMovimientoReducido } from './movimiento'
-import { Pantalla } from './Pantalla'
 
 function hora(inicio: string, minutos: number): string {
   const [h, m] = inicio.split(':').map(Number)
@@ -24,6 +23,20 @@ function camino(a: number[], i0: number, i1: number, x: (i: number) => number, c
  * - plan: quieta, con marcadores de sampler (inicio en azul, tramo principal en naranja, fin en gris).
  * - durante: en pequeño, lo hecho apagado, el cabezal y los minutos que quedan.
  */
+/**
+ * El nombre de cada tramo, si cabe (Instrumento): a 20 px del borde como mínimo y sin pisarse.
+ * El principal siempre se queda; si dos chocan, se va el que no lo es.
+ */
+function nombresQueCaben(nombres: { x: number; nombre: string; principal: boolean }[], ancho: number) {
+  const medio = (n: string) => (n.length * 7.4) / 2 + 2
+  const colocados = nombres.map((t) => ({ ...t, x: Math.min(Math.max(t.x, 20 + medio(t.nombre)), ancho - 20 - medio(t.nombre)) }))
+  const quedan: typeof colocados = []
+  for (const t of [...colocados].sort((a, b) => Number(b.principal) - Number(a.principal))) {
+    if (quedan.every((o) => Math.abs(o.x - t.x) >= medio(o.nombre) + medio(t.nombre))) quedan.push(t)
+  }
+  return quedan.sort((a, b) => a.x - b.x)
+}
+
 /** Ancho disponible del contenedor (la onda llena su pantalla). */
 function useAncho(inicial: number) {
   const ref = useRef<HTMLDivElement>(null)
@@ -38,8 +51,8 @@ function useAncho(inicial: number) {
   return [ref, ancho] as const
 }
 
-export function Onda({ tramos, modo, inicio = '8:00', minuto = 0 }: { tramos: Tramo[]; modo: 'plan' | 'durante'; inicio?: string; minuto?: number }) {
-  const [caja, ancho] = useAncho(318)
+export function Onda({ tramos, modo, inicio = '8:00', minuto = 0, forma = 'completa' }: { tramos: Tramo[]; modo: 'plan' | 'durante'; inicio?: string; minuto?: number; forma?: FormaOnda }) {
+  const [caja, ancho] = useAncho(modo === 'plan' ? 390 : 318)
   const reducido = useMovimientoReducido()
   const total = duracionTotal(tramos)
   const ini = inicios(tramos)
@@ -88,50 +101,50 @@ export function Onda({ tramos, modo, inicio = '8:00', minuto = 0 }: { tramos: Tr
     )
   }
 
-  const pIni = ip >= 0 ? ini[ip] : 0
-  const pFin = ip >= 0 ? ini[ip] + tramos[ip].minutos : 0
-  const marcador = (m: number, color: string) => (
-    <g>
-      <line x1={xm(m)} x2={xm(m)} y1={0} y2={alto} stroke={color} strokeWidth={2} />
-      <rect x={xm(m) - 4} y={0} width={8} height={3} fill={color} />
-      <rect x={xm(m) - 4} y={alto - 3} width={8} height={3} fill={color} />
-    </g>
-  )
+  const g = geometriaPlan(tramos, ancho, forma === 'media' ? 72 : 88, forma)
   return (
-    <Pantalla etiqueta="EL ENTRENO" contador={`${total} MIN`}>
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <span className="eti" style={{ color: 'var(--color-tiempo)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+    <section className="onda-plan" aria-label="El entreno">
+      <header className="onda-plan-cabecera">
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-gente)', boxShadow: 'var(--brillo-led)' }} />
+          <span className="eti eti-10 eti-3">EL ENTRENO</span>
+        </span>
+        <span className="eti eti-10 eti-3">{total} MIN</span>
+      </header>
+      <div className="onda-plan-cabecera">
+        <span className="eti eti-10" style={{ color: 'var(--color-tiempo)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           <Play size={10} strokeWidth={1.5} fill="currentColor" aria-label="Empieza" />
           {inicio}
         </span>
-        {ip >= 0 && <span className="eti" style={{ color: 'var(--color-gente)' }}>{tramos[ip].nombre.toUpperCase()} {tramos[ip].minutos} MIN</span>}
-        <span className="eti" style={{ color: 'var(--color-pantalla-texto-3)' }}>FIN {hora(inicio, total)}</span>
+        {ip >= 0 && (
+          <span className="eti eti-10" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-gente)' }} />
+            {tramos[ip].nombre.toUpperCase()} {tramos[ip].minutos} MIN
+          </span>
+        )}
+        <span className="eti eti-10 eti-3">FIN {hora(inicio, total)}</span>
       </div>
       <div ref={caja}>
-      <svg width={ancho} height={alto} viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label={`El entreno: ${tramos.map((t) => `${t.nombre} ${t.minutos} min`).join(', ')}`}>
-        {ip >= 0 && <rect x={xm(pIni)} y={3} width={xm(pFin) - xm(pIni)} height={alto - 6} fill="var(--color-luz-apagada-pantalla)" />}
-        <line x1={0} x2={ancho} y1={cy} y2={cy} stroke="var(--color-pantalla-texto)" strokeWidth={1} />
-        <path d={camino(a, 0, im(pIni), x, cy, amp)} fill="var(--color-pantalla-texto)" />
-        <path d={camino(a, im(pIni), im(pFin), x, cy, amp)} fill="var(--color-gente)" />
-        <path d={camino(a, im(pFin), n, x, cy, amp)} fill="var(--color-pantalla-texto)" />
-        <path d={`M${xm(ini.at(-1)!)} 3 L${xm(total)} 3 L${xm(total)} ${alto - 3}Z`} fill="var(--color-luz-apagada-pantalla)" opacity={0.9} />
-        {marcador(0.15, 'var(--color-tiempo)')}
-        {ip >= 0 && marcador(pIni, 'var(--color-gente)')}
-        {ip >= 0 && marcador(pFin, 'var(--color-gente)')}
-        {marcador(total - 0.15, 'var(--color-pantalla-texto-3)')}
-      </svg>
+        <svg width={g.ancho} height={g.alto} viewBox={`0 0 ${g.ancho} ${g.alto}`} role="img" aria-label={`El entreno: ${tramos.map((t) => `${t.nombre} ${t.minutos} min`).join(', ')}`} style={{ display: 'block' }}>
+          {g.zona && <rect x={g.zona.x0} y={4} width={g.zona.x1 - g.zona.x0} height={g.alto - 8} fill="var(--color-aluminio-pulsado)" />}
+          <line x1={0} x2={g.ancho} y1={g.linea} y2={g.linea} stroke="var(--color-linea)" strokeWidth={1} />
+          {g.trozos.map((t, i) => <path key={i} d={t.d} fill={t.color} />)}
+          {g.marcadores.map((m, i) => (
+            <g key={i} fill={m.color}>
+              <rect x={m.x - 1} y={0} width={2} height={g.alto} />
+              <rect x={m.x - 4} y={0} width={8} height={3} />
+              <rect x={m.x - 4} y={g.alto - 3} width={8} height={3} />
+            </g>
+          ))}
+        </svg>
       </div>
-      <div style={{ position: 'relative', height: 14 }}>
-        {tramos.map((t, i) => (
-          <span
-            key={t.nombre}
-            className="eti"
-            style={{ position: 'absolute', left: xm(ini[i] + t.minutos / 2), transform: 'translateX(-50%)', whiteSpace: 'nowrap', color: t.principal ? 'var(--color-gente)' : 'var(--color-pantalla-texto-3)' }}
-          >
-            {t.nombre.toUpperCase()}
+      <div className="onda-plan-nombres" aria-hidden>
+        {nombresQueCaben(g.nombres, g.ancho).map((t) => (
+          <span key={t.nombre} className="eti eti-10" style={{ left: t.x, color: t.principal ? 'var(--color-tinta)' : 'var(--color-tinta-3)' }}>
+            {t.nombre}
           </span>
         ))}
       </div>
-    </Pantalla>
+    </section>
   )
 }

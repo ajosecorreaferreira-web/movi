@@ -51,3 +51,28 @@ describe('selector de cuándo', () => {
     expect(dias.map((d) => d.numero)).toEqual([26, 27, 28, 29, 30, 1, 2])
   })
 })
+
+describe('semana fija (Instrumento v0.17)', () => {
+  // Jueves 26 de noviembre de 2026, el «hoy» del piloto.
+  const hoy = new Date(2026, 10, 26)
+  it('va de lunes a domingo, con la letra y el número', async () => {
+    const { semanaFija } = await import('./cuando')
+    const s = semanaFija(hoy)
+    expect(s.map((d) => d.etiqueta).join('')).toBe('LMXJVSD')
+    expect(s.map((d) => d.numero)).toEqual([23, 24, 25, 26, 27, 28, 29])
+  })
+  it('los días pasados se apagan y hoy se marca', async () => {
+    const { semanaFija } = await import('./cuando')
+    const s = semanaFija(hoy)
+    expect(s.filter((d) => d.pasado).map((d) => d.numero)).toEqual([23, 24, 25])
+    expect(s.find((d) => d.hoy)?.numero).toBe(26)
+    expect(s.find((d) => d.hoy)?.nombre).toBe('HOY')
+  })
+  it('la flecha lleva a la semana siguiente, sin días pasados', async () => {
+    const { semanaFija } = await import('./cuando')
+    const s = semanaFija(hoy, 1)
+    expect(s[0].numero).toBe(30)
+    expect(s.at(-1)!.clave).toBe('2026-12-06')
+    expect(s.some((d) => d.pasado || d.hoy)).toBe(false)
+  })
+})

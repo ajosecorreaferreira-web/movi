@@ -6,7 +6,6 @@ import {
   useMovimientoReducido, useSonido, type Cuando, type Destino, type NombreSello, type Tramo,
 } from '@/ds'
 import { encuadrar, fotogramaAlPorcentaje } from '@/ds/figura'
-import { proximosDias } from '@/ds/cuando'
 import { MARCA } from '@/lib/marca'
 
 const ENTRENO: Tramo[] = [
@@ -53,7 +52,7 @@ const COLORES = [
 export default function DS() {
   const [sonido, setSonido] = useSonido()
   const reducido = useMovimientoReducido()
-  const dias = useMemo(() => proximosDias(new Date()), [])
+  const hoy = useMemo(() => new Date(), [])
   const [cuando, setCuando] = useState<Cuando>({ dias: [], rango: null })
   const [variante, setVariante] = useState('LIBRE')
   const [pestana, setPestana] = useState('VIE')
@@ -177,15 +176,15 @@ export default function DS() {
 
       <Seccion id="selector" titulo="Selector de cuándo" codigo="C · SELECTOR DE CUÁNDO · DÍAS EN TECLAS · HORAS EN AZUL TIEMPO" nota="Arrastra sobre la franja para pintar el rango; un toque marca la hora más cercana. Los atajos son la alternativa accesible.">
         <div style={{ maxWidth: 380 }}>
-          <SelectorCuando dias={dias} valor={cuando} onCambio={setCuando} planes={Math.max(1, planes)} />
+          <SelectorCuando hoy={hoy} valor={cuando} onCambio={setCuando} planes={Math.max(1, planes)} />
         </div>
       </Seccion>
 
       <Seccion id="tarjeta-plan" titulo="Tarjeta de plan" codigo="C · TARJETA DE PLAN · FIGURA QUIETA">
         <Rejilla min={330}>
-          <Estado nombre="PAREJA"><TarjetaPlan plan={{ cuando: 'VIE · 8:00', minutos: 6, titulo: 'Fuerza en las máquinas', sitio: 'Dehesa · gimnasio al aire libre', gente: ['A'], extra: 'CON ANA · EN FORMA', pose: lado }} /></Estado>
-          <Estado nombre="GRUPO"><TarjetaPlan plan={{ cuando: 'SÁB · 9:00', minutos: 12, titulo: 'Funcional municipal', sitio: 'Parque de Lisboa · gratis', gente: ['M'], extra: '+7 · EN MARCHA', pose: frente }} /></Estado>
-          <Estado nombre="FUERA DE TU HORARIO"><TarjetaPlan plan={{ cuando: 'HOY · 16:30', minutos: 8, titulo: 'Fuerza en el pinar', sitio: 'Dehesa de Navalcarbón', gente: ['L', 'C'], extra: '+2 · ACTIVO', pose: lado, fuera: true }} /></Estado>
+          <Estado nombre="PAREJA"><TarjetaPlan plan={{ cuando: 'VIE · 8:00', minutos: 6, titulo: 'Fuerza en las máquinas', sitio: 'Dehesa', gente: ['A'], quien: 'CON ANA', nivel: 'EN FORMA', pose: lado }} /></Estado>
+          <Estado nombre="GRUPO"><TarjetaPlan plan={{ cuando: 'SÁB · 9:00', minutos: 12, titulo: 'Funcional municipal', sitio: 'Parque de Lisboa', gente: ['M'], quien: 'CLASE GUIADA · 8 DE 12', nivel: 'EN MARCHA', pose: frente }} /></Estado>
+          <Estado nombre="FUERA DE TU HORARIO"><TarjetaPlan plan={{ cuando: 'HOY · 16:30', minutos: 8, titulo: 'Fuerza en el pinar', sitio: 'Dehesa', gente: ['L'], quien: 'LUCÍA ORGANIZA · 3 DE 6', nivel: 'ACTIVO', pose: lado, fuera: true }} /></Estado>
         </Rejilla>
       </Seccion>
 
@@ -238,9 +237,10 @@ export default function DS() {
         </Estado>
       </Seccion>
 
-      <Seccion id="onda" titulo="Onda" codigo="C · ONDA · LA SESIÓN · R20" nota="Con movimiento reducido, el cabezal salta de tramo en tramo.">
+      <Seccion id="onda" titulo="Onda" codigo="C · ONDA · LA SESIÓN · R20 · SOBRE ALUMINIO, DE BORDE A BORDE" nota="La completa y la media, lado a lado, para elegir con capturas (Instrumento v0.17). La media es una variante a probar: base recta abajo y solo el contorno de arriba sube con la intensidad. Con movimiento reducido, el cabezal salta de tramo en tramo.">
         <Rejilla min={340}>
-          <Estado nombre="PLAN"><Onda tramos={ENTRENO} modo="plan" /></Estado>
+          <Estado nombre="PLAN · COMPLETA"><Onda tramos={ENTRENO} modo="plan" /></Estado>
+          <Estado nombre="PLAN · MEDIA (A PROBAR)"><Onda tramos={ENTRENO} modo="plan" forma="media" /></Estado>
           <Estado nombre={`DURANTE · MINUTO ${minuto}`}>
             <Onda tramos={ENTRENO} modo="durante" minuto={minuto} />
             <input type="range" min={0} max={30} value={minuto} onChange={(e) => setMinuto(+e.target.value)} aria-label="Minuto" style={{ accentColor: 'var(--color-tinta)', minHeight: 44 }} />

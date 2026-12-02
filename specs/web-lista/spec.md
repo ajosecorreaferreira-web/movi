@@ -50,7 +50,7 @@ El nombre está pendiente de comprobar (marca y dominio de «Compás»). Todo el
 
 Fuera: la sección «Escúchalo» y la foto de portada a sangre.
 
-Fotos en `design/web/fotos/`: versiones de 2400 px y de móvil de 900 px, con `srcset`. Solo imágenes fijas. Ninguna foto se presenta como una persona real ni como un testimonio.
+Fotos en `design/web/fotos/`: versiones de 2400 px y de móvil de 900 px, con `srcset`. Solo imágenes fijas. Las de «Para quién», con el mismo recorte cuadrado y la gente a la misma escala, más cerca de las personas que del paisaje (revisión de José, 2 dic). Ninguna foto se presenta como una persona real ni como un testimonio.
 
 ### `/gracias`
 - «Ya tienes tu sitio. Te escribimos en diciembre con el primer plan.»

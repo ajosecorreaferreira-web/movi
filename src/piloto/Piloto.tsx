@@ -10,6 +10,7 @@ import * as F2 from './Flujo2'
 import * as F3 from './Flujo3'
 import * as F4 from './Flujo4'
 import * as ID from './Identidad'
+import * as PR from './Propuestas'
 import type { Comprobacion } from './estado'
 
 type Ruta = { ruta: string; nombre: string; el: ReactElement }
@@ -22,15 +23,21 @@ const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
       { ruta: '1/cerca', nombre: 'Cerca', el: <F1.Cerca /> },
       { ruta: '1/plan-pareja', nombre: 'Plan en pareja', el: <F1.Plan modo="pareja" /> },
       { ruta: '1/plan-grupo', nombre: 'Plan en grupo', el: <F1.Plan modo="grupo" /> },
+      { ruta: '1/proponer', nombre: 'Proponer otra cosa', el: <PR.ProponerOtraCosa /> },
+      { ruta: '1/esta-vez-no', nombre: 'Esta vez no puede', el: <PR.EstaVezNo /> },
+      { ruta: '1/te-proponen', nombre: 'Te proponen otra cosa', el: <PR.TeProponen /> },
+      { ruta: '1/proponer-plan', nombre: 'Proponer un plan', el: <PR.ProponerPlan /> },
       { ruta: '1/ejercicio', nombre: 'Ejercicio abierto', el: <F1.EjercicioAbierto /> },
       { ruta: '1/cuenta', nombre: 'Cuenta', el: <F1.Cuenta /> },
       { ruta: '1/nivel', nombre: 'Nivel', el: <F1.Nivel /> },
       { ruta: '1/dentro', nombre: 'Estás dentro (grupo)', el: <F1.Dentro /> },
-      { ruta: '1/sitio', nombre: 'Tu sitio está guardado', el: <ID.Sitio /> },
+      { ruta: '1/sitio', nombre: 'Por qué se comprueba', el: <ID.Sitio /> },
       { ruta: '1/por-que', nombre: 'Por qué', el: <ID.PorQue /> },
       { ruta: '1/consentimiento', nombre: 'Consentimiento', el: <ID.Consentimiento /> },
-      { ruta: '1/comprobando', nombre: 'Comprobando', el: <ID.Comprobando /> },
+      { ruta: '1/didit/:paso', nombre: 'Didit · pasos 1 a 3', el: <ID.DiditPaso /> },
+      { ruta: '1/comprobando', nombre: 'Didit · comprobando', el: <ID.Comprobando /> },
       { ruta: '1/comprobada', nombre: 'Identidad comprobada', el: <ID.Comprobada /> },
+      { ruta: '1/plan-hecho', nombre: 'Plan hecho', el: <ID.PlanHecho /> },
       { ruta: '1/dudas', nombre: 'Dudas', el: <ID.Dudas /> },
       { ruta: '1/en-persona', nombre: 'En persona', el: <ID.EnPersona /> },
     ],
@@ -131,9 +138,16 @@ function PanelDemo() {
             <Tecla onClick={() => ir('3/a-punto')}>3 · Entrenar</Tecla>
             <Tecla onClick={() => ir(p.modo === 'grupo' ? '4/volverias' : '4/repetirias')}>4 · Después</Tecla>
             <Tecla onClick={() => ir('4/si-mutuo')}>Sí mutuo</Tecla>
-            <Tecla onClick={() => ir('2/otro-dia-recibes')}>Ana propone hora</Tecla>
+            <Tecla onClick={() => ir('1/te-proponen')}>Ana te propone otra hora</Tecla>
+            <Tecla onClick={() => ir('1/plan-hecho')}>Plan hecho</Tecla>
             <Tecla onClick={() => ir('2/pospuesta')}>Pospuesta (identidad)</Tecla>
             <Tecla onClick={() => ir('4/organiza')}>Quien organiza</Tecla>
+          </div>
+          <span className="eti">PLAN DE ANA</span>
+          <div className="demo-rejilla">
+            {interruptor(p.pideIdentidad, 'Pide identidad', () => p.set({ pideIdentidad: !p.pideIdentidad }))}
+            {interruptor(p.respuestaAna === 'acepta', 'Acepta tu propuesta', () => p.set({ respuestaAna: 'acepta' }))}
+            {interruptor(p.respuestaAna === 'esta_vez_no', 'Esta vez no', () => p.set({ respuestaAna: 'esta_vez_no' }))}
           </div>
           <span className="eti">COMPROBACIÓN</span>
           <div className="demo-rejilla">
@@ -153,7 +167,7 @@ function PanelDemo() {
               <div key={f.titulo} style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 10 }}>
                 <span className="eti eti-10 eti-3">{f.titulo.toUpperCase()}</span>
                 <div className="demo-rejilla">
-                  {f.rutas.map((r) => <Tecla key={r.ruta} onClick={() => ir(r.ruta)}>{r.nombre}</Tecla>)}
+                  {f.rutas.map((r) => <Tecla key={r.ruta} onClick={() => ir(r.ruta.replace(':paso', '1'))}>{r.nombre}</Tecla>)}
                 </div>
               </div>
             ))}

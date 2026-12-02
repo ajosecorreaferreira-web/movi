@@ -1,6 +1,7 @@
 # prototipo-piloto/spec.md — El piloto en el móvil
 
-**Versión:** 0.2 · **Fecha:** 2026-11-30
+**Versión:** 0.3 · **Fecha:** 2026-12-02
+**Cambios 0.3 (revisión de José, 2 dic; conexión v0.12, Instrumento v0.17):** la confianza a elección («Solo con identidad comprobada» al crear un plan); pantallas nuevas «Proponer un plan», «Proponer otra cosa», «Te proponen otra cosa», «Esta vez no puede» y «Plan hecho»; Cerca con la semana fija y tarjetas iguales; onda sobre aluminio; un solo muñeco con «LADO · FRENTE»; «Por qué se comprueba» y Didit en cuatro pasos; «Identidad comprobada» sola. En el panel de demo, si el plan de Ana pide identidad y qué contesta Ana a tu propuesta.
 **Cambios 0.2:** fuera el selfie; comprobación de identidad simulada (conexión v0.11) y nuevas opciones del panel de demo. · **Estado:** borrador (pendiente de aprobar)
 **Para qué:** que José pruebe en su móvil Android el ciclo completo (encontrar un plan, quedar, entrenar y repetir), con el ritmo, el sonido, la vibración y el muñeco reales. Después se usará para pruebas de uso con 5 personas del perfil principal, antes del piloto del 7 de enero.
 
@@ -16,7 +17,7 @@ Una PWA instalable que recorre las pantallas de Paper «Piloto 1» a «Piloto 4�
 
 | Flujo | Pantallas (Paper) | Qué es real | Qué se simula |
 |---|---|---|---|
-| 1 · Primera interacción | Cerca (los tres estados), selector de cuándo, plan en pareja y en grupo, ejercicio abierto, cuenta, nivel, Estás dentro (grupo); en pareja, Tu sitio está guardado, Por qué (4 pasos), consentimiento, comprobando, identidad comprobada, dudas y en persona | Selector con sonido, muñeco real, onda, presentación «Por qué» con el dedo y con clic | Google/Apple (la tecla da paso sin más) y la comprobación de identidad: nunca se abre la cámara ni se pide el DNI; el proveedor (`PROVEEDOR_IDENTIDAD`) se simula |
+| 1 · Primera interacción | Cerca (los tres estados), selector de cuándo, plan en pareja y en grupo, ejercicio abierto, cuenta, nivel, Estás dentro (grupo); en pareja, si el plan la pide, Por qué se comprueba (Tu sitio está guardado), Por qué (4 pasos), consentimiento, Didit (4 pasos), identidad comprobada, dudas y en persona; Plan hecho; Proponer otra cosa, Te proponen otra cosa y Esta vez no puede; Proponer un plan | Selector con sonido, muñeco real, onda, presentación «Por qué» con el dedo y con clic | Google/Apple (la tecla da paso sin más) y la comprobación de identidad: nunca se abre la cámara ni se pide el DNI; el proveedor (`PROVEEDOR_IDENTIDAD`) se simula |
 | 2 · El encuentro | Tu próximo plan, chat, ¿otro día?, llamada de voz, el día antes, Ya voy, Al llegar, señal de encuentro, Ana no llega, Hemos terminado | Señal: patrón de luces, acorde y vibración (`navigator.vibrate`) | Los mensajes de Ana, su llegada y su ubicación (solo el «faltan N min») |
 | 3 · Entrenar con Ana | ¿A punto?, calentar, serie, descanso, cambio de ejercicio, variante, pausa, reto, estirar, Bien hecho, terminar antes | Muñeco en bucle con poses JSON, voz que cuenta (`speechSynthesis` en es-ES), onda con cabezal, temporizadores | Que Ana pulse «A punto» o «Serie hecha» |
 | 4 · Después de entrenar | ¿Repetirías?, encajasteis y sellos, pregunta de la ficha, Hecho, sí mutuo, sellos en Yo, quien organiza | Todo el recorrido | El sí de Ana y el total del grupo |
@@ -27,10 +28,14 @@ Una PWA instalable que recorre las pantallas de Paper «Piloto 1» a «Piloto 4�
 - hacer que Ana «llegue», «no llegue», «pulse A punto» o «diga repetiría»;
 - elegir pareja o grupo;
 - elegir el resultado de la comprobación: «aprobada», «dudas» o «en persona»;
+- elegir si el plan de Ana pide identidad comprobada (si no, «Me apunto» lleva directo a «Plan hecho»);
+- elegir qué contesta Ana a tu propuesta: «acepta» o «esta vez no»;
 - abrir «Poco margen» (menos de 12 h);
 - reiniciar.
 
-Las teclas que aún no tienen pantalla en Paper («Grabar mi saludo», el enlace «Algo no fue bien» del flujo 4) no se enseñan en el piloto.
+Las teclas que aún no tienen pantalla en Paper («Grabar mi saludo», el enlace «Algo no fue bien» del flujo 4) no se enseñan en el piloto. El saludo de «Proponer otra cosa» se simula: cuenta hasta 20 s sin abrir el micrófono.
+
+**Números de pantalla.** Las revisiones citan las pantallas por su orden en el panel de demo (01 Cerca, 02 Plan en pareja, 03 Plan en grupo, 04 Ejercicio, 05 Cuenta, 08 Por qué se comprueba, 10–11 Consentimiento y Didit, 12 Identidad comprobada).
 
 Todo el estado vive en memoria y en `localStorage` (solo el punto en el que te quedaste).
 
@@ -78,4 +83,4 @@ Cuentas reales, servidor, chat real, comprobación de identidad real (cámara, D
 ## Trazabilidad
 
 - **Diseño:** páginas de Paper «Piloto 1 · Primera interacción», «Piloto 2 · El encuentro», «Piloto 3 · Entrenar con Ana» y «Piloto 4 · Después de entrenar».
-- **Specs:** conexión v0.10, `specs/workout-engine.md` e instrumento.md.
+- **Specs:** conexión v0.12, `specs/workout-engine.md` e instrumento.md v0.17.

@@ -125,3 +125,24 @@ describe('figura de luces · poses en formato 2', () => {
     expect(cuentaLuces(figura(PROVISIONALES.plancha, 0, encuadrar(PROVISIONALES.plancha, 150, 170)))).toBeGreaterThan(20)
   })
 })
+
+describe('cuello de 2 luces (Instrumento v0.17)', () => {
+  it('2 luces entre el hombro y la cabeza, del tamaño del cuerpo y nunca naranjas', () => {
+    for (const pose of [lado, frente]) {
+      const e = encuadrar(pose, 256, 320)
+      const f = figura(pose, pose.fotogramaClave, e)
+      const sin = { ...f, luces: f.luces.slice(0, -2) }
+      expect(cuentaLuces(f) - cuentaLuces(sin)).toBe(2)
+      const [c1, c2] = f.luces.slice(-2)
+      for (const k of f.clave) {
+        expect(d(k, c1)).toBeGreaterThan(1)
+        expect(d(k, c2)).toBeGreaterThan(1)
+      }
+    }
+  })
+  it('la cabeza se separa del hombro: queda el hueco de una luz', () => {
+    const P = preparar(lado)
+    const c = lado.ladoCercano!
+    P.F.forEach((f, i) => expect(d(f[11 + c], P.cabeza[i])).toBeGreaterThanOrEqual(0.4 + 0.19 - 1e-6))
+  })
+})

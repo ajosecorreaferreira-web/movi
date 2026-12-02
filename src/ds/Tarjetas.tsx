@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, ChevronRight, Play } from 'lucide-react'
+import { ChevronRight, Play } from 'lucide-react'
 import { FiguraLuces } from './FiguraLuces'
 import { Led, Tecla } from './Tecla'
 import { Interruptor } from './Interruptor'
@@ -8,58 +8,55 @@ import { encuadrar } from './figura'
 import { suena } from './sonido'
 
 export type PlanResumen = {
+  /** Cuándo, con cuadro de tiempo: «HOY · 16:30», «VIE · 8:00». */
   cuando: string
-  /** Minutos andando hasta el punto Movi. */
+  /** Minutos andando hasta el punto Movi (van con el dónde). */
   minutos: number
+  /** El deporte: el título, 2 líneas como máximo. */
   titulo: string
+  /** Dónde, corto: «Dehesa». */
   sitio: string
   /** Iniciales de quien va (en naranja: personas). */
   gente: string[]
-  extra?: string
-  /** Etiqueta del tipo de plan, antes de apuntarse (R32 de conexión): «IDENTIDAD COMPROBADA», «CLASE GUIADA»… */
-  etiqueta?: string
-  /** La etiqueta lleva la marca de comprobado (identidad comprobada). */
-  etiquetaMarca?: boolean
+  /** Quién, con verbo y sin género: «LUCÍA ORGANIZA · 3 DE 6», «CON ANA», «CLASE GUIADA · 8 DE 12». */
+  quien: string
+  /** El nivel con su nombre (R12 de Instrumento). */
+  nivel: string
   pose: Pose
   /** El plan no encaja con tu horario. */
   fuera?: boolean
 }
 
 /**
- * C · Tarjeta de plan: a la izquierda, una pantalla con una sola figura quieta en el fotograma clave
- * (sin onda: R20, R21); a la derecha, cuándo (azul tiempo), título, sitio y quién va.
- * Si no encaja: texto en tinta 3, figura apagada y «FUERA DE TU HORARIO». Nunca opacidad.
+ * C · Tarjeta de plan (Instrumento v0.17): a la izquierda, una pantalla con una sola figura quieta en el
+ * fotograma clave (sin onda: R20, R21); a la derecha, solo cinco datos: cuándo (azul), el deporte (2 líneas
+ * como máximo), dónde (ocre), quién (naranja) y el nivel con su nombre. Todas las tarjetas, de la misma altura.
+ * Duración, distancia, descripción, material, onda y saludos van al detalle.
+ * Si no encaja: texto en tinta 3, figura apagada y «FUERA DE TU HORARIO» en lugar del nivel. Nunca opacidad.
+ * `animada`: el muñeco en bucle (portada de la web). En la lista de la app, siempre quieto (R21).
  */
-/** `animada`: el muñeco en bucle (portada de la web). En la lista de la app, siempre quieto (R21). */
 export function TarjetaPlan({ plan, onAbrir, animada }: { plan: PlanResumen; onAbrir?: () => void; animada?: boolean }) {
+  const cuadro = (color: string) => <span aria-hidden style={{ width: 7, height: 7, flexShrink: 0, background: plan.fuera ? 'var(--color-linea)' : color }} />
   return (
     <button type="button" className={`tarjeta-plan ${plan.fuera ? 'fuera' : ''}`} onClick={() => { suena.tecla(); onAbrir?.() }}>
       <div className="tarjeta-plan-figura">
         <FiguraLuces pose={plan.pose} modo={animada ? 'bucle' : 'quieta'} ancho={112} alto={120} apagada={plan.fuera} etiqueta={`Ejercicio principal de ${plan.titulo}`} />
       </div>
       <div className="tarjeta-plan-info">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 6, letterSpacing: '0.06em', color: plan.fuera ? 'var(--color-tinta-3)' : undefined }}>
-            <span style={{ width: 7, height: 7, background: plan.fuera ? 'var(--color-linea)' : 'var(--color-tiempo)' }} />
-            {plan.cuando}
-          </span>
-          <span className="eti eti-10 eti-3">{plan.minutos} MIN</span>
-        </div>
+        <span className="tarjeta-plan-dato fuerte">{cuadro('var(--color-tiempo)')}{plan.cuando}</span>
         <h3>{plan.titulo}</h3>
-        <span className="sitio">{plan.sitio}</span>
-        {plan.etiqueta && (
-          <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap', letterSpacing: '0.04em' }}>
-            {plan.etiquetaMarca && <Check size={11} strokeWidth={2.5} aria-hidden />}
-            {plan.etiqueta}
-          </span>
-        )}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, paddingTop: 2 }}>
+        <span className="tarjeta-plan-dato">{cuadro('var(--color-lugar)')}{plan.sitio.toUpperCase()} · {plan.minutos} MIN</span>
+        <span className="tarjeta-plan-dato">
           {plan.gente.map((g) => (
             <span key={g} className="inicial">{g}</span>
           ))}
-          {plan.extra && <span className="eti eti-10 eti-3" style={{ marginLeft: 4 }}>{plan.extra}</span>}
-        </div>
-        {plan.fuera && <span className="eti eti-10">FUERA DE TU HORARIO</span>}
+          <span style={{ paddingLeft: 4 }}>{plan.quien}</span>
+        </span>
+        {plan.fuera ? (
+          <span className="tarjeta-plan-dato fuerte">FUERA DE TU HORARIO</span>
+        ) : (
+          <span className="tarjeta-plan-dato"><span aria-hidden style={{ width: 7, height: 7, flexShrink: 0, borderRadius: '50%', background: 'var(--color-nivel)' }} />{plan.nivel}</span>
+        )}
       </div>
     </button>
   )
@@ -86,11 +83,12 @@ export function FilaEjercicio({ nombre, dosis, pose, onAbrir }: { nombre: string
 
 /**
  * C · Tarjeta de ejercicio · abierta: la pantalla entera es el muñeco grande; al abrir hace una
- * repetición y se para abajo. Tocar la repite. De lado / De frente con el interruptor, la
+ * repetición y se para abajo. Tocar la repite. Un solo muñeco (R22): «LADO · FRENTE» con el interruptor, la
  * variante de cada persona con su nombre y Cámara lenta (repite a la mitad).
  */
 export function TarjetaEjercicio({ poses, consigna, variantes, ritmo = 3 }: { poses: { lado: Pose; frente?: Pose }; consigna: string; variantes: Variante[]; ritmo?: number }) {
-  const [vista, setVista] = useState<'lado' | 'frente'>('lado')
+  // Vista inicial: la del JSON de la pose (`vistaPrincipal`); después, solo la cambia la persona.
+  const [vista, setVista] = useState<'lado' | 'frente'>(poses.frente ? poses.lado.vistaPrincipal ?? 'lado' : 'lado')
   const [lenta, setLenta] = useState(false)
   const [rep, setRep] = useState(0)
   const pose = vista === 'frente' && poses.frente ? poses.frente : poses.lado
@@ -106,7 +104,7 @@ export function TarjetaEjercicio({ poses, consigna, variantes, ritmo = 3 }: { po
         <span className="pantalla-cabecera">
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Led color="gente" tam={7} cuadrado />
-            <span className="eti">{vista === 'lado' ? 'DE LADO' : 'DE FRENTE'}</span>
+            <span className="eti">{vista === 'lado' ? 'LADO' : 'FRENTE'}</span>
           </span>
           <span className="eti" style={{ color: lenta ? 'var(--color-gente)' : 'var(--color-pantalla-texto-3)' }}>
             {lenta ? `CÁMARA LENTA · ${ritmo * 2} S` : `RITMO ${ritmo} S`}
@@ -127,10 +125,10 @@ export function TarjetaEjercicio({ poses, consigna, variantes, ritmo = 3 }: { po
       </button>
       <Interruptor
         etiqueta="Vista del ejercicio"
-        opciones={['De lado', 'De frente']}
-        valor={vista === 'lado' ? 'De lado' : 'De frente'}
-        desactivadas={poses.frente ? [] : ['De frente']}
-        onCambio={(v) => setVista(v === 'De lado' ? 'lado' : 'frente')}
+        opciones={['Lado', 'Frente']}
+        valor={vista === 'lado' ? 'Lado' : 'Frente'}
+        desactivadas={poses.frente ? [] : ['Frente']}
+        onCambio={(v) => setVista(v === 'Lado' ? 'lado' : 'frente')}
       />
       {variantes.map((v) => (
         <div key={v.quien} className="persona-variante">

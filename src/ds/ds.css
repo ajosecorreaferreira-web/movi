@@ -69,6 +69,13 @@
 
   /* ── Interruptor ── */
   .onda-aluminio { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+  /* La onda, de borde a borde (R20 de Instrumento): el dibujo llega a los bordes de su módulo o de la pantalla. */
+  .onda-aluminio > div:has(> svg) { margin-inline: -14px; }
+  .onda-plan { display: flex; flex-direction: column; gap: 6px; padding-block: 6px; }
+  .onda-plan-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-inline: var(--onda-margen, 0px); }
+  .onda-plan-nombres { position: relative; height: 14px; margin-inline: 0; }
+  .onda-plan-nombres > span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .movil-contenido > .onda-plan { margin-inline: -20px; --onda-margen: 20px; }
   .interruptor.compacto { height: 44px; padding: 3px; gap: 3px; }
   .interruptor.compacto button { padding: 0 10px; font-size: 10px; }
   .interruptor { display: flex; gap: 4px; padding: 4px; height: 56px; background: var(--color-pista); border-radius: var(--radio-modulo); }
@@ -95,6 +102,11 @@
   .selector { display: flex; flex-direction: column; gap: 8px; }
   .selector-dias { display: flex; gap: 4px; }
   .selector-dia { flex: 1 1 0; height: 52px; flex-direction: column; gap: 3px; padding: 0; letter-spacing: 0.02em; font-size: 10px; }
+  /* Semana fija: el LED a 10 px del borde de arriba (Instrumento v0.17); los pasados, apagados. */
+  .selector-dia.semana { height: 56px; justify-content: flex-start; padding-top: 10px; gap: 4px; }
+  .selector-dia:disabled { background: var(--color-aluminio); }
+  .selector-dia .led-hueco { background: transparent; }
+  .selector-semana { width: 44px; flex: 0 0 44px; height: 56px; padding: 0; }
   .selector-dia .num { font-family: var(--font-display); font-weight: 300; font-size: 16px; line-height: 16px; letter-spacing: 0; text-transform: none; }
   .franja { display: flex; align-items: flex-end; gap: 2px; height: 44px; padding: 0 6px 8px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); touch-action: none; cursor: pointer; }
   .franja span { flex: 1 1 0; height: 10px; background: var(--color-pista); transition: height var(--duracion-rueda) var(--muelle); }
@@ -110,9 +122,12 @@
   .tarjeta-plan:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
   .tarjeta-plan-figura { width: 120px; flex-shrink: 0; align-self: stretch; display: flex; align-items: center; justify-content: center; background: var(--color-pantalla); }
   .tarjeta-plan-info { flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-width: 0; }
-  .tarjeta-plan-info h3 { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 23px; letter-spacing: -0.01em; margin: 0; color: var(--color-tinta); }
-  .tarjeta-plan-info .sitio { font-family: var(--font-display); font-size: 14.5px; line-height: 1.45; color: var(--color-tinta-2); }
-  .tarjeta-plan.fuera .tarjeta-plan-info h3, .tarjeta-plan.fuera .sitio { color: var(--color-tinta-3); }
+  /* El deporte, 2 líneas como máximo; el alto de las 2 líneas se reserva siempre: todas las tarjetas miden igual. */
+  .tarjeta-plan-info h3 { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 23px; letter-spacing: -0.01em; margin: 0; color: var(--color-tinta); height: 46px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .tarjeta-plan-dato { display: flex; align-items: center; gap: 6px; min-height: 12px; white-space: nowrap; overflow: hidden; font-family: var(--font-mono); font-weight: 500; font-size: 10px; line-height: 12px; letter-spacing: 0.02em; color: var(--color-tinta-2); }
+  .tarjeta-plan-dato.fuerte { color: var(--color-tinta); letter-spacing: 0.06em; }
+  .tarjeta-plan.fuera .tarjeta-plan-info h3, .tarjeta-plan.fuera .tarjeta-plan-dato { color: var(--color-tinta-3); }
+  .tarjeta-plan.fuera .tarjeta-plan-dato.fuerte:last-child { color: var(--color-tinta); }
   .inicial { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 22px; height: 22px; border-radius: var(--radio-tecla); background: var(--color-gente); color: var(--color-tinta); font-family: var(--font-mono); font-weight: 500; font-size: 10px; }
   .tarjeta-plan.fuera .inicial { background: var(--color-pista); }
 

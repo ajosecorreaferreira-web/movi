@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cabezal, duracionTotal, inicios, muestras, quedan, tramoEn, type Tramo } from './tramos'
+import { cabezal, duracionTotal, geometriaPlan, inicios, muestras, quedan, tramoEn, type Tramo } from './tramos'
 
 const ENTRENO: Tramo[] = [
   { nombre: 'Calentar', minutos: 5, intensidad: 2 },
@@ -46,5 +46,32 @@ describe('onda', () => {
     // El reto (4–5) es más alto que el calentar (2); el final se apaga.
     expect(media(84, 98)).toBeGreaterThan(media(2, 18))
     expect(a.at(-1)!).toBeLessThan(0.05)
+  })
+})
+
+describe('onda sobre aluminio (Instrumento v0.17)', () => {
+  const T: Tramo[] = [
+    { nombre: 'Calentar', minutos: 5, intensidad: 2 },
+    { nombre: 'Fuerza', minutos: 15, intensidad: 4, principal: true },
+    { nombre: 'Estirar', minutos: 5, intensidad: 1 },
+  ]
+  it('de borde a borde: el inicio y el fin llegan a los bordes', () => {
+    const g = geometriaPlan(T, 390, 88)
+    expect(g.marcadores[0].x).toBeLessThan(8)
+    expect(g.marcadores.at(-1)!.x).toBeGreaterThan(382)
+  })
+  it('la media tiene la base recta abajo: ningún punto baja de la línea', () => {
+    const g = geometriaPlan(T, 390, 72, 'media')
+    for (const t of g.trozos) {
+      const ys = [...t.d.matchAll(/L?[\d.]+ ([\d.]+)/g)].map((m) => Number(m[1]))
+      expect(Math.max(...ys)).toBeLessThanOrEqual(g.linea + 0.01)
+    }
+  })
+  it('la completa es simétrica alrededor de la línea central', () => {
+    const g = geometriaPlan(T, 390, 88)
+    expect(g.linea).toBe(44)
+    const ys = [...g.trozos[1].d.matchAll(/L?[\d.]+ ([\d.]+)/g)].map((m) => Number(m[1]))
+    expect(Math.min(...ys)).toBeLessThan(44)
+    expect(Math.max(...ys)).toBeGreaterThan(44)
   })
 })

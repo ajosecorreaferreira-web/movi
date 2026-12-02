@@ -3,7 +3,7 @@ import { suena } from './sonido'
 
 /**
  * C · Interruptor: dos o tres posiciones con su nombre: la variante de un ejercicio («A LA SILLA · LIBRE · CON PESO»,
- * nunca «más fácil», R14), la vista («DE LADO · DE FRENTE») o «LISTA · MAPA». La elegida es una tecla enclavada
+ * nunca «más fácil», R14), la vista («LADO · FRENTE») o «LISTA · MAPA». La elegida es una tecla enclavada
  * con LED naranja (R19). `compacto`: 44 px de alto, para cabeceras.
  */
 export function Interruptor({

@@ -210,17 +210,19 @@ function Polaroids() {
     io.observe(el)
     return () => io.disconnect()
   }, [])
+  // Mismo recorte cuadrado y la gente a la misma escala, más cerca de las personas que del paisaje (revisión del 2 dic).
+  // Recorte: [x, y, lado] en fracciones del ancho de la foto, y la proporción ancho / alto de la foto.
   const fotos = [
-    ['12-carrito', '/fotos/12-carrito-movil-900.webp', 'Tienes un bebé de cuatro meses y ganas de hablar con alguien adulto', 'Dos personas caminan a buen ritmo por el parque, una empujando un carrito'],
-    ['p3-perros', '/fotos/p3-perros-1200.webp', 'Has llegado al barrio hace poco', 'Dos personas agachadas junto a sus perros en un camino del pinar, riéndose'],
-    ['p2-banco', '/fotos/p2-banco-1200.webp', 'Te gustaba moverte y lo dejaste', 'Dos personas mayores se ríen en un banco del parque'],
+    ['12-carrito', '/fotos/12-carrito-movil-900.webp', 'Tienes un bebé de cuatro meses y ganas de hablar con alguien adulto', 'Dos personas caminan a buen ritmo por el parque, una empujando un carrito', [0.1, 0.222, 0.444], '900 / 1125'],
+    ['p3-perros', '/fotos/p3-perros-1200.webp', 'Has llegado al barrio hace poco', 'Dos personas agachadas junto a sus perros en un camino del pinar, riéndose', [0.172, 0.109, 0.656], '1 / 1'],
+    ['p2-banco', '/fotos/p2-banco-1200.webp', 'Te gustaba moverte y lo dejaste', 'Dos personas mayores se ríen en un banco del parque', [0, 0, 1], '1 / 1'],
   ] as const
   return (
     <div ref={ref} className={`web-polaroids ${revelado ? 'revelado' : ''}`}>
-      {fotos.map(([n, src, texto, alt], i) => (
+      {fotos.map(([n, src, texto, alt, [x, y, lado], proporcion], i) => (
         <figure key={n} className="polaroid">
           <div className="marco">
-            <img src={src} alt={alt} loading="lazy" decoding="async" style={{ transitionDelay: `${i * 0.35}s` }} />
+            <img src={src} alt={alt} loading="lazy" decoding="async" style={{ transitionDelay: `${i * 0.35}s`, aspectRatio: proporcion, width: `${100 / lado}%`, left: `${(-x / lado) * 100}%`, top: `${(-y / lado) * 100}%` }} />
           </div>
           <figcaption>{texto}</figcaption>
         </figure>

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, Lock, Play, Plus, ShieldCheck } from 'lucide-react'
 import { Campo, FilaEjercicio, Interruptor, Led, Onda, SelectorCuando, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
-import { enRango, proximosDias } from '@/ds/cuando'
+import { claveDe, enRango } from '@/ds/cuando'
 import { usePiloto, HOY } from './estado'
 import { MARCA } from '@/lib/marca'
 import { EJERCICIOS_GRUPO, EJERCICIOS_PAREJA, ENTRENO_GRUPO, ENTRENO_PAREJA, PLANES } from './datos'
@@ -23,11 +23,10 @@ const CABECERA_CERCA = (
 export function Cerca() {
   const navegar = useNavigate()
   const sinPlanes = usePiloto((s) => s.sinPlanes)
-  const dias = useMemo(() => proximosDias(HOY), [])
   const [cuando, setCuando] = useState<Cuando>({ dias: [], rango: null })
   const filtrando = cuando.dias.length > 0 || !!cuando.rango
   const encaja = (p: (typeof PLANES)[number]) =>
-    (!cuando.dias.length || cuando.dias.includes(dias[p.dia].clave)) && (!cuando.rango || enRango(p.hora, cuando.rango))
+    (!cuando.dias.length || cuando.dias.includes(claveDe(new Date(HOY.getFullYear(), HOY.getMonth(), HOY.getDate() + p.dia)))) && (!cuando.rango || enRango(p.hora, cuando.rango))
   const planes = sinPlanes ? PLANES.filter((p) => p.id === 'funcional') : PLANES
   const ordenados = filtrando ? [...planes.filter(encaja), ...planes.filter((p) => !encaja(p))] : planes
   const n = planes.filter(encaja).length
@@ -38,7 +37,7 @@ export function Cerca() {
       nav="CERCA"
       pie={
         sinPlanes ? (
-          <Tecla variante="principal" icono={<Plus size={18} strokeWidth={1.5} />}>Proponer un plan</Tecla>
+          <Tecla variante="principal" icono={<Plus size={18} strokeWidth={1.5} />} onClick={() => navegar('/piloto/1/proponer-plan')}>Proponer un plan</Tecla>
         ) : undefined
       }
     >
@@ -47,7 +46,7 @@ export function Cerca() {
         {/* El mapa aún no tiene pantalla en el piloto: «MAPA» se ve, pero no se puede elegir. */}
         <Interruptor compacto etiqueta="Ver como" opciones={['Lista', 'Mapa']} valor="Lista" desactivadas={['Mapa']} onCambio={() => undefined} />
       </div>
-      <SelectorCuando dias={dias} valor={cuando} onCambio={setCuando} planes={n} horaMax={18} plegado />
+      <SelectorCuando hoy={HOY} valor={cuando} onCambio={setCuando} planes={n} horaMax={18} plegado />
       {sinPlanes && (
         <>
           <span className="eti">ESTA SEMANA PUEDES EMPEZAR TÚ</span>
@@ -71,6 +70,7 @@ export function Cerca() {
   )
 }
 
+/** Saludo: fila a todo el ancho, play de 44 × 44, una línea fina y la duración en mono. */
 function Saludo({ etiqueta, segundos }: { etiqueta: string; segundos: number }) {
   const [t, setT] = useState<number | null>(null)
   useEffect(() => {
@@ -79,14 +79,12 @@ function Saludo({ etiqueta, segundos }: { etiqueta: string; segundos: number }) 
     const id = setTimeout(() => setT((v) => (v === null ? null : v + 1)), 1000)
     return () => clearTimeout(id)
   }, [t, segundos])
-  const sonando = t !== null && t < segundos
   return (
-    <button type="button" className="tecla" style={{ justifyContent: 'flex-start', gap: 10 }} onClick={() => { suena.tecla(); setT(0) }} aria-label={`${etiqueta}, ${segundos} segundos`}>
-      <Play size={14} strokeWidth={1.5} fill="currentColor" aria-hidden />
-      <span>{etiqueta} · 0:{String(segundos).padStart(2, '0')}</span>
-      <span aria-hidden style={{ flex: 1, height: 4, background: 'var(--color-pista)', position: 'relative' }}>
-        <span style={{ position: 'absolute', inset: 0, width: `${((t ?? 0) / segundos) * 100}%`, background: sonando ? 'var(--color-gente)' : 'var(--color-tinta)' }} />
-      </span>
+    <button type="button" className="saludo-fila" onClick={() => { suena.tecla(); setT(0) }} aria-label={`${etiqueta}, ${segundos} segundos`}>
+      <span className="play"><Play size={14} strokeWidth={1.5} fill="currentColor" aria-hidden /></span>
+      <span className="eti eti-10">{etiqueta.toUpperCase()}</span>
+      <span className="linea" aria-hidden><span style={{ width: `${((t ?? 0) / segundos) * 100}%` }} /></span>
+      <span className="eti eti-10 eti-3">0:{String(segundos).padStart(2, '0')}</span>
     </button>
   )
 }
@@ -99,17 +97,23 @@ export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
   return (
     <Movil
       cabecera={<Cabecera atras="/piloto/1/cerca" tiempo titulo={pareja ? 'VIE · 8:00' : 'HOY · 16:30'} />}
-      pie={<Tecla variante="principal" onClick={() => { usePiloto.getState().set({ modo }); navegar('/piloto/1/cuenta') }}>Me apunto</Tecla>}
+      pie={
+        <>
+          {/* En pareja, contrapropuesta (R33 de conexión); en grupo, otro plan nuevo. */}
+          <Tecla onClick={() => navegar(pareja ? '/piloto/1/proponer' : '/piloto/1/proponer-plan')}>{pareja ? 'Proponer otra cosa' : 'Proponer otro plan'}</Tecla>
+          <Tecla variante="principal" onClick={() => { usePiloto.getState().set({ modo }); navegar('/piloto/1/cuenta') }}>Me apunto</Tecla>
+        </>
+      }
     >
       <Titulo>{pareja ? 'Fuerza en las máquinas' : 'Caminata por el pinar'}</Titulo>
       <Lugar>{pareja ? 'DEHESA · GIMNASIO AL AIRE LIBRE · 6 MIN' : 'DEHESA DE NAVALCARBÓN · CAMINO · 8 MIN'}</Lugar>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, color: 'var(--color-tinta-2)' }}>
         <Lock size={14} strokeWidth={1.5} aria-hidden /> El punto exacto lo ves al apuntarte
       </span>
-      <div className="modulo">
-        <div className="modulo-fila">
+      <div className="modulo quien-va">
+        <div className="modulo-fila" style={{ alignItems: 'flex-start', gap: 14 }}>
           <span className="inicial" style={{ width: 40, height: 40, fontSize: 14 }}>{pareja ? 'A' : 'L'}</span>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {pareja ? (
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <span className="eti">ANA</span>
@@ -118,10 +122,10 @@ export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
                 </button>
               </span>
             ) : (
-              <span className="eti">LUCÍA · ORGANIZA</span>
+              <span className="eti" style={{ minHeight: 24, display: 'flex', alignItems: 'center' }}>LUCÍA ORGANIZA</span>
             )}
             <span style={{ fontSize: 16 }}>{pareja ? 'Alondra charlatana · café después' : 'Alondra charlatana · 31 sesiones'}</span>
-            {pareja && <span className="eti eti-10 eti-3" style={{ letterSpacing: '0.04em' }}>12 SESIONES · 4 REPITEN · PUNTUAL ×5</span>}
+            <span className="eti eti-10 eti-3" style={{ letterSpacing: '0.02em' }}>{pareja ? '12 SESIONES · 4 REPITEN · PUNTUAL ×5' : '3 DE 6 · ACTIVO'}</span>
           </div>
         </div>
         <Saludo etiqueta={pareja ? 'SU SALUDO' : 'SALUDO DE LUCÍA'} segundos={pareja ? 14 : 11} />
@@ -175,7 +179,7 @@ export function Cuenta() {
       <Titulo>Entra con un toque</Titulo>
       <Texto>Para guardar tu plan y avisarte. Sin teléfono y sin contraseñas.</Texto>
       {ios ? teclas.reverse() : teclas}
-      <p className="texto" style={{ fontSize: 15, textAlign: 'center' }}>
+      <p className="texto" style={{ fontSize: 15 }}>
         Al seguir aceptas la <a href="/privacidad" style={{ color: 'var(--color-tinta)' }}>política de privacidad</a> y las <a href="/aviso-legal" style={{ color: 'var(--color-tinta)' }}>condiciones</a>
       </p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} aria-hidden>
@@ -198,7 +202,7 @@ const NIVELES = [
   ['Élite', 'CROSSFIT'],
 ]
 
-/** Registro 2 de 2: el nivel con su nombre (R12). Al elegir pasa sola: en grupo, a «Estás dentro»; en pareja, a «Tu sitio está guardado». */
+/** Registro 2 de 2: el nivel con su nombre (R12). Al elegir pasa sola: en grupo, a «Estás dentro»; en pareja, a «Tu sitio está guardado» si el plan pide identidad, o a «Plan hecho». */
 export function Nivel() {
   const navegar = useNavigate()
   const { nivel, set, modo } = usePiloto()
@@ -220,7 +224,9 @@ export function Nivel() {
               onClick={() => {
                 suena.tecla()
                 set({ nivel: n })
-                setTimeout(() => navegar(modo === 'grupo' ? '/piloto/1/dentro' : '/piloto/1/sitio'), 450)
+                // En grupo, «Estás dentro». En pareja, la comprobación solo si el plan la pide y aún no la tienes (conexión v0.12).
+                const { pideIdentidad, identidadComprobada } = usePiloto.getState()
+                setTimeout(() => navegar(modo === 'grupo' ? '/piloto/1/dentro' : pideIdentidad && !identidadComprobada ? '/piloto/1/sitio' : '/piloto/1/plan-hecho'), 450)
               }}
             >
               <Led color={on ? 'gente' : 'nivel'} />
