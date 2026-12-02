@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  AnilloCuenta, AnilloFin, Campo, FiguraLuces, FilaEjercicio, Interruptor, Led, Navegacion, Onda, Pantalla, Pestanas,
-  POSES, Reputacion, Sello, SelloElegible, SELLOS, SelectorCuando, SenalEncuentro, suena, TarjetaEjercicio, TarjetaPlan, Tecla,
+  AnilloCompartido, AnilloCuenta, AnilloFin, Campo, FiguraLuces, FilaEjercicio, Interruptor, Led, Navegacion, Onda, Pantalla, Pestanas,
+  POSES, Reputacion, Sello, SelloComprobada, SelloElegible, SELLOS, SelectorCuando, SenalEncuentro, suena, TarjetaEjercicio, TarjetaPlan, Tecla, TeclaSeleccion,
   useMovimientoReducido, useSonido, type Cuando, type Destino, type NombreSello, type Tramo,
 } from '@/ds'
 import { encuadrar, fotogramaAlPorcentaje } from '@/ds/figura'
@@ -62,6 +62,8 @@ export default function DS() {
   const [senal, setSenal] = useState(false)
   const [cuenta, setCuenta] = useState(18)
   const [corre, setCorre] = useState(false)
+  const [eleccion, setEleccion] = useState('HORA')
+  const [mitades, setMitades] = useState<[boolean, boolean]>([true, false])
 
   useEffect(() => {
     if (!corre) return
@@ -128,6 +130,32 @@ export default function DS() {
           <Estado nombre="CON LED"><Tecla led="gente">Voz</Tecla></Estado>
           <Estado nombre="ENCLAVADA · NARANJA"><Tecla led="apagado" enclavada>Libre</Tecla></Estado>
           <Estado nombre="ENCLAVADA · TIEMPO"><Tecla led="tiempo" enclavada>Tarde</Tecla></Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="tecla-seleccion" titulo="Tecla de selección" codigo="C · TECLA DE SELECCIÓN · LED ARRIBA, CENTRADO · ETIQUETA DEBAJO · R19" nota="La misma en el Selector de cuándo (días y atajos), en Cerca y en «Proponer otra cosa». Elegida: aluminio pulsado y LED en el color de su función. Dos teclas en una fila: 50/50 y 58 de alto.">
+        <Rejilla min={330}>
+          <Estado nombre="ELECCIÓN · ¿QUÉ CAMBIAS?">
+            <div style={{ display: 'flex', gap: 6 }}>
+              {['HORA', 'SITIO', 'EJERCICIO'].map((e) => (
+                <TeclaSeleccion key={e} etiqueta={e} led={e === 'HORA' ? 'tiempo' : 'gente'} elegida={eleccion === e} onElegir={() => setEleccion(e)} />
+              ))}
+            </div>
+          </Estado>
+          <Estado nombre="DÍAS · PASADO · HOY · ELEGIDO">
+            <div style={{ display: 'flex', gap: 4 }}>
+              <TeclaSeleccion etiqueta="X" numero={25} apagada />
+              <TeclaSeleccion etiqueta="J" numero={26} hoy />
+              <TeclaSeleccion etiqueta="V" numero={27} elegida />
+              <TeclaSeleccion etiqueta="S" numero={28} />
+            </div>
+          </Estado>
+          <Estado nombre="DOS TECLAS EN UNA FILA · 50/50 · 58">
+            <div className="teclas-fila">
+              <Tecla>Silenciar</Tecla>
+              <Tecla variante="principal" icono={<span />}>Colgar</Tecla>
+            </div>
+          </Estado>
         </Rejilla>
       </Seccion>
 
@@ -273,6 +301,31 @@ export default function DS() {
           </Estado>
           <Estado nombre="FIN DEL ENTRENO">
             <div style={{ display: 'flex', justifyContent: 'center' }}><AnilloFin cifra="30" etiqueta="MINUTOS CON ANA" /></div>
+          </Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="sello-comprobada" titulo="Sello comprobada" codigo="C · SELLO COMPROBADA · FONDO GENTE · TEXTO EN TINTA (R2) · SOLO EN POSITIVO" nota="Sustituye al texto «IDENTIDAD COMPROBADA» con su check en todas partes. Quien no ha comprobado su identidad no muestra nada (R18).">
+        <Rejilla min={240}>
+          <Estado nombre="NORMAL · JUNTO A UN NOMBRE">
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 }}><span style={{ fontSize: 16 }}>Ana</span><SelloComprobada /></span>
+          </Estado>
+          <Estado nombre="GRANDE · IDENTIDAD COMPROBADA">
+            <span style={{ display: 'flex', alignItems: 'center', minHeight: 44 }}><SelloComprobada grande /></span>
+          </Estado>
+        </Rejilla>
+      </Seccion>
+
+      <Seccion id="anillo-compartido" titulo="Anillo compartido" codigo="C · ANILLO · DOS MITADES · ENTRENAR POR TU CUENTA · R35 DE CONEXIÓN" nota="Cada mitad se enciende cuando esa persona completa su parte; el anillo se cierra con las dos.">
+        <Rejilla min={210}>
+          <Estado nombre={`${Number(mitades[0]) + Number(mitades[1])} DE 2`}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <AnilloCompartido tu={mitades[0]} otra={mitades[1]} nombre="Ana" />
+              <div className="teclas-fila" style={{ width: '100%' }}>
+                <Tecla led={mitades[0] ? 'gente' : 'apagado'} enclavada={mitades[0]} onClick={() => setMitades(([t, o]) => [!t, o])}>Tú</Tecla>
+                <Tecla led={mitades[1] ? 'gente' : 'apagado'} enclavada={mitades[1]} onClick={() => setMitades(([t, o]) => [t, !o])}>Ana</Tecla>
+              </div>
+            </div>
           </Estado>
         </Rejilla>
       </Seccion>

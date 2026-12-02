@@ -29,8 +29,9 @@ export type PlanResumen = {
 
 /**
  * C · Tarjeta de plan (Instrumento v0.17): a la izquierda, una pantalla con una sola figura quieta en el
- * fotograma clave (sin onda: R20, R21); a la derecha, solo cinco datos: cuándo (azul), el deporte (2 líneas
- * como máximo), dónde (ocre), quién (naranja) y el nivel con su nombre. Todas las tarjetas, de la misma altura.
+ * fotograma clave (sin onda: R20, R21); a la derecha, cinco datos y en este orden: el deporte (2 líneas como
+ * máximo), cuándo (azul), dónde (ocre), quién (naranja) y el nivel con su nombre. Una sola tarjeta, sin variantes
+ * de contenido y siempre del mismo alto (Instrumento v0.18).
  * Duración, distancia, descripción, material, onda y saludos van al detalle.
  * Si no encaja: texto en tinta 3, figura apagada y «FUERA DE TU HORARIO» en lugar del nivel. Nunca opacidad.
  * `animada`: el muñeco en bucle (portada de la web). En la lista de la app, siempre quieto (R21).
@@ -43,8 +44,8 @@ export function TarjetaPlan({ plan, onAbrir, animada }: { plan: PlanResumen; onA
         <FiguraLuces pose={plan.pose} modo={animada ? 'bucle' : 'quieta'} ancho={112} alto={120} apagada={plan.fuera} etiqueta={`Ejercicio principal de ${plan.titulo}`} />
       </div>
       <div className="tarjeta-plan-info">
-        <span className="tarjeta-plan-dato fuerte">{cuadro('var(--color-tiempo)')}{plan.cuando}</span>
         <h3>{plan.titulo}</h3>
+        <span className="tarjeta-plan-dato fuerte">{cuadro('var(--color-tiempo)')}{plan.cuando}</span>
         <span className="tarjeta-plan-dato">{cuadro('var(--color-lugar)')}{plan.sitio.toUpperCase()} · {plan.minutos} MIN</span>
         <span className="tarjeta-plan-dato">
           {plan.gente.map((g) => (

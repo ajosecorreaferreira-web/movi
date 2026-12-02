@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check, Lock, Play, Plus, ShieldCheck } from 'lucide-react'
-import { Campo, FilaEjercicio, Interruptor, Led, Onda, SelectorCuando, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
+import { Lock, Play, Plus, ShieldCheck } from 'lucide-react'
+import { Campo, FilaEjercicio, Interruptor, Led, Onda, SelectorCuando, SelloComprobada, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
 import { claveDe, enRango } from '@/ds/cuando'
 import { usePiloto, HOY } from './estado'
 import { MARCA } from '@/lib/marca'
@@ -117,9 +117,7 @@ export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
             {pareja ? (
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <span className="eti">ANA</span>
-                <button type="button" className="sello-identidad" onClick={() => { suena.tecla(); navegar('/piloto/1/por-que?sin-plan') }} aria-label="Identidad comprobada. Por qué se comprueba">
-                  <Check size={12} strokeWidth={2} aria-hidden />IDENTIDAD COMPROBADA
-                </button>
+                <SelloComprobada onAbrir={() => navegar('/piloto/1/por-que?sin-plan')} />
               </span>
             ) : (
               <span className="eti" style={{ minHeight: 24, display: 'flex', alignItems: 'center' }}>LUCÍA ORGANIZA</span>

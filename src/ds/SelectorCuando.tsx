@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { Led } from './Tecla'
+import { TeclaSeleccion } from './Tecla'
 import { suena } from './sonido'
 import { atajoDeRango, atajosHasta, enRango, horaDesdePosicion, horasHasta, rangoEntre, resumen, semanaFija, type Dia, type Rango } from './cuando'
 
@@ -69,22 +69,16 @@ export function SelectorCuando({
         {lista.map((d) => {
           const on = valor.dias.includes(d.clave)
           return (
-            <button
+            <TeclaSeleccion
               key={d.clave}
-              type="button"
-              aria-pressed={d.pasado ? undefined : on}
-              disabled={d.pasado}
-              aria-label={d.numero === undefined ? d.etiqueta : `${d.nombre ?? d.etiqueta} ${d.numero}${d.hoy ? ', hoy' : ''}`}
-              className={`tecla selector-dia ${on ? 'enclavada' : ''} ${hoy ? 'semana' : ''}`}
-              onClick={() => {
-                suena.tecla()
-                onCambio({ ...valor, dias: on ? valor.dias.filter((k) => k !== d.clave) : [...valor.dias, d.clave] })
-              }}
-            >
-              {d.pasado ? <span aria-hidden className="led led-5 led-hueco" /> : <Led color={on ? 'tiempo' : d.hoy ? 'gente' : 'apagado'} tam={5} />}
-              <span>{d.etiqueta}</span>
-              {d.numero !== undefined && <span className="num">{d.numero}</span>}
-            </button>
+              etiqueta={d.etiqueta}
+              numero={d.numero}
+              elegida={on}
+              hoy={d.hoy}
+              apagada={d.pasado}
+              ariaLabel={d.numero === undefined ? d.etiqueta : `${d.nombre ?? d.etiqueta} ${d.numero}${d.hoy ? ', hoy' : ''}`}
+              onElegir={() => onCambio({ ...valor, dias: on ? valor.dias.filter((k) => k !== d.clave) : [...valor.dias, d.clave] })}
+            />
           )
         })}
         {hoy && (
@@ -151,23 +145,14 @@ export function SelectorCuando({
         {atajos.map(([clave, a]) => {
           const on = atajo === clave
           return (
-            <button
+            <TeclaSeleccion
               key={clave}
-              type="button"
-              aria-pressed={on}
-              className={`tecla ${on ? 'enclavada' : ''}`}
-              style={{ flexGrow: a.rango[1] - a.rango[0] + 1, flexBasis: 0 }}
-              onClick={() => {
-                suena.tecla()
-                onCambio({ ...valor, rango: on ? null : a.rango })
-              }}
-            >
-              <span className="fila">
-                <Led color={on ? 'tiempo' : 'apagado'} tam={5} />
-                {a.etiqueta}
-              </span>
-              <span>{a.rango[0]}–{a.rango[1]} H</span>
-            </button>
+              etiqueta={a.etiqueta}
+              detalle={`${a.rango[0]}–${a.rango[1]} H`}
+              elegida={on}
+              style={{ flexGrow: a.rango[1] - a.rango[0] + 1 }}
+              onElegir={() => onCambio({ ...valor, rango: on ? null : a.rango })}
+            />
           )
         })}
       </div>

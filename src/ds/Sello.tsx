@@ -3,6 +3,30 @@ import { suena } from './sonido'
 import type { NombreSello } from './constantes'
 
 
+/**
+ * C · Sello comprobada (Instrumento v0.18): fondo naranja, check y «COMPROBADA» en tinta (nunca naranja sobre
+ * aluminio, R2). Solo en positivo: quien no ha comprobado su identidad no muestra nada (R18).
+ * `grande`: el momento de «Identidad comprobada». Con `onAbrir`, es una tecla que abre el porqué.
+ */
+export function SelloComprobada({ grande, onAbrir }: { grande?: boolean; onAbrir?: () => void }) {
+  const clase = `sello-comprobada ${grande ? 'grande' : ''}`
+  const contenido = (
+    <>
+      <Check size={grande ? 16 : 12} strokeWidth={1.5} aria-hidden />
+      COMPROBADA
+    </>
+  )
+  return onAbrir ? (
+    <button type="button" className={clase} aria-label="Identidad comprobada. Por qué se comprueba" onClick={() => { suena.tecla(); onAbrir() }}>
+      {contenido}
+    </button>
+  ) : (
+    <span className={clase} role="img" aria-label="Identidad comprobada">
+      {contenido}
+    </span>
+  )
+}
+
 /** C · Sello público, con su recuento. */
 export function Sello({ nombre, recuento }: { nombre: NombreSello; recuento?: number | string }) {
   return (
@@ -54,12 +78,7 @@ export function Reputacion({ datos }: { datos: DatosReputacion }) {
         <span className="inicial">{datos.nombre[0]}</span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           <span className="nombre">{datos.nombre}</span>
-          {datos.identidadComprobada && (
-            <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Check size={14} strokeWidth={2} aria-hidden />
-              <span className="eti eti-10">IDENTIDAD COMPROBADA</span>
-            </span>
-          )}
+          {datos.identidadComprobada && <SelloComprobada />}
         </div>
       </div>
       {nueva ? (

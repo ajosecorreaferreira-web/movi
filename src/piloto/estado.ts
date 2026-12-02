@@ -12,7 +12,7 @@ type Estado = {
   modo: Modo
   sinPlanes: boolean
   /** Qué hace Ana al llegar a la señal de encuentro. */
-  anaLlega: 'llega' | 'no'
+  anaLlega: 'llega' | 'tarde' | 'no'
   anaAPunto: boolean
   anaRepetiria: boolean
   nivel: string | null
@@ -39,7 +39,7 @@ type Estado = {
 const INICIAL = {
   modo: 'pareja' as Modo,
   sinPlanes: false,
-  anaLlega: 'llega' as const,
+  anaLlega: 'llega' as 'llega' | 'tarde' | 'no',
   anaAPunto: true,
   anaRepetiria: true,
   nivel: null,

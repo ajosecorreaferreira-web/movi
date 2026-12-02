@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Play, X } from 'lucide-react'
-import { Interruptor, Led, SelectorCuando, suena, Tecla, type Cuando } from '@/ds'
+import { Interruptor, Led, SelectorCuando, suena, Tecla, TarjetaPlan, TeclaSeleccion, type Cuando } from '@/ds'
+import { semanaFija } from '@/ds/cuando'
+import { PLANES } from './datos'
 import { HOY, usePiloto } from './estado'
 import { Cabecera, Etiqueta, Movil, Texto, Titulo } from './ui'
 
@@ -13,10 +15,12 @@ import { Cabecera, Etiqueta, Movil, Texto, Titulo } from './ui'
 type Cambia = 'hora' | 'sitio' | 'ejercicio'
 
 const CAMBIOS: { clave: Cambia; etiqueta: string; led: 'tiempo' | 'gente' }[] = [
-  { clave: 'hora', etiqueta: 'Otra hora', led: 'tiempo' },
-  { clave: 'sitio', etiqueta: 'Otro sitio', led: 'gente' },
-  { clave: 'ejercicio', etiqueta: 'Otro ejercicio', led: 'gente' },
+  { clave: 'hora', etiqueta: 'HORA', led: 'tiempo' },
+  { clave: 'sitio', etiqueta: 'SITIO', led: 'gente' },
+  { clave: 'ejercicio', etiqueta: 'EJERCICIO', led: 'gente' },
 ]
+const HORAS = ['8:00', '9:00', '10:00', '17:00']
+const fuerza = PLANES.find((p) => p.id === 'fuerza')!
 
 const SITIOS = ['Parque de Lisboa · calistenia', 'Pinar · biosaludables']
 const EJERCICIOS = ['Zancada con peso', 'Peso muerto con mancuerna']
@@ -32,8 +36,11 @@ function Cerrar({ titulo, a = '/piloto/1/plan-pareja' }: { titulo: string; a?: s
   )
 }
 
-/** Saludo opcional de 20 s como máximo (C · Grabadora, R15 de Instrumento). En el piloto se simula: nunca abre el micrófono. */
-function SaludoOpcional() {
+/**
+ * Grabación corta de 20 s como máximo (C · Grabadora, R15 de Instrumento): el saludo de una propuesta o la pista.
+ * En el piloto se simula: nunca abre el micrófono.
+ */
+export function GrabacionCorta({ etiqueta = 'UN SALUDO · OPCIONAL', guardada = 'TU SALUDO', texto = '20 segundos como máximo. Ana lo oye con tu propuesta.' }: { etiqueta?: string; guardada?: string; texto?: string }) {
   const [s, setS] = useState<number | null>(null)
   const [guardado, setGuardado] = useState<number | null>(null)
   useEffect(() => {
@@ -71,30 +78,37 @@ function SaludoOpcional() {
       <span style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1 }}>
         <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {grabando && <Led color="gente" tam={5} />}
-          {grabando ? `GRABANDO · 0:${String(20 - s).padStart(2, '0')}` : guardado ? `TU SALUDO · 0:${String(guardado).padStart(2, '0')}` : 'UN SALUDO · OPCIONAL'}
+          {grabando ? `GRABANDO · 0:${String(20 - s).padStart(2, '0')}` : guardado ? `${guardada} · 0:${String(guardado).padStart(2, '0')}` : etiqueta}
         </span>
-        <span className="texto" style={{ fontSize: 14.5 }}>{grabando ? 'En la demo no se graba nada.' : '20 segundos como máximo. Ana lo oye con tu propuesta.'}</span>
+        <span className="texto" style={{ fontSize: 14.5 }}>{grabando ? 'En la demo no se graba nada.' : texto}</span>
       </span>
     </div>
   )
 }
 
-/** Proponer otra cosa: qué cambia (hora, sitio o ejercicio), con los selectores de siempre y un saludo opcional. */
-export function ProponerOtraCosa() {
+/**
+ * Proponer otra cosa: «¿QUÉ CAMBIAS?» arriba (hora, sitio o ejercicio), días y horas en Teclas de selección y un
+ * saludo opcional. `enChat`: desde el chat de una quedada ya aceptada (antes, «¿Otro día?»).
+ */
+export function ProponerOtraCosa({ enChat }: { enChat?: boolean }) {
   const navegar = useNavigate()
   const respuestaAna = usePiloto((s) => s.respuestaAna)
   const [cambia, setCambia] = useState<Cambia>('hora')
-  const [cuando, setCuando] = useState<Cuando>({ dias: ['2026-11-28'], rango: [9, 10] })
+  const [dia, setDia] = useState('2026-11-28')
+  const [hora, setHora] = useState('9:00')
   const [sitio, setSitio] = useState(SITIOS[0])
   const [ejercicio, setEjercicio] = useState(EJERCICIOS[0])
   const enviar = () => {
-    const despues = cambia === 'hora' ? 'sábado, 9:30' : cambia === 'sitio' ? sitio : ejercicio
+    const d = semanaFija(HOY).find((x) => x.clave === dia)
+    const nombre = d?.fecha ? d.fecha.toLocaleDateString('es-ES', { weekday: 'long' }) : 'sábado'
+    const despues = cambia === 'hora' ? `${nombre}, ${hora}` : cambia === 'sitio' ? sitio : ejercicio
     usePiloto.getState().set({ propuesta: { cambia, despues }, modo: 'pareja' })
-    navegar(respuestaAna === 'acepta' ? '/piloto/1/cuenta' : '/piloto/1/esta-vez-no')
+    if (enChat) navegar(respuestaAna === 'acepta' ? '/piloto/2/chat' : '/piloto/1/esta-vez-no')
+    else navegar(respuestaAna === 'acepta' ? '/piloto/1/cuenta' : '/piloto/1/esta-vez-no')
   }
   return (
     <Movil
-      cabecera={<Cerrar titulo="PROPONER OTRA COSA" />}
+      cabecera={<Cerrar titulo="PROPONER OTRA COSA" a={enChat ? '/piloto/2/chat' : '/piloto/1/plan-pareja'} />}
       pie={
         <>
           <span className="eti eti-10 eti-3" style={{ textAlign: 'center' }}>UNA PROPUESTA POR PERSONA</span>
@@ -103,18 +117,30 @@ export function ProponerOtraCosa() {
       }
     >
       <Etiqueta led="gente">A ANA · FUERZA EN LAS MÁQUINAS · VIE 8:00</Etiqueta>
-      <Titulo>¿Qué cambiarías?</Titulo>
-      <div role="radiogroup" aria-label="Qué cambia" style={{ display: 'flex', gap: 6 }}>
-        {CAMBIOS.map((c) => {
-          const on = cambia === c.clave
-          return (
-            <Tecla key={c.clave} role="radio" aria-checked={on} enclavada={on} led={on ? c.led : 'apagado'} className="tecla-cambio" style={{ flex: c.clave === 'ejercicio' ? 1.3 : 1 }} onClick={() => setCambia(c.clave)}>
-              {c.etiqueta}
-            </Tecla>
-          )
-        })}
+      <Titulo>{enChat ? 'Propón otra cosa a Ana' : '¿Qué cambiarías?'}</Titulo>
+      {enChat && <Texto>Sin explicaciones. Ana la acepta o dice «esta vez no». Una propuesta por persona.</Texto>}
+      <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>¿QUÉ CAMBIAS?</span>
+      <div role="group" aria-label="Qué cambias" style={{ display: 'flex', gap: 6 }}>
+        {CAMBIOS.map((c) => (
+          <TeclaSeleccion key={c.clave} etiqueta={c.etiqueta} elegida={cambia === c.clave} led={c.led} onElegir={() => setCambia(c.clave)} />
+        ))}
       </div>
-      {cambia === 'hora' && <SelectorCuando hoy={HOY} valor={cuando} onCambio={setCuando} horaMax={18} />}
+      {cambia === 'hora' && (
+        <>
+          <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>DÍA</span>
+          <div role="group" aria-label="Día" style={{ display: 'flex', gap: 4 }}>
+            {semanaFija(HOY).map((d) => (
+              <TeclaSeleccion key={d.clave} etiqueta={d.etiqueta} numero={d.numero} hoy={d.hoy} apagada={d.pasado} elegida={dia === d.clave} ariaLabel={`${d.nombre} ${d.numero}`} onElegir={() => setDia(d.clave)} />
+            ))}
+          </div>
+          <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>HORA</span>
+          <div role="group" aria-label="Hora" style={{ display: 'flex', gap: 4 }}>
+            {HORAS.map((h) => (
+              <TeclaSeleccion key={h} etiqueta={h} elegida={hora === h} onElegir={() => setHora(h)} />
+            ))}
+          </div>
+        </>
+      )}
       {cambia !== 'hora' && (
         <div role="radiogroup" aria-label={cambia === 'sitio' ? 'Otro sitio' : 'Otro ejercicio'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {(cambia === 'sitio' ? SITIOS : EJERCICIOS).map((o) => {
@@ -127,13 +153,13 @@ export function ProponerOtraCosa() {
           })}
         </div>
       )}
-      <SaludoOpcional />
+      <GrabacionCorta />
     </Movil>
   )
 }
 
 /** Quien recibe: «Ana te propone otra hora», el antes tachado y el después con el color de su función. */
-export function TeProponen() {
+export function TeProponen({ enChat }: { enChat?: boolean }) {
   const navegar = useNavigate()
   const [t, setT] = useState<number | null>(null)
   useEffect(() => {
@@ -143,12 +169,12 @@ export function TeProponen() {
   }, [t])
   return (
     <Movil
-      cabecera={<Cerrar titulo="PROPUESTA DE ANA" a="/piloto/1/cerca" />}
+      cabecera={<Cerrar titulo="PROPUESTA DE ANA" a={enChat ? '/piloto/2/chat' : '/piloto/1/cerca'} />}
       pie={
         <>
           {/* Manda una respuesta amable ya escrita y no pide motivos (R33 de conexión). */}
-          <Tecla onClick={() => navegar('/piloto/1/cerca')}>Esta vez no</Tecla>
-          <Tecla variante="principal" onClick={() => { usePiloto.getState().set({ propuesta: { cambia: 'hora', despues: 'sábado, 9:30' }, modo: 'pareja' }); navegar('/piloto/1/plan-hecho') }}>Aceptar</Tecla>
+          <Tecla onClick={() => navegar(enChat ? '/piloto/2/chat' : '/piloto/1/cerca')}>Esta vez no</Tecla>
+          <Tecla variante="principal" onClick={() => { usePiloto.getState().set({ propuesta: { cambia: 'hora', despues: 'sábado, 9:30' }, modo: 'pareja' }); navegar(enChat ? '/piloto/2/chat' : '/piloto/1/plan-hecho') }}>Aceptar</Tecla>
         </>
       }
     >
@@ -199,13 +225,7 @@ export function EstaVezNo() {
         <span style={{ fontSize: 16, lineHeight: 1.45 }}>«Esta vez no me viene bien. ¡Gracias por proponerlo!»</span>
       </div>
       <Texto>El plan de Ana sigue en pie: el viernes a las 8:00, en la Dehesa.</Texto>
-      <div className="modulo" style={{ background: 'transparent', gap: 6 }}>
-        <Etiqueta led="tiempo">VIE · 8:00</Etiqueta>
-        <span style={{ fontSize: 18, lineHeight: '23px' }}>Fuerza en las máquinas</span>
-        <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-tinta-2)' }}>
-          <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-lugar)' }} />DEHESA · 6 MIN · CON ANA
-        </span>
-      </div>
+      <TarjetaPlan plan={fuerza} onAbrir={() => navegar('/piloto/1/plan-pareja')} />
       <span className="eti eti-10 eti-3" style={{ lineHeight: '14px' }}>CADA CUAL PROPONE UNA VEZ. DESPUÉS, HABLAD POR EL CHAT.</span>
     </Movil>
   )

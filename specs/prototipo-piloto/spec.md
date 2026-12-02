@@ -1,6 +1,7 @@
 # prototipo-piloto/spec.md — El piloto en el móvil
 
 **Versión:** 0.3 · **Fecha:** 2026-12-02
+**Cambios 0.3, flujo 2 (2 dic, tarde):** sin avisos del sistema dibujados (el contexto va en el panel de demo, R26 de Instrumento); sello «COMPROBADA», Tarjeta de plan única y Tecla de selección en todo el piloto; pantallas nuevas «Llega tarde», «¿Qué hacemos?», «Entrenar por tu cuenta · hecho», «Te guardó tu parte» y «¿Qué pasó?». En el panel de demo, si Ana llega tarde.
 **Cambios 0.3 (revisión de José, 2 dic; conexión v0.12, Instrumento v0.17):** la confianza a elección («Solo con identidad comprobada» al crear un plan); pantallas nuevas «Proponer un plan», «Proponer otra cosa», «Te proponen otra cosa», «Esta vez no puede» y «Plan hecho»; Cerca con la semana fija y tarjetas iguales; onda sobre aluminio; un solo muñeco con «LADO · FRENTE»; «Por qué se comprueba» y Didit en cuatro pasos; «Identidad comprobada» sola. En el panel de demo, si el plan de Ana pide identidad y qué contesta Ana a tu propuesta.
 **Cambios 0.2:** fuera el selfie; comprobación de identidad simulada (conexión v0.11) y nuevas opciones del panel de demo. · **Estado:** borrador (pendiente de aprobar)
 **Para qué:** que José pruebe en su móvil Android el ciclo completo (encontrar un plan, quedar, entrenar y repetir), con el ritmo, el sonido, la vibración y el muñeco reales. Después se usará para pruebas de uso con 5 personas del perfil principal, antes del piloto del 7 de enero.
@@ -25,7 +26,8 @@ Una PWA instalable que recorre las pantallas de Paper «Piloto 1» a «Piloto 4�
 **Panel de demo:** se abre tocando tres veces el logo o con `?demo`. Desde ahí se puede:
 - saltar a cualquier flujo;
 - «avanzar al día de la quedada»;
-- hacer que Ana «llegue», «no llegue», «pulse A punto» o «diga repetiría»;
+- hacer que Ana «llegue», «llegue tarde», «no llegue», «pulse A punto» o «diga repetiría»;
+- ver el contexto de la pantalla (el aviso que la abre: «Te llega un aviso…»), que nunca se dibuja dentro de la pantalla;
 - elegir pareja o grupo;
 - elegir el resultado de la comprobación: «aprobada», «dudas» o «en persona»;
 - elegir si el plan de Ana pide identidad comprobada (si no, «Me apunto» lleva directo a «Plan hecho»);

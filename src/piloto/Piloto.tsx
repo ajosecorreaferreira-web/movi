@@ -45,19 +45,24 @@ const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
   {
     titulo: '2 · El encuentro',
     rutas: [
-      { ruta: '2/comprobada', nombre: 'Identidad comprobada (aviso)', el: <F2.Comprobada /> },
+      { ruta: '2/comprobada', nombre: 'Identidad comprobada', el: <F2.Comprobada /> },
       { ruta: '2/poco-margen', nombre: 'Poco margen', el: <F2.PocoMargen /> },
       { ruta: '2/proximo', nombre: 'Tu próximo plan', el: <F2.Proximo /> },
       { ruta: '2/pospuesta', nombre: 'Pospuesta', el: <F2.Pospuesta /> },
       { ruta: '2/chat', nombre: 'Chat', el: <F2.Chat /> },
-      { ruta: '2/otro-dia', nombre: '¿Otro día? · propones', el: <F2.OtroDia /> },
-      { ruta: '2/otro-dia-recibes', nombre: '¿Otro día? · recibes', el: <F2.OtroDiaRecibes /> },
+      { ruta: '2/otro-dia', nombre: 'Proponer otra cosa (chat)', el: <F2.OtroDia /> },
+      { ruta: '2/otro-dia-recibes', nombre: 'Te proponen otra cosa (chat)', el: <F2.OtroDiaRecibes /> },
       { ruta: '2/llamada', nombre: 'Llamada de voz', el: <F2.Llamada /> },
       { ruta: '2/dia-antes', nombre: 'El día antes', el: <F2.DiaAntes /> },
       { ruta: '2/ya-voy', nombre: 'Ya voy', el: <F2.YaVoy /> },
       { ruta: '2/llegar', nombre: 'Al llegar', el: <F2.Llegar /> },
       { ruta: '2/senal', nombre: 'Señal de encuentro', el: <F2.Senal /> },
+      { ruta: '2/llega-tarde', nombre: 'Ana llega tarde', el: <F2.LlegaTarde /> },
       { ruta: '2/no-llega', nombre: 'Ana no llega', el: <F2.NoLlega /> },
+      { ruta: '2/que-hacemos', nombre: '¿Qué hacemos?', el: <F2.QueHacemos /> },
+      { ruta: '2/por-mi-cuenta', nombre: 'Por tu cuenta · hecho', el: <F2.PorMiCuenta /> },
+      { ruta: '2/te-guardo', nombre: 'Te guardó tu parte', el: <F2.TeGuardo /> },
+      { ruta: '2/que-paso', nombre: '¿Qué pasó?', el: <F2.QuePaso /> },
       { ruta: '2/terminado', nombre: 'Hemos terminado', el: <F2.Terminado /> },
     ],
   },
@@ -92,9 +97,27 @@ const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
   },
 ]
 
+/**
+ * El contexto de cada pantalla: lo que en la app real llegaría como aviso del sistema. Nunca se dibuja dentro de
+ * la pantalla (R26 de Instrumento); se cuenta aquí, en el panel de demo.
+ */
+const CONTEXTO: Record<string, string> = {
+  '2/comprobada': 'Te llega un aviso: «Tu identidad está comprobada.» Al tocarlo, se abre esta pantalla.',
+  '2/dia-antes': 'Jueves, 20:00. Te llega un recordatorio: «El viernes a las 8:00 con Ana, junto al cartel de las máquinas.»',
+  '2/llega-tarde': 'Ana ha mandado «Llego tarde · 10 min» desde el chat.',
+  '2/que-hacemos': 'Son las 8:10 y Ana no ha contestado al aviso. Movi le pregunta en privado si está bien.',
+  '2/te-guardo': 'Esto lo recibe la otra persona: «Ana entrenó hoy en la Dehesa y te guardó tu parte.»',
+  '2/que-paso': 'Al día siguiente, en privado. Nada de esto se ve en público.',
+  '1/te-proponen': 'Te llega un aviso: «Ana te propone otra hora.»',
+  '2/otro-dia-recibes': 'Ana te propone otra hora desde el chat.',
+  '4/hecho': 'Un rato después, si Ana también dice «repetiría», te llega un aviso: «Ana también repetiría.» Ábrelo con «Sí mutuo».',
+}
+
 /** Panel de demo: solo con `?demo` o tres toques en el título (R4 del piloto). */
 function PanelDemo() {
   const navegar = useNavigate()
+  const { pathname } = useLocation()
+  const contexto = CONTEXTO[pathname.replace(/^\/piloto\//, '')]
   const { activo, abierto, abrir, cerrar } = useDemo()
   const p = usePiloto()
   const [sonido, setSonido] = useSonido()
@@ -116,6 +139,12 @@ function PanelDemo() {
         <Dialogo.Content className="demo-panel" aria-describedby={undefined}>
           <Dialogo.Title className="titulo" style={{ fontSize: 28 }}>Panel de demo</Dialogo.Title>
           <span className="eti eti-10 eti-3">LO QUE HACE ANA SE SIMULA AQUÍ · NADA SALE DEL MÓVIL</span>
+          {contexto && (
+            <div className="modulo">
+              <span className="eti eti-10">CONTEXTO DE ESTA PANTALLA</span>
+              <span className="texto" style={{ fontSize: 15 }}>{contexto}</span>
+            </div>
+          )}
           <span className="eti">MODO</span>
           <div className="demo-rejilla">
             {interruptor(p.modo === 'pareja', 'En pareja', () => p.set({ modo: 'pareja' }))}
@@ -124,6 +153,7 @@ function PanelDemo() {
           <span className="eti">ANA</span>
           <div className="demo-rejilla">
             {interruptor(p.anaLlega === 'llega', 'Ana llega', () => p.set({ anaLlega: 'llega' }))}
+            {interruptor(p.anaLlega === 'tarde', 'Ana llega tarde', () => p.set({ anaLlega: 'tarde' }))}
             {interruptor(p.anaLlega === 'no', 'Ana no llega', () => p.set({ anaLlega: 'no' }))}
             {interruptor(p.anaAPunto, 'Pulsa «A punto»', () => p.set({ anaAPunto: !p.anaAPunto }))}
             {interruptor(p.anaRepetiria, 'Dice «repetiría»', () => p.set({ anaRepetiria: !p.anaRepetiria }))}
@@ -142,6 +172,8 @@ function PanelDemo() {
             <Tecla onClick={() => ir('1/plan-hecho')}>Plan hecho</Tecla>
             <Tecla onClick={() => ir('2/pospuesta')}>Pospuesta (identidad)</Tecla>
             <Tecla onClick={() => ir('4/organiza')}>Quien organiza</Tecla>
+            <Tecla onClick={() => ir('2/te-guardo')}>Te guardó tu parte</Tecla>
+            <Tecla onClick={() => ir('2/que-paso')}>¿Qué pasó?</Tecla>
           </div>
           <span className="eti">PLAN DE ANA</span>
           <div className="demo-rejilla">

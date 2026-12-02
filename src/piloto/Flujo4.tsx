@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Lock, LockOpen } from 'lucide-react'
 import { Led, Pantalla, Sello, SelloElegible, SELLOS, suena, TarjetaPlan, Tecla, useSonido, type NombreSello } from '@/ds'
 import { usePiloto } from './estado'
-import { MARCA } from '@/lib/marca'
 import { PLANES } from './datos'
-import { AvisoMovil, Cabecera, Movil, Texto, Titulo } from './ui'
+import { Cabecera, Movil, Texto, Titulo } from './ui'
 
 const funcional = PLANES.find((p) => p.id === 'funcional')!
 
@@ -147,19 +146,9 @@ export function Pregunta() {
 /** 04 · Hecho. No dice nada de la otra persona. */
 export function Hecho() {
   const navegar = useNavigate()
-  const anaRepetiria = usePiloto((s) => s.anaRepetiria && s.modo === 'pareja')
-  const [aviso, setAviso] = useState(false)
-  useEffect(() => {
-    if (!anaRepetiria) return
-    const id = setTimeout(() => {
-      setAviso(true)
-      suena.acorde()
-    }, 4000)
-    return () => clearTimeout(id)
-  }, [anaRepetiria])
+  // Sin aviso dibujado (R26 de Instrumento): «Ana también repetiría» se abre desde el panel de demo.
   return (
     <Movil
-      aviso={aviso ? <AvisoMovil cuando={`${MARCA.toUpperCase()} · AHORA`} onToque={() => navegar('/piloto/4/si-mutuo')}>Ana también repetiría.</AvisoMovil> : undefined}
       cabecera={<Cabecera titulo="8:34 · CON ANA" />}
       pie={<><Tecla onClick={() => navegar('/piloto/1/cerca')}>Volver a Cerca</Tecla><Tecla variante="principal" onClick={() => navegar('/piloto/1/cerca')}>Ver el plan</Tecla></>}
     >

@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react'
 import { ArrowRight, Check, Play } from 'lucide-react'
 import { suena } from './sonido'
 
@@ -69,6 +69,57 @@ export function Tecla({ variante = 'secundaria', children, led, enclavada, icono
           {ico && <span className="tecla-icono">{ico}</span>}
         </>
       )}
+    </button>
+  )
+}
+
+/**
+ * C · Tecla de selección (Instrumento v0.18): días, horas y cualquier elección entre varias. El LED arriba y
+ * centrado, a 10 px del borde; la etiqueta debajo y, si la hay, una segunda línea (`numero`, en Archivo, o
+ * `detalle`, en mono). Elegida: tecla enclavada con el LED en el color de su función (R19). `apagada`: día pasado.
+ */
+export function TeclaSeleccion({
+  etiqueta,
+  numero,
+  detalle,
+  elegida,
+  led = 'tiempo',
+  hoy,
+  apagada,
+  onElegir,
+  ariaLabel,
+  className,
+  style,
+}: {
+  etiqueta: ReactNode
+  numero?: number | string
+  detalle?: string
+  elegida?: boolean
+  led?: 'tiempo' | 'gente'
+  hoy?: boolean
+  apagada?: boolean
+  onElegir?: () => void
+  ariaLabel?: string
+  className?: string
+  style?: CSSProperties
+}) {
+  return (
+    <button
+      type="button"
+      className={['tecla', 'tecla-seleccion', elegida ? 'enclavada' : '', className ?? ''].filter(Boolean).join(' ')}
+      aria-pressed={apagada ? undefined : !!elegida}
+      aria-label={ariaLabel}
+      disabled={apagada}
+      style={style}
+      onClick={() => {
+        suena.tecla()
+        onElegir?.()
+      }}
+    >
+      {apagada ? <span aria-hidden className="led led-5 led-hueco" /> : <Led color={elegida ? led : hoy ? 'gente' : 'apagado'} tam={5} />}
+      <span>{etiqueta}</span>
+      {numero !== undefined && <span className="num">{numero}</span>}
+      {detalle && <span className="detalle">{detalle}</span>}
     </button>
   )
 }

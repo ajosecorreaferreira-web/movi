@@ -85,3 +85,24 @@ export function AnilloFin({ cifra, etiqueta, diametro = 200 }: { cifra: string; 
     </Anillo>
   )
 }
+
+/**
+ * Anillo compartido de dos mitades (R35 de conexión): entrenar por tu cuenta. Cada mitad de LED se enciende
+ * cuando esa persona completa su parte; el anillo se cierra con las dos. A la izquierda, tú; a la derecha, la otra persona.
+ */
+export function AnilloCompartido({ tu, otra, nombre, diametro = 180 }: { tu: boolean; otra: boolean; nombre: string; diametro?: number }) {
+  const mitad = (i: number) => (i < 20 ? otra : tu)
+  const hechas = Number(tu) + Number(otra)
+  return (
+    <Anillo
+      luces={40}
+      diametro={diametro}
+      encendida={mitad}
+      naranja={Array.from({ length: 40 }, (_, i) => i).filter(mitad)}
+      etiqueta={`Anillo compartido: ${tu ? 'tu parte hecha' : 'tu parte pendiente'}, ${otra ? `la de ${nombre} hecha` : `la de ${nombre} pendiente`}`}
+    >
+      <span className="eti eti-10 eti-3">TÚ · {nombre.toUpperCase()}</span>
+      <span className="cifra" style={{ fontSize: 50 }}>{hechas}/2</span>
+    </Anillo>
+  )
+}

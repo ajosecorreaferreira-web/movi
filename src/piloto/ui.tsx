@@ -93,13 +93,12 @@ export function Cabecera({
 }
 
 /** El marco de una pantalla de Paper (390 × 844). */
-export function Movil({ cabecera, children, pie, nav, aviso }: { cabecera?: ReactNode; children: ReactNode; pie?: ReactNode; nav?: Destino; aviso?: ReactNode }) {
+export function Movil({ cabecera, children, pie, nav }: { cabecera?: ReactNode; children: ReactNode; pie?: ReactNode; nav?: Destino }) {
   const navegar = useNavigate()
   const destinos: Record<Destino, string> = { CERCA: '/piloto/1/cerca', ENTRENAR: '/piloto/3/a-punto', 'MI GENTE': '/piloto/2/proximo', YO: '/piloto/4/sellos' }
   return (
     <div className="piloto-fondo">
       <div className="movil">
-        {aviso}
         {cabecera}
         <main className="movil-contenido">{children}</main>
         {pie && <div className={`movil-pie ${nav ? 'con-nav' : ''}`}>{pie}</div>}
@@ -125,15 +124,6 @@ export function Texto({ children, tenue }: { children: ReactNode; tenue?: boolea
   return <p className={`texto ${tenue ? 'texto-3' : ''}`}>{children}</p>
 }
 
-/** Notificación simulada dentro de la app («MOVI · AHORA»). */
-export function AvisoMovil({ cuando, children, onToque }: { cuando: string; children: ReactNode; onToque?: () => void }) {
-  return (
-    <button type="button" className="aviso-movil" onClick={onToque} aria-label={`Aviso: ${typeof children === 'string' ? children : ''}`}>
-      <span className="eti eti-10">{cuando}</span>
-      <span style={{ fontSize: 15, lineHeight: 1.4 }}>{children}</span>
-    </button>
-  )
-}
 
 export function PuntoExacto({ sitio, detalle, grande }: { sitio: string; detalle?: string; grande?: boolean }) {
   return (

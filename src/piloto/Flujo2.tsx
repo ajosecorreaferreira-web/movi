@@ -1,55 +1,64 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Check, MapPin, Phone, Play } from 'lucide-react'
-import { Campo, Led, Pantalla, SenalEncuentro, suena, TarjetaPlan, Tecla, vibrar } from '@/ds'
+import { Ban, ChevronLeft, Map, MapPin, Phone, Play } from 'lucide-react'
+import { AnilloCompartido, Campo, Led, Pantalla, SelloComprobada, SenalEncuentro, suena, TarjetaPlan, Tecla, TeclaSeleccion, vibrar } from '@/ds'
+import { GrabacionCorta, ProponerOtraCosa, TeProponen } from './Propuestas'
 import { usePiloto } from './estado'
 import { MARCA } from '@/lib/marca'
 import { PATRON_SENAL, PLANES, VIBRACION_SENAL } from './datos'
-import { AvisoMovil, Cabecera, Etiqueta, Lugar, MenuPuntos, Movil, PuntoExacto, Texto, Titulo } from './ui'
+import { Cabecera, Etiqueta, Lugar, MenuPuntos, Movil, PuntoExacto, Texto, Titulo } from './ui'
 
 const fuerza = PLANES.find((p) => p.id === 'fuerza')!
 const caminata = PLANES.find((p) => p.id === 'caminata')!
 
-/** 01 · Identidad comprobada (aviso). */
+/** 15 · Identidad comprobada. Sin aviso dibujado (R26 de Instrumento): el contexto va en el panel de demo. */
 export function Comprobada() {
   const navegar = useNavigate()
   return (
-    <Movil aviso={<AvisoMovil cuando={`${MARCA.toUpperCase()} · AHORA`}>Tu identidad está comprobada. Ya puedes quedar en pareja.</AvisoMovil>} pie={<Tecla variante="principal" onClick={() => navegar('/piloto/2/proximo')}>Ver mi plan</Tecla>}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center', paddingTop: 36 }}>
+    <Movil pie={<Tecla variante="principal" onClick={() => navegar('/piloto/2/proximo')}>Ver mi plan</Tecla>}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center', paddingTop: 36 }}>
         <span className="inicial" style={{ width: 64, height: 64, fontSize: 18, borderRadius: 'var(--radio-modulo)' }}>TÚ</span>
-        <span className="eti" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Check size={14} strokeWidth={2} aria-hidden />IDENTIDAD COMPROBADA</span>
+        <SelloComprobada grande />
         <Titulo>Ya está.</Titulo>
-        <Texto>Ana solo ve «Identidad comprobada». Tu DNI y tu vídeo se borran a los 7 días.</Texto>
+        <Texto>Ana solo ve el sello. Tu DNI y tu vídeo se borran a los 7 días.</Texto>
       </div>
-      <div className="modulo">
-        <Etiqueta led="tiempo">VIE · 8:00</Etiqueta>
-        <span style={{ fontSize: 20 }}>Fuerza en las máquinas</span>
-        <span className="eti eti-10 eti-3">CON ANA · DEHESA · 6 MIN</span>
-      </div>
+      <TarjetaPlan plan={fuerza} onAbrir={() => navegar('/piloto/2/proximo')} />
     </Movil>
   )
 }
 
-/** 02 · Apuntarse con poco margen: con menos de 12 h, se comprueba ahora y el sitio no se guarda sin comprobar (R27 de conexión). */
+/**
+ * 16 · Apuntarse con poco margen: solo si el plan pide identidad comprobada (R27 de conexión). Si no la pide,
+ * «Me apunto» directo.
+ */
 export function PocoMargen() {
   const navegar = useNavigate()
+  const pide = usePiloto((s) => s.pideIdentidad)
   return (
     <Movil
       cabecera={<Cabecera atras={true} tiempo titulo="HOY · 13:00" menu={false} />}
       pie={
-        <>
-          <Tecla onClick={() => navegar('/piloto/1/cerca')}>Ver planes en grupo</Tecla>
-          <Tecla variante="principal" style={{ letterSpacing: '0.06em', whiteSpace: 'nowrap' }} onClick={() => { usePiloto.getState().set({ pocoMargen: true }); navegar('/piloto/1/consentimiento') }}>Comprobar y apuntarme · 1 min</Tecla>
-        </>
+        pide ? (
+          <>
+            <Tecla onClick={() => navegar('/piloto/1/cerca')}>Ver planes en grupo</Tecla>
+            <Tecla variante="principal" style={{ letterSpacing: '0.06em', whiteSpace: 'nowrap' }} onClick={() => { usePiloto.getState().set({ pocoMargen: true }); navegar('/piloto/1/consentimiento') }}>Comprobar y apuntarme · 1 min</Tecla>
+          </>
+        ) : (
+          <Tecla variante="principal" onClick={() => { usePiloto.getState().set({ pocoMargen: true, modo: 'pareja' }); navegar('/piloto/1/cuenta') }}>Me apunto</Tecla>
+        )
       }
     >
       <Titulo>Caminata con Ana</Titulo>
       <span className="eti eti-10 eti-3">EN PAREJA · DEHESA · 8 MIN</span>
-      <div className="modulo">
-        <Etiqueta led="tiempo">ANTES DE APUNTARTE</Etiqueta>
-        <span style={{ fontSize: 17, lineHeight: 1.4 }}>Para quedar hoy a solas, comprueba que eres tú ahora. Es 1 minuto.</span>
-        <Texto tenue>Tu sitio se guarda cuando termines. Ni {MARCA} ni Ana ven tu DNI ni tu cara.</Texto>
-      </div>
+      {pide ? (
+        <div className="modulo">
+          <Etiqueta led="tiempo">ANA PIDE IDENTIDAD COMPROBADA</Etiqueta>
+          <span style={{ fontSize: 17, lineHeight: 1.4 }}>Para quedar hoy a solas, comprueba que eres tú ahora. Es 1 minuto.</span>
+          <Texto tenue>Tu sitio se guarda cuando termines. Ni {MARCA} ni Ana ven tu DNI ni tu cara.</Texto>
+        </div>
+      ) : (
+        <Texto>Ana no pide identidad comprobada en este plan. Te apuntas directamente.</Texto>
+      )}
     </Movil>
   )
 }
@@ -70,21 +79,22 @@ export function Proximo() {
           </span>
         </div>
       </Pantalla>
-      <TarjetaPlan plan={fuerza} />
-      <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', padding: '10px 14px' }}>
-        <Check size={14} strokeWidth={2} aria-hidden />
-        <span className="eti">IDENTIDAD COMPROBADA · CHAT ABIERTO</span>
-      </div>
+      <TarjetaPlan plan={fuerza} onAbrir={() => navegar('/piloto/1/plan-pareja')} />
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ fontSize: 16 }}>Ana</span>
+        <SelloComprobada onAbrir={() => navegar('/piloto/1/por-que?sin-plan')} />
+        <span className="eti eti-10 eti-3">· CHAT ABIERTO</span>
+      </span>
     </Movil>
   )
 }
 
-/** 04 · Pospuesta por identidad (R27 de conexión). */
+/** 18 · Pospuesta (R27 de conexión). */
 export function Pospuesta() {
   const navegar = useNavigate()
   return (
     <Movil cabecera={<Cabecera atras={true} titulo="VIE · 8:00 · CON ANA" menu={false} />} pie={<Tecla variante="principal" icono="check" onClick={() => navegar('/piloto/2/chat')}>Aceptar el sábado</Tecla>}>
-      <Etiqueta led="tiempo">POSPUESTA POR IDENTIDAD</Etiqueta>
+      <Etiqueta led="tiempo">POSPUESTA</Etiqueta>
       <Titulo>Os proponemos otro día</Titulo>
       <Texto>Aún falta comprobar una identidad y el viernes no llegamos a tiempo.</Texto>
       <div className="modulo">
@@ -144,37 +154,54 @@ export function Chat() {
     setTexto('')
   }
   const bloqueado = mensajes.find((m) => m.noSale)
+  const [tarde, setTarde] = useState(false)
   return (
     <Movil
       cabecera={
-        <Cabecera
-          atras="/piloto/2/proximo"
-          titulo={
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
-              <span className="eti">ANA</span>
-              <button type="button" className="sello-identidad" onClick={() => { suena.tecla(); navegar('/piloto/1/por-que?sin-plan') }} aria-label="Identidad comprobada. Por qué se comprueba">
-                <Check size={12} strokeWidth={2} aria-hidden />IDENTIDAD COMPROBADA
-              </button>
+        <>
+          <header className="movil-cabecera chat-cabecera">
+            <button type="button" className="boton-icono" aria-label="Atrás" onClick={() => { suena.tecla(); navegar('/piloto/2/proximo') }}>
+              <ChevronLeft size={20} strokeWidth={1.5} />
+            </button>
+            <span className="inicial" style={{ width: 28, height: 28, fontSize: 11 }}>A</span>
+            <span className="chat-quien">
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span className="chat-nombre">Ana</span>
+                <SelloComprobada onAbrir={() => navegar('/piloto/1/por-que?sin-plan')} />
+              </span>
+              <span className="eti eti-10 eti-3" style={{ letterSpacing: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>VIE 27 · 8:00 · DEHESA</span>
             </span>
-          }
-          derecha={
-            <span style={{ display: 'flex', gap: 4 }}>
-              <Tecla aria-label="Llamada de voz" style={{ width: 44, height: 44, padding: 0, justifyContent: 'center' }} onClick={() => navegar('/piloto/2/llamada')}>
-                <Phone size={18} strokeWidth={1.5} />
-              </Tecla>
-              <MenuPuntos />
-            </span>
-          }
-        />
+            <Tecla className="tecla-llamar" icono={null} onClick={() => navegar('/piloto/2/llamada')}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Phone size={16} strokeWidth={1.5} aria-hidden />Llamar</span>
+            </Tecla>
+            <MenuPuntos />
+          </header>
+          {/* La quedada, como franja fija. */}
+          <button type="button" className="chat-franja" onClick={() => navegar('/piloto/1/plan-pareja')}>
+            <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-tiempo)' }} />VIE 27 · 8:00
+            <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-lugar)' }} /><span style={{ flex: 1, textAlign: 'left' }}>JUNTO AL CARTEL</span>
+            <span style={{ textDecoration: 'underline' }}>VER PLAN ›</span>
+          </button>
+        </>
       }
       pie={
         <>
-          <div className="respuestas">
-            {['Llego en 5', 'Estoy aquí', '¡Nos vemos!'].map((r) => (
-              <Tecla key={r} onClick={() => mandar(r)}>{r}</Tecla>
-            ))}
-            <Tecla onClick={() => navegar('/piloto/2/otro-dia')}>¿Otro día?</Tecla>
-          </div>
+          {tarde ? (
+            <div className="respuestas" role="group" aria-label="Llego tarde">
+              {[5, 10, 15].map((m) => (
+                <Tecla key={m} onClick={() => { mandar(`Llego tarde · ${m} min`); setTarde(false) }}>{m} min</Tecla>
+              ))}
+              <Tecla onClick={() => setTarde(false)}>Cancelar</Tecla>
+            </div>
+          ) : (
+            <div className="respuestas">
+              <Tecla onClick={() => setTarde(true)}>Llego tarde</Tecla>
+              {['Estoy aquí', '¡Nos vemos!'].map((r) => (
+                <Tecla key={r} onClick={() => mandar(r)}>{r}</Tecla>
+              ))}
+              <Tecla onClick={() => navegar('/piloto/2/otro-dia')}>Otra cosa</Tecla>
+            </div>
+          )}
           <form className="chat-entrada" onSubmit={(e: FormEvent) => { e.preventDefault(); mandar(texto) }}>
             <input aria-label="Escribe a Ana" placeholder="Escribe a Ana" value={texto} onChange={(e) => setTexto(e.target.value)} />
             <Tecla aria-label="Grabar un audio" style={{ width: 40, height: 36, padding: 0, justifyContent: 'center' }}><Led color="gente" /></Tecla>
@@ -182,12 +209,7 @@ export function Chat() {
         </>
       }
     >
-      <div className="modulo" style={{ marginTop: 8 }}>
-        <Etiqueta led="gente">QUEDADA · ACEPTADA POR TI Y POR ANA</Etiqueta>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 20 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-tiempo)' }} />Viernes · 8:00</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-lugar)' }} />Junto al cartel de las máquinas · Dehesa</span>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingBottom: 12 }} aria-live="polite">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingBottom: 12, paddingTop: 8 }} aria-live="polite">
         {mensajes.map((m, i) => (
           <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: m.de === 'tu' ? 'flex-end' : 'flex-start' }}>
             {m.audio ? <Audio /> : <div className={`burbuja ${m.de === 'tu' ? 'mia' : ''} ${m.noSale ? 'no-sale' : ''}`}>{m.texto}</div>}
@@ -207,59 +229,14 @@ export function Chat() {
   )
 }
 
-/** 08 · ¿Otro día? · Propones. */
+/** 20 · Proponer otra cosa desde el chat (antes, «¿Otro día?»; R33 de conexión). */
 export function OtroDia() {
-  const navegar = useNavigate()
-  const [dia, setDia] = useState('SÁB 28')
-  const [hora, setHora] = useState('9:00')
-  const nombres: Record<string, string> = { 'VIE 27': 'Viernes 27', 'SÁB 28': 'Sábado 28', 'DOM 29': 'Domingo 29', 'LUN 30': 'Lunes 30' }
-  return (
-    <Movil cabecera={<Cabecera cerrar="/piloto/2/chat" titulo="¿OTRO DÍA?" />} pie={<Tecla variante="principal" onClick={() => navegar('/piloto/2/chat')}>Mandar a Ana</Tecla>}>
-      <Titulo>Propón otra hora a Ana</Titulo>
-      <Texto>Sin explicaciones. Ana la acepta o propone otra.</Texto>
-      <span className="eti eti-10">ESTA SEMANA</span>
-      <div style={{ display: 'flex', gap: 6 }}>
-        {Object.keys(nombres).map((d) => (
-          <Tecla key={d} className="selector-dia" enclavada={dia === d} led={dia === d ? 'tiempo' : undefined} onClick={() => setDia(d)}>
-            <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-              {d.split(' ')[0]}
-              <span className="num">{d.split(' ')[1]}</span>
-            </span>
-          </Tecla>
-        ))}
-      </div>
-      <span className="eti eti-10">HORA</span>
-      <div style={{ display: 'flex', gap: 6 }}>
-        {['8:00', '9:00', '10:00', '17:00'].map((h) => (
-          <Tecla key={h} enclavada={hora === h} led={hora === h ? 'tiempo' : undefined} onClick={() => setHora(h)}>{h}</Tecla>
-        ))}
-      </div>
-      <div className="modulo">
-        <span className="eti eti-10 eti-3">QUEDADA · PROPONES OTRA HORA</span>
-        <span className="tachado" style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 20 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-tiempo)' }} />Viernes · 8:00</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 20 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-tiempo)' }} />{nombres[dia]} · {hora}</span>
-        <span className="eti eti-10 eti-3">ASÍ LE LLEGA A ANA</span>
-      </div>
-    </Movil>
-  )
+  return <ProponerOtraCosa enChat />
 }
 
-/** 09 · ¿Otro día? · Recibes. */
+/** 21 · La propuesta que recibes, desde el chat. */
 export function OtroDiaRecibes() {
-  const navegar = useNavigate()
-  return (
-    <Movil cabecera={<Cabecera cerrar="/piloto/2/chat" titulo="¿OTRO DÍA?" />} pie={<Tecla variante="principal" onClick={() => navegar('/piloto/2/chat')}>Aceptar el sábado</Tecla>}>
-      <Titulo>Ana propone otra hora</Titulo>
-      <Texto>Sin explicaciones. Acéptala o propón otra.</Texto>
-      <div className="modulo">
-        <span className="eti eti-10 eti-3">QUEDADA · ANA PROPONE OTRA HORA</span>
-        <span className="tachado" style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 20 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-tinta-3)' }} />Viernes · 8:00</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 20 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-tiempo)' }} />Sábado 28 · 9:00</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15 }}><span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-lugar)' }} />El mismo sitio · Dehesa</span>
-        <Tecla onClick={() => navegar('/piloto/2/otro-dia')}>Proponer otra</Tecla>
-      </div>
-    </Movil>
-  )
+  return <TeProponen enChat />
 }
 
 /** 10 · Llamada de voz: en directo, no se graba (R5 de conexión). */
@@ -276,7 +253,7 @@ export function Llamada() {
     <Movil
       cabecera={<Cabecera titulo="LLAMADA DE VOZ · ANA" />}
       pie={
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div className="teclas-fila">
           <Tecla enclavada={silencio} led={silencio ? 'gente' : undefined} onClick={() => setSilencio(!silencio)}>Silenciar</Tecla>
           <Tecla variante="principal" icono={<span />} onClick={() => navegar('/piloto/2/chat')}>Colgar</Tecla>
         </div>
@@ -296,13 +273,12 @@ export function Llamada() {
   )
 }
 
-/** 11 · El día antes: la pista para reconoceros. */
+/** 23 · Para reconoceros: la pista, escrita o grabada (20 s como máximo, R15 de Instrumento). Sin aviso dibujado. */
 export function DiaAntes() {
   const navegar = useNavigate()
   const { pista, set } = usePiloto()
   return (
     <Movil
-      aviso={<AvisoMovil cuando={`${MARCA.toUpperCase()} · JUE 20:00`}>El viernes a las 8:00 con Ana, junto al cartel de las máquinas.</AvisoMovil>}
       cabecera={<Cabecera tiempo titulo="VIE · 8:00 · CON ANA" />}
       pie={<Tecla variante="principal" icono="check" onClick={() => navegar('/piloto/2/ya-voy')}>Guardar pista</Tecla>}
     >
@@ -310,7 +286,8 @@ export function DiaAntes() {
       <Texto>No os veréis la cara antes. Al llegar, la señal de encuentro os junta. Si quieres, deja una pista.</Texto>
       <PuntoExacto sitio="Junto al cartel de las máquinas" />
       <Campo etiqueta="Tu pista · opcional" value={pista} onChange={(e) => set({ pista: e.target.value })} />
-      <span className="eti eti-10 eti-3">ANA LA VE AL LLEGAR</span>
+      <span className="eti eti-10 eti-3">ANA LA VE AL LLEGAR · O GRÁBALA</span>
+      <GrabacionCorta etiqueta="GRABAR PISTA · 20 S" guardada="TU PISTA" texto="Si prefieres decirla: «Llevo un carrito azul»." />
     </Movil>
   )
 }
@@ -318,35 +295,43 @@ export function DiaAntes() {
 /** 12 · Ya voy. La ubicación en directo, solo para tu persona de confianza (R28 de conexión). */
 export function YaVoy() {
   const navegar = useNavigate()
+  const [ahoraNo, setAhoraNo] = useState(false)
   return (
     <Movil cabecera={<Cabecera tiempo titulo="HOY · 8:00 · CON ANA" />} pie={<Tecla variante="principal" onClick={() => { vibrar(15); navegar('/piloto/2/llegar') }}>Ya voy</Tecla>}>
       <Titulo>¿Sales ya?</Titulo>
       <Texto>Con «Ya voy», Ana recibe el aviso de que vas de camino y cuánto te falta. Nunca tu posición.</Texto>
       <Lugar>JUNTO AL CARTEL DE LAS MÁQUINAS · 6 MIN</Lugar>
-      <div className="modulo">
-        <span className="eti">ALGUIEN DE CONFIANZA</span>
-        <Texto>Si quieres, comparte tu ubicación en directo con quien tú elijas. Se abre el menú de compartir del móvil con un enlace que caduca en 1 hora o con «Hemos terminado». No guardamos su teléfono.</Texto>
-        <Tecla
-          led="apagado"
-          onClick={() => {
-            const datos = { title: 'Mi ubicación en directo (demo)', text: 'Enlace de ejemplo del piloto: no comparte ninguna ubicación.', url: `${location.origin}/piloto` }
-            if (navigator.share) navigator.share(datos).catch(() => undefined)
-          }}
-        >
-          Compartir mi ubicación
-        </Tecla>
-      </div>
+      {!ahoraNo && (
+        <div className="modulo">
+          <span className="eti">ALGUIEN DE CONFIANZA</span>
+          <Texto>Comparte tu ubicación con alguien de confianza hasta que terminéis. Caduca sola.</Texto>
+          {/* Web Share API: un enlace a una web con un punto en el mapa, sin instalar nada (en la demo, de ejemplo). */}
+          <div className="teclas-fila">
+            <Tecla
+              onClick={() => {
+                const datos = { title: 'Mi ubicación en directo (demo)', text: 'Enlace de ejemplo del piloto: no comparte ninguna ubicación.', url: `${location.origin}/piloto` }
+                if (navigator.share) navigator.share(datos).catch(() => undefined)
+              }}
+            >
+              Compartir mi ubicación
+            </Tecla>
+            <Tecla onClick={() => setAhoraNo(true)}>Ahora no</Tecla>
+          </div>
+        </div>
+      )}
     </Movil>
   )
 }
 
-/** 13 · Al llegar («Ya casi»). */
+/** 25 · Al llegar («Ya casi»): la foto del punto exacto y la tecla «MAPA». */
 export function Llegar() {
   const navegar = useNavigate()
   return (
     <Movil cabecera={<Cabecera tiempo titulo="HOY · 8:00 · CON ANA" />} pie={<Tecla variante="principal" icono={<MapPin size={18} strokeWidth={1.5} />} onClick={() => navegar('/piloto/2/senal')}>Estoy aquí</Tecla>}>
       <Titulo>Ya casi</Titulo>
       <PuntoExacto sitio="Junto al cartel de las máquinas" grande />
+      {/* En la demo, el mapa no se abre: ningún dato sale del móvil (R1 del piloto). */}
+      <Tecla icono={<Map size={16} strokeWidth={1.5} />} led={undefined}>Mapa</Tecla>
       <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className="inicial" style={{ width: 28, height: 28 }}>A</span>
@@ -369,7 +354,7 @@ export function Senal() {
       if (anaLlega === 'llega') {
         setEncontrados(true)
         suena.senal(VIBRACION_SENAL)
-      } else navegar('/piloto/2/no-llega')
+      } else navegar(anaLlega === 'tarde' ? '/piloto/2/llega-tarde' : '/piloto/2/no-llega')
     }, 3500)
     return () => clearTimeout(id)
   }, [anaLlega, navegar])
@@ -414,7 +399,7 @@ export function NoLlega() {
         enviado ? (
           <>
             <Tecla>Seguir esperando</Tecla>
-            <Tecla variante="principal" onClick={() => navegar('/piloto/2/otro-dia')}>¿Otro día?</Tecla>
+            <Tecla variante="principal" onClick={() => navegar('/piloto/2/que-hacemos')}>¿Qué hacemos?</Tecla>
           </>
         ) : (
           <>
@@ -467,6 +452,134 @@ export function Terminado() {
           <span style={{ whiteSpace: 'nowrap' }}><Etiqueta led="gente">AVISAMOS: TODO BIEN</Etiqueta></span>
         </div>
       </div>
+    </Movil>
+  )
+}
+
+/** 26b · Ana llega tarde: «LLEGO TARDE · 10 MIN» en el chat. Al llegar, se une en el bloque en curso. */
+export function LlegaTarde() {
+  const navegar = useNavigate()
+  return (
+    <Movil
+      cabecera={<Cabecera tiempo titulo="8:00 · JUNTO AL CARTEL" />}
+      pie={
+        <>
+          <Tecla onClick={() => { usePiloto.getState().set({ anaLlega: 'llega' }); navegar('/piloto/2/senal') }}>La espero</Tecla>
+          <Tecla variante="principal" onClick={() => navegar('/piloto/3/calentar')}>Voy calentando</Tecla>
+        </>
+      }
+    >
+      <Etiqueta led="gente">ANA · LLEGO TARDE · 10 MIN</Etiqueta>
+      <Titulo>Ana llega en 10 min</Titulo>
+      <Texto>Puedes ir calentando. Al llegar, Ana se une en el bloque en curso.</Texto>
+      <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span className="inicial" style={{ width: 28, height: 28 }}>A</span>
+          <span className="eti">ANA · DE CAMINO</span>
+        </span>
+        <span className="eti">10 MIN</span>
+      </div>
+    </Movil>
+  )
+}
+
+/** 27b · ¿Qué hacemos? A la hora + 10 min sin respuesta. Movi pregunta a Ana en privado si está bien. */
+export function QueHacemos() {
+  const navegar = useNavigate()
+  return (
+    <Movil
+      cabecera={<Cabecera tiempo titulo="8:10 · JUNTO AL CARTEL" />}
+      pie={
+        <>
+          <div className="teclas-fila">
+            <Tecla onClick={() => navegar('/piloto/2/que-paso')}>Irme</Tecla>
+            <Tecla onClick={() => navegar('/piloto/2/senal')}>Esperar 10 min más</Tecla>
+          </div>
+          <Tecla variante="principal" onClick={() => navegar('/piloto/2/por-mi-cuenta')}>Entrenar por mi cuenta</Tecla>
+        </>
+      }
+    >
+      <Etiqueta led="gente">ANA NO HA CONTESTADO</Etiqueta>
+      <Titulo>¿Qué hacemos?</Titulo>
+      <Texto>Le hemos preguntado a Ana, en privado, si está bien. Puedes entrenar por tu cuenta: tu parte cuenta igual.</Texto>
+    </Movil>
+  )
+}
+
+/** Entrenar por tu cuenta · hecho (R35 de conexión): tu mitad del anillo encendida; minutos, series y días seguidos, nunca calorías. */
+export function PorMiCuenta() {
+  const navegar = useNavigate()
+  return (
+    <Movil cabecera={<Cabecera tiempo titulo="8:42 · DEHESA" />} pie={<Tecla variante="principal" onClick={() => navegar('/piloto/2/que-paso')}>Hecho</Tecla>}>
+      <Etiqueta led="gente">POR TU CUENTA · 1 DE 2</Etiqueta>
+      <Titulo>Hecho. Tu parte cuenta.</Titulo>
+      <Texto>Ana tiene hasta el lunes para hacer la suya. Cuando la haga, el anillo se cierra.</Texto>
+      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 8 }}>
+        <AnilloCompartido tu otra={false} nombre="Ana" />
+      </div>
+      <div className="cifras-fila">
+        {[['30', 'MINUTOS'], ['8', 'SERIES'], ['3', 'DÍAS SEGUIDOS']].map(([c, e]) => (
+          <div key={e}>
+            <span className="cifra" style={{ fontSize: 28, fontWeight: 250 }}>{c}</span>
+            <span className="eti eti-10 eti-3">{e}</span>
+          </div>
+        ))}
+      </div>
+    </Movil>
+  )
+}
+
+/** Te guardó tu parte (R35 de conexión): lo recibe la otra persona; la mitad de Ana, encendida. Plazo de 3 días como máximo. */
+export function TeGuardo() {
+  const navegar = useNavigate()
+  return (
+    <Movil
+      cabecera={<Cabecera tiempo titulo="SÁB · 10:15" />}
+      pie={
+        <>
+          <Tecla onClick={() => navegar('/piloto/2/proximo')}>Más tarde</Tecla>
+          <Tecla variante="principal" onClick={() => navegar('/piloto/3/calentar')}>Hacerla ahora</Tecla>
+        </>
+      }
+    >
+      <Etiqueta led="gente">ANA TE GUARDÓ TU PARTE</Etiqueta>
+      <Titulo>Te guardó tu parte</Titulo>
+      <Texto>Ana entrenó hoy en la Dehesa y te guardó tu parte. Hazla cuando puedas, hasta el lunes.</Texto>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, paddingTop: 8 }}>
+        <AnilloCompartido tu={false} otra nombre="Ana" />
+        <Etiqueta led="tiempo">HASTA EL LUN · 3 DÍAS</Etiqueta>
+      </div>
+    </Movil>
+  )
+}
+
+/** ¿Qué pasó? Después de un plantón, en privado (R36 de conexión). Nada se ve en público. */
+export function QuePaso() {
+  const navegar = useNavigate()
+  const [que, setQue] = useState<'no_vino' | 'vino_tarde' | 'no_fui_yo'>('no_vino')
+  const opciones: [typeof que, string][] = [['no_vino', 'No vino'], ['vino_tarde', 'Vino tarde'], ['no_fui_yo', 'Al final no fui yo']]
+  return (
+    <Movil
+      cabecera={<Cabecera titulo="EN PRIVADO" menu={false} />}
+      pie={
+        <>
+          <Tecla onClick={() => navegar('/piloto/1/cerca')}>Prefiero no volver a quedar</Tecla>
+          <Tecla variante="principal" onClick={() => navegar('/piloto/2/otro-dia')}>Intentarlo otro día</Tecla>
+        </>
+      }
+    >
+      <Etiqueta led="gente">SOLO LO VE EL EQUIPO · ANA NO SE ENTERA</Etiqueta>
+      <Titulo>¿Qué pasó?</Titulo>
+      <Texto>Nada de esto se ve en público.</Texto>
+      <div role="group" aria-label="Qué pasó" style={{ display: 'flex', gap: 6 }}>
+        {opciones.map(([k, e]) => (
+          <TeclaSeleccion key={k} etiqueta={e.toUpperCase()} led="gente" elegida={que === k} onElegir={() => setQue(k)} style={{ flexGrow: k === 'no_fui_yo' ? 1.3 : 1 }} />
+        ))}
+      </div>
+      <Texto>Si prefieres no volver a quedar, dejáis de veros sin avisos. Bloquear también está a un toque.</Texto>
+      <button type="button" className="enlace" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, minHeight: 44 }} onClick={() => navegar('/piloto/1/cerca')}>
+        <Ban size={16} strokeWidth={1.5} aria-hidden />Bloquear a Ana
+      </button>
     </Movil>
   )
 }
