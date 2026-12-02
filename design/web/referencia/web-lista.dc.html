@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Movi · Lista de espera</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@200..700&amp;family=Martian+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0;background:#EEEEEC}
+a{color:#111}a:hover{color:#2B4FD8}
+button,input{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2B4FD8;outline-offset:2px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes flipA{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes flipB{0%,49%{opacity:0}50%,100%{opacity:1}}
+.blink{animation:blink 1.6s ease-in-out infinite}
+.fa{animation:flipA .5s steps(1) infinite}
+.fb{animation:flipB .5s steps(1) infinite}
+@media (max-width:760px){.callout{display:none!important}.hero-figure{width:100%!important}section[aria-label^="Foto:"]{height:125vw!important}}
+@media (prefers-reduced-motion:reduce){.blink,.fa,.fb{animation:none!important}.fb{opacity:0}}
+</style>
+</helmet>
+<div style="width:100%;min-height:100vh;background:#EEEEEC;color:#111111;font-family:'Archivo',system-ui,sans-serif">
+
+  <!-- navegación -->
+  <header style="border-bottom:1px solid #CFCFCB">
+    <div style="max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,48px);min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <a href="#inicio" style="text-decoration:none;font-weight:300;font-size:28px;letter-spacing:-0.02em;color:#111">movi</a>
+      <nav aria-label="Secciones" style="display:flex;align-items:center;gap:clamp(12px,2.4vw,28px);flex-wrap:wrap;font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.08em">
+        <a href="#conexiones" style="text-decoration:none;min-height:44px;display:flex;align-items:center">CONEXIONES</a>
+        <a href="#como" style="text-decoration:none;min-height:44px;display:flex;align-items:center">CÓMO FUNCIONA</a>
+        <a href="#lista" style="text-decoration:none;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border:1px solid #CFCFCB;border-radius:6px;background:#F7F7F5;box-shadow:0 3px 0 #CFCFCB"><span aria-hidden="true" class="blink" style="width:7px;height:7px;background:#FF5B1A;box-shadow:0 0 6px #FF5B1A"></span>APÚNTATE</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- portada -->
+  <section id="inicio" aria-label="Portada" style="max-width:1200px;margin:0 auto;padding:clamp(48px,7vw,96px) clamp(20px,4vw,48px) clamp(48px,6vw,80px);display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr));gap:48px;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <span style="font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#5A5A5A">MOVI · LISTA DE ESPERA ABIERTA</span>
+      <h1 style="margin:0;font-weight:250;font-size:clamp(46px,7vw,92px);line-height:0.98;letter-spacing:-0.035em;text-wrap:balance">El deporte es la excusa.<br>La conexión es el producto.</h1>
+      <p style="margin:0;max-width:34em;font-size:clamp(16px,1.4vw,18px);line-height:1.5;color:#3A3A3A">Movi junta a personas que viven cerca para entrenar juntas. Caminar, correr, funcional o Hyrox: tú dices dónde estás y tu nivel, y Movi te propone con quién y a qué hora.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <a href="#lista" style="text-decoration:none;height:58px;padding:0 22px;border-radius:6px;background:#111111;color:#F7F7F5;display:flex;align-items:center;gap:14px;box-shadow:0 3px 0 #5A5A5A;font-family:'Martian Mono',monospace;font-size:13px;letter-spacing:0.1em">APÚNTATE A LA LISTA
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"></path></svg></a>
+        <a href="#como" style="text-decoration:none;height:58px;padding:0 16px;display:flex;align-items:center;gap:8px;font-family:'Martian Mono',monospace;font-size:12px;letter-spacing:0.08em;color:#111">CÓMO FUNCIONA
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="m6 13 6 6 6-6"></path></svg></a>
+      </div>
+      <p style="margin:0;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.08em;color:#5A5A5A">GRATIS PARA EMPEZAR · SIN INSTALAR NADA · [ZONA DE LANZAMIENTO]</p>
+    </div>
+
+    <figure aria-label="La app de Movi: la propuesta del día, tres ruedas para ajustarla y una tecla para empezar" class="hero-figure" style="position:relative;width:560px;max-width:100%;height:660px;margin:0 auto;display:flex;justify-content:center;align-items:flex-start">
+      <div style="width:300px;height:620px;margin-top:20px;border:2px solid #111;border-radius:42px;background:#F7F7F5;box-sizing:border-box;padding:12px;box-shadow:0 6px 0 #CFCFCB">
+        <div style="width:273px;height:591px;border-radius:30px;overflow:hidden;position:relative;background:#EEEEEC">
+          <div aria-hidden="true" style="width:390px;height:844px;transform:scale(0.7);transform-origin:0 0;display:flex;flex-direction:column;background:#EEEEEC">
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:22px 20px 6px">
+              <span style="font-weight:250;font-size:34px;letter-spacing:-0.02em;line-height:1">Entrenar</span>
+              <span style="display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:1px solid #CFCFCB;border-radius:6px;background:#F7F7F5;font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.06em"><span style="width:9px;height:9px;border-radius:50%;background:#9A9A96"></span>EN FORMA</span>
+            </div>
+            <span style="padding:6px 20px 14px;font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.05em;color:#5A5A5A">PINAR · 350 M · MAÑ 08:00</span>
+            <div style="margin:0 20px;background:#0F0E12;color:#F2F2F0;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;justify-content:space-between;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.08em;color:#9A9A9A"><span style="display:flex;align-items:center;gap:8px"><span class="blink" style="width:7px;height:7px;background:#FF5B1A;box-shadow:0 0 6px #FF5B1A"></span>PROPUESTA DE HOY</span><span>01/03</span></div>
+              <span style="font-weight:250;font-size:31px;letter-spacing:-0.02em;line-height:1.05">Funcional<br>en pareja</span>
+              <div style="display:flex;align-items:flex-end;gap:3px;height:44px">
+                <div style="flex:1;height:22%;background:#5A5A5E"></div><div style="flex:1;height:32%;background:#5A5A5E"></div><div style="flex:1;height:58%;background:#FF5B1A"></div><div style="flex:1;height:72%;background:#FF5B1A"></div><div style="flex:1;height:64%;background:#FF5B1A"></div><div style="flex:1;height:78%;background:#FF5B1A"></div><div style="flex:1;height:70%;background:#FF5B1A"></div><div style="flex:1;height:82%;background:#FF5B1A"></div><div style="flex:1;height:100%;background:#FF5B1A"></div><div style="flex:1;height:38%;background:#5A5A5E"></div><div style="flex:1;height:20%;background:#5A5A5E"></div>
+              </div>
+              <span style="font-size:14.5px;line-height:1.45;color:#CFCFCB">El martes hiciste fuerza, y mañana vas con Ana. Este se hace mejor de dos en dos.</span>
+            </div>
+            <div style="margin:16px 20px 0;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px">
+              <sc-for list="{{knobs}}" as="k" hint-placeholder-count="3">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px">
+                  <div style="position:relative;width:76px;height:76px">
+                    <sc-for list="{{k.dots}}" as="dot" hint-placeholder-count="15"><span style="position:absolute;left:{{dot.x}}px;top:{{dot.y}}px;width:5px;height:5px;border-radius:50%;background:{{dot.c}};box-shadow:{{dot.g}}"></span></sc-for>
+                    <div style="position:absolute;inset:13px;border-radius:50%;background:{{k.cap}};box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)"></div>
+                    <div style="position:absolute;left:36.5px;top:17px;width:3px;height:14px;border-radius:2px;background:{{k.needle}};transform-origin:1.5px 21px;transform:rotate({{k.deg}}deg)"></div>
+                  </div>
+                  <span style="font-weight:300;font-size:20px;line-height:1">{{k.value}}</span>
+                  <span style="display:flex;align-items:center;gap:5px;font-family:'Martian Mono',monospace;font-size:10px;letter-spacing:0.08em"><span style="width:7px;height:7px;background:{{k.cap}}"></span>{{k.label}}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="margin:18px 20px 0;height:58px;border-radius:6px;background:#111;color:#F7F7F5;display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-shadow:0 3px 0 #5A5A5A;font-family:'Martian Mono',monospace;font-size:13px;letter-spacing:0.1em">EMPEZAR<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"></path></svg></div>
+            <div style="margin-top:auto;height:72px;display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));border-top:1px solid #CFCFCB;background:#F7F7F5;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.08em">
+              <span style="display:flex;align-items:center;justify-content:center;color:#5A5A5A">CERCA</span>
+              <span style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600"><span style="width:6px;height:6px;background:#FF5B1A;box-shadow:0 0 6px #FF5B1A"></span>ENTRENAR</span>
+              <span style="display:flex;align-items:center;justify-content:center;color:#5A5A5A">MI GENTE</span>
+              <span style="display:flex;align-items:center;justify-content:center;color:#5A5A5A">YO</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout" aria-hidden="true" style="position:absolute;left:0;top:150px;display:flex;align-items:center">
+        <span style="width:116px;font-family:'Martian Mono',monospace;font-size:10px;line-height:1.35;letter-spacing:0.06em;color:#3A3A3A">PROPUESTA DEL DÍA</span>
+        <span style="width:30px;height:1px;background:#3A3A3A"></span><span style="width:5px;height:5px;border-radius:50%;background:#3A3A3A"></span>
+      </div>
+      <div class="callout" aria-hidden="true" style="position:absolute;left:0;top:360px;display:flex;align-items:center">
+        <span style="width:116px;font-family:'Martian Mono',monospace;font-size:10px;line-height:1.35;letter-spacing:0.06em;color:#3A3A3A">RUEDAS: TIEMPO, LUGAR, CON QUIÉN</span>
+        <span style="width:30px;height:1px;background:#3A3A3A"></span><span style="width:5px;height:5px;border-radius:50%;background:#3A3A3A"></span>
+      </div>
+      <div class="callout" aria-hidden="true" style="position:absolute;right:0;top:438px;display:flex;align-items:center">
+        <span style="width:5px;height:5px;border-radius:50%;background:#3A3A3A"></span><span style="width:30px;height:1px;background:#3A3A3A"></span>
+        <span style="width:116px;padding-left:8px;font-family:'Martian Mono',monospace;font-size:10px;line-height:1.35;letter-spacing:0.06em;color:#3A3A3A">UNA SOLA TECLA: EMPEZAR</span>
+      </div>
+      <div class="callout" aria-hidden="true" style="position:absolute;right:0;top:600px;display:flex;align-items:center">
+        <span style="width:5px;height:5px;border-radius:50%;background:#3A3A3A"></span><span style="width:30px;height:1px;background:#3A3A3A"></span>
+        <span style="width:116px;padding-left:8px;font-family:'Martian Mono',monospace;font-size:10px;line-height:1.35;letter-spacing:0.06em;color:#3A3A3A">LA LUZ NARANJA: DÓNDE ESTÁS</span>
+      </div>
+    </figure>
+  </section>
+
+    <section aria-label="Foto: grupo riéndose en el pinar" style="position:relative;width:100%;height:clamp(520px,82vh,860px);background:#0F0E12;color:#F2F2F0;overflow:hidden">
+    <picture><source media="(max-width:760px)" srcset="/_blob/5bbcff8088bd83bbefad9e93fd5d764f"><img src="/_blob/b67dc72316e4bb745644246cb2215997" alt="Un grupo de distintas edades descansa y se ríe en un claro del pinar, a contraluz" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></picture>
+    <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(to top,rgba(15,14,18,0.62) 0%,rgba(15,14,18,0) 38%),linear-gradient(to bottom,rgba(15,14,18,0.35) 0%,rgba(15,14,18,0) 22%)"></div>
+    <div aria-hidden="true">
+      <div style="position:absolute;top:clamp(16px,3vw,32px);left:clamp(16px,3vw,32px);width:28px;height:28px;border-top:1.5px solid #F2F2F0;border-left:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;top:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);width:28px;height:28px;border-top:1.5px solid #F2F2F0;border-right:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;bottom:clamp(16px,3vw,32px);left:clamp(16px,3vw,32px);width:28px;height:28px;border-bottom:1.5px solid #F2F2F0;border-left:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;bottom:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);width:28px;height:28px;border-bottom:1.5px solid #F2F2F0;border-right:1.5px solid #F2F2F0"></div>
+    </div>
+    <span aria-hidden="true" style="position:absolute;top:calc(clamp(16px,3vw,32px) + 40px);left:calc(clamp(16px,3vw,32px) + 4px);display:flex;align-items:center;gap:10px;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.1em;color:#CFCFCB"><span style="width:8px;height:8px;border-radius:50%;background:#5A5A5E"></span>01 / 05</span>
+    <span style="position:absolute;left:calc(clamp(16px,3vw,32px) + 4px);bottom:calc(clamp(16px,3vw,32px) + 40px);font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em">QUEDADA DEL MES · SÁBADO 9:00</span>
+  </section>
+
+  <!-- conexiones -->
+  <section id="conexiones" aria-label="Conexiones" style="border-top:1px solid #CFCFCB">
+    <div style="max-width:1200px;margin:0 auto;padding:clamp(56px,7vw,96px) clamp(20px,4vw,48px);display:flex;flex-direction:column;gap:40px">
+      <div style="display:flex;flex-direction:column;gap:14px;max-width:44em">
+        <span style="font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#5A5A5A">CONEXIONES</span>
+        <h2 style="margin:0;font-weight:250;font-size:clamp(34px,4.6vw,58px);line-height:1.02;letter-spacing:-0.03em">Seis formas de no entrenar solo.</h2>
+        <p style="margin:0;font-size:17px;line-height:1.5;color:#3A3A3A">Cada sesión de Movi es una conexión: unas personas, un sitio y una hora. Así se conecta.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(340px, 1fr));gap:40px 32px">
+        <sc-for list="{{diagrams}}" as="d" hint-placeholder-count="6">
+          <figure style="margin:0;display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+            <div role="img" aria-label="{{d.aria}}" style="position:relative;width:340px;height:232px">
+              <sc-for list="{{d.els}}" as="e" hint-placeholder-count="14">
+                <sc-if value="{{e.box}}" hint-placeholder-val="{{ false }}">
+                  <div style="position:absolute;left:{{e.x}}px;top:{{e.y}}px;width:{{e.w}}px;height:22px;box-sizing:border-box;border:1px solid #3A3A3A;background:#EEEEEC;display:flex;align-items:center;justify-content:center;gap:4px;font-family:'Martian Mono',monospace;font-size:9.5px;letter-spacing:0.04em;color:#111">
+                    <sc-for list="{{e.icons}}" as="i" hint-placeholder-count="1"><svg width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="#111" stroke-width="1.1"><circle cx="5" cy="3.4" r="2.4"></circle><path d="M1 11.5c0-2.6 1.8-4.4 4-4.4s4 1.8 4 4.4"></path></svg></sc-for>{{e.text}}
+                  </div>
+                </sc-if>
+                <sc-if value="{{e.v}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:{{e.x}}px;top:{{e.y}}px;width:1px;height:{{e.h}}px;background:#3A3A3A"></div></sc-if>
+                <sc-if value="{{e.hl}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:{{e.x}}px;top:{{e.y}}px;width:{{e.w}}px;height:1px;background:#3A3A3A"></div></sc-if>
+                <sc-if value="{{e.ad}}" hint-placeholder-val="{{ false }}"><svg style="position:absolute;left:{{e.x}}px;top:{{e.y}}px" width="9" height="6" viewBox="0 0 9 6" fill="none" stroke="#3A3A3A" stroke-width="1.1"><path d="M0.5 0.5 4.5 5.5 8.5 0.5"></path></svg></sc-if>
+                <sc-if value="{{e.ar}}" hint-placeholder-val="{{ false }}"><svg style="position:absolute;left:{{e.x}}px;top:{{e.y}}px" width="6" height="9" viewBox="0 0 6 9" fill="none" stroke="#3A3A3A" stroke-width="1.1"><path d="M0.5 0.5 5.5 4.5 0.5 8.5"></path></svg></sc-if>
+                <sc-if value="{{e.tag}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{e.x}}px;top:{{e.y}}px;transform:translateX(-50%);height:18px;padding:0 5px;background:#111;color:#EEEEEC;display:flex;align-items:center;white-space:nowrap;font-family:'Martian Mono',monospace;font-size:9px;letter-spacing:0.04em">{{e.text}}</span></sc-if>
+                <sc-if value="{{e.label}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{e.x}}px;top:{{e.y}}px;transform:translateX(-50%);white-space:nowrap;font-family:'Martian Mono',monospace;font-size:9.5px;letter-spacing:0.04em;color:#3A3A3A">{{e.text}}</span></sc-if>
+                <sc-if value="{{e.phone}}" hint-placeholder-val="{{ false }}">
+                  <div style="position:absolute;left:{{e.x}}px;top:{{e.y}}px;width:64px;height:110px;box-sizing:border-box;border:1.2px solid #3A3A3A;border-radius:10px;background:#F7F7F5">
+                    <div style="position:absolute;left:8px;top:10px;width:48px;height:26px;background:#0F0E12;border-radius:2px"><div style="position:absolute;left:6px;top:16px;width:22px;height:3px;background:#FF5B1A"></div></div>
+                    <div class="blink" style="position:absolute;right:7px;top:4px;width:4px;height:4px;background:#FF5B1A"></div>
+                    <div style="position:absolute;left:8px;top:46px;width:12px;height:12px;border:1px solid #3A3A3A;border-radius:50%;box-sizing:border-box"></div>
+                    <div style="position:absolute;left:26px;top:46px;width:12px;height:12px;border:1px solid #3A3A3A;border-radius:50%;box-sizing:border-box"></div>
+                    <div style="position:absolute;left:44px;top:46px;width:12px;height:12px;border:1px solid #3A3A3A;border-radius:50%;box-sizing:border-box;background:#FF5B1A"></div>
+                    <div style="position:absolute;left:8px;top:70px;width:48px;height:14px;background:#111;border-radius:2px"></div>
+                    <div style="position:absolute;left:8px;top:92px;width:48px;height:1px;background:#CFCFCB"></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{e.park}}" hint-placeholder-val="{{ false }}">
+                  <svg style="position:absolute;left:{{e.x}}px;top:{{e.y}}px" width="76" height="80" viewBox="0 0 76 80" fill="none" stroke="#3A3A3A" stroke-width="1.2" stroke-linecap="round"><circle cx="22" cy="36" r="14"></circle><path d="M22 50v22"></path><circle cx="52" cy="28" r="18"></circle><path d="M52 46v26"></path><path d="M2 72h72"></path><path d="M14 30c3-4 7-6 11-6" stroke-dasharray="2 3"></path><path d="M42 20c4-5 9-7 14-7" stroke-dasharray="2 3"></path></svg>
+                </sc-if>
+                <sc-if value="{{e.track}}" hint-placeholder-val="{{ false }}">
+                  <svg style="position:absolute;left:{{e.x}}px;top:{{e.y}}px" width="76" height="80" viewBox="0 0 76 80" fill="none" stroke="#3A3A3A" stroke-width="1.2"><rect x="4" y="18" width="68" height="44" rx="22"></rect><rect x="14" y="28" width="48" height="24" rx="12"></rect><path d="M38 18v10" stroke-dasharray="2 2"></path></svg>
+                </sc-if>
+              </sc-for>
+            </div>
+            <figcaption style="display:flex;flex-direction:column;gap:6px;max-width:340px">
+              <span style="font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em;font-weight:600">{{d.title}}</span>
+              <span style="font-size:15px;line-height:1.45;color:#3A3A3A">{{d.caption}}</span>
+            </figcaption>
+          </figure>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+    <section aria-label="Foto: personas corriendo entre pinos" style="position:relative;width:100%;height:clamp(520px,82vh,860px);background:#0F0E12;color:#F2F2F0;overflow:hidden">
+    <picture><source media="(max-width:760px)" srcset="/_blob/c91c9efa1a3f497123202a9ff5957378"><img src="/_blob/5319088e4c9bed471d86af79ebbe2737" alt="Cuatro personas corren juntas por un camino de arena entre pinos" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></picture>
+    <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(to top,rgba(15,14,18,0.62) 0%,rgba(15,14,18,0) 38%),linear-gradient(to bottom,rgba(15,14,18,0.35) 0%,rgba(15,14,18,0) 22%)"></div>
+    <div aria-hidden="true">
+      <div style="position:absolute;top:clamp(16px,3vw,32px);left:clamp(16px,3vw,32px);width:28px;height:28px;border-top:1.5px solid #F2F2F0;border-left:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;top:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);width:28px;height:28px;border-top:1.5px solid #F2F2F0;border-right:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;bottom:clamp(16px,3vw,32px);left:clamp(16px,3vw,32px);width:28px;height:28px;border-bottom:1.5px solid #F2F2F0;border-left:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;bottom:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);width:28px;height:28px;border-bottom:1.5px solid #F2F2F0;border-right:1.5px solid #F2F2F0"></div>
+    </div>
+    <span aria-hidden="true" style="position:absolute;top:calc(clamp(16px,3vw,32px) + 40px);left:calc(clamp(16px,3vw,32px) + 4px);display:flex;align-items:center;gap:10px;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.1em;color:#CFCFCB"><span style="width:8px;height:8px;border-radius:50%;background:#5A5A5E"></span>02 / 05</span>
+    <span style="position:absolute;left:calc(clamp(16px,3vw,32px) + 4px);bottom:calc(clamp(16px,3vw,32px) + 40px);font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em">GRUPO DE CARRERA · MARTES 19:00</span>
+  </section>
+
+  <!-- cómo funciona -->
+  <section id="como" aria-label="Cómo funciona" style="border-top:1px solid #CFCFCB;background:#F7F7F5">
+    <div style="max-width:1200px;margin:0 auto;padding:clamp(56px,7vw,96px) clamp(20px,4vw,48px);display:flex;flex-direction:column;gap:40px">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <span style="font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#5A5A5A">CÓMO FUNCIONA</span>
+        <h2 style="margin:0;font-weight:250;font-size:clamp(34px,4.6vw,58px);line-height:1.02;letter-spacing:-0.03em">Tres pasos.</h2>
+      </div>
+      <ol style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr));gap:32px">
+        <li style="display:flex;flex-direction:column;gap:16px;border-top:1px solid #111;padding-top:18px">
+          <span style="font-weight:200;font-size:56px;line-height:0.9;letter-spacing:-0.04em">01</span>
+          <h3 style="margin:0;font-weight:400;font-size:22px">Dos preguntas</h3>
+          <p style="margin:0;font-size:15.5px;line-height:1.5;color:#3A3A3A">Dónde estás y cuál es tu nivel hoy. En treinta segundos ves quién entrena cerca.</p>
+          <div aria-hidden="true" style="display:flex;flex-wrap:wrap;gap:6px">
+            <span style="height:34px;padding:0 10px;display:flex;align-items:center;border:1px solid #CFCFCB;border-radius:6px;background:#EEEEEC;font-family:'Martian Mono',monospace;font-size:10px;letter-spacing:0.06em">ACTIVO</span>
+            <span style="height:34px;padding:0 10px;display:flex;align-items:center;border:1px solid #CFCFCB;border-radius:6px;background:#EEEEEC;font-family:'Martian Mono',monospace;font-size:10px;letter-spacing:0.06em">EN MARCHA</span>
+            <span style="height:34px;padding:0 10px;display:flex;align-items:center;border-radius:6px;background:#111;color:#F7F7F5;font-family:'Martian Mono',monospace;font-size:10px;letter-spacing:0.06em">EN FORMA</span>
+            <span style="height:34px;padding:0 10px;display:flex;align-items:center;border:1px solid #CFCFCB;border-radius:6px;background:#EEEEEC;font-family:'Martian Mono',monospace;font-size:10px;letter-spacing:0.06em">POTENCIA</span>
+            <span style="height:34px;padding:0 10px;display:flex;align-items:center;border:1px solid #CFCFCB;border-radius:6px;background:#EEEEEC;font-family:'Martian Mono',monospace;font-size:10px;letter-spacing:0.06em">ÉLITE</span>
+          </div>
+        </li>
+        <li style="display:flex;flex-direction:column;gap:16px;border-top:1px solid #111;padding-top:18px">
+          <span style="font-weight:200;font-size:56px;line-height:0.9;letter-spacing:-0.04em">02</span>
+          <h3 style="margin:0;font-weight:400;font-size:22px">Una propuesta, no un catálogo</h3>
+          <p style="margin:0;font-size:15.5px;line-height:1.5;color:#3A3A3A">Movi te propone con quién, dónde y qué entrenar, y te dice por qué. Si no te convence, giras una rueda.</p>
+          <div aria-hidden="true" style="background:#0F0E12;color:#F2F2F0;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;max-width:320px">
+            <span style="display:flex;align-items:center;gap:7px;font-family:'Martian Mono',monospace;font-size:9.5px;letter-spacing:0.08em;color:#9A9A9A"><span class="blink" style="width:6px;height:6px;background:#FF5B1A"></span>PROPUESTA DE HOY</span>
+            <span style="font-weight:250;font-size:24px;line-height:1.05">Funcional en pareja</span>
+            <span style="font-family:'Martian Mono',monospace;font-size:9.5px;letter-spacing:0.06em;color:#CFCFCB">CON ANA · 25 MIN · PINAR</span>
+          </div>
+        </li>
+        <li style="display:flex;flex-direction:column;gap:16px;border-top:1px solid #111;padding-top:18px">
+          <span style="font-weight:200;font-size:56px;line-height:0.9;letter-spacing:-0.04em">03</span>
+          <h3 style="margin:0;font-weight:400;font-size:22px">Entrenáis juntos</h3>
+          <p style="margin:0;font-size:15.5px;line-height:1.5;color:#3A3A3A">Hacéis el mismo entreno, a la vez y al mismo ritmo. La app marca el ejercicio y el tiempo; vosotros solo tenéis que seguirla y hablar.</p>
+          <div aria-hidden="true" style="display:flex;align-items:center;gap:18px">
+            <div style="position:relative;width:112px;height:112px;flex-shrink:0">
+              <sc-for list="{{ringSmall}}" as="dot" hint-placeholder-count="36"><span style="position:absolute;left:{{dot.x}}px;top:{{dot.y}}px;width:{{dot.s}}px;height:{{dot.s}}px;border-radius:50%;background:{{dot.c}};box-shadow:{{dot.g}}"></span></sc-for>
+              <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:250;font-size:26px">0:18</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-family:'Martian Mono',monospace;font-size:10px;letter-spacing:0.08em">
+              <span style="display:flex;align-items:center;gap:7px"><span style="width:7px;height:7px;background:#FF5B1A"></span>TÚ + ANA</span>
+              <span style="display:flex;align-items:center;gap:7px"><span style="width:7px;height:7px;border:1px solid #111;box-sizing:border-box"></span>ZANCADAS · 2/6</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+    <section aria-label="Foto: dos personas configurando la app" style="position:relative;width:100%;height:clamp(520px,82vh,860px);background:#0F0E12;color:#F2F2F0;overflow:hidden">
+    <picture><source media="(max-width:760px)" srcset="/_blob/9de81a35830a975f233160bb78fe2d8b"><img src="/_blob/c557008635388fca3dfbc33ebc27f1bb" alt="Dos personas en un banco miran juntas el móvil después de entrenar" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></picture>
+    <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(to top,rgba(15,14,18,0.62) 0%,rgba(15,14,18,0) 38%),linear-gradient(to bottom,rgba(15,14,18,0.35) 0%,rgba(15,14,18,0) 22%)"></div>
+    <div aria-hidden="true">
+      <div style="position:absolute;top:clamp(16px,3vw,32px);left:clamp(16px,3vw,32px);width:28px;height:28px;border-top:1.5px solid #F2F2F0;border-left:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;top:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);width:28px;height:28px;border-top:1.5px solid #F2F2F0;border-right:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;bottom:clamp(16px,3vw,32px);left:clamp(16px,3vw,32px);width:28px;height:28px;border-bottom:1.5px solid #F2F2F0;border-left:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;bottom:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);width:28px;height:28px;border-bottom:1.5px solid #F2F2F0;border-right:1.5px solid #F2F2F0"></div>
+    </div>
+    <span aria-hidden="true" style="position:absolute;top:calc(clamp(16px,3vw,32px) + 40px);left:calc(clamp(16px,3vw,32px) + 4px);display:flex;align-items:center;gap:10px;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.1em;color:#CFCFCB"><span style="width:8px;height:8px;border-radius:50%;background:#5A5A5E;transition:background .3s"></span>03 / 05</span>
+    <span style="position:absolute;left:calc(clamp(16px,3vw,32px) + 4px);bottom:calc(clamp(16px,3vw,32px) + 40px);font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em">ELIGIENDO EL ENTRENO DE MAÑANA</span>
+  </section>
+
+  <!-- para quién -->
+  <section aria-label="Para quién" style="border-top:1px solid #CFCFCB">
+    <div style="max-width:1200px;margin:0 auto;padding:clamp(56px,7vw,96px) clamp(20px,4vw,48px);display:flex;flex-direction:column;gap:44px">
+      <div style="display:flex;flex-direction:column;gap:14px;max-width:44em">
+        <span style="font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#5A5A5A">PARA QUIÉN</span>
+        <h2 style="margin:0;font-weight:250;font-size:clamp(34px,4.6vw,58px);line-height:1.02;letter-spacing:-0.03em">Para quien no quiere entrenar solo.</h2>
+      </div>
+      <div ref="{{ polRef }}" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr));gap:36px 28px">
+
+        <figure style="margin:0;background:#FBFBF9;border:1px solid #CFCFCB;box-shadow:0 3px 0 #CFCFCB;padding:12px 12px 0;transform:rotate(-2deg)">
+          <div style="width:100%;aspect-ratio:1;overflow:hidden;background:#0F0E12"><img src="/_blob/28b9aa4e56d7a3589425818bc7d27f2a" alt="Selfie de dos mujeres justo después de entrenar, riéndose" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;filter:{{ revela }};transition:{{ revelaTrans }};transition-delay:0s"></div>
+          <figcaption style="min-height:56px;display:flex;align-items:center;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.06em">LA PRIMERA VEZ</figcaption>
+        </figure>
+
+        <figure style="margin:0;background:#FBFBF9;border:1px solid #CFCFCB;box-shadow:0 3px 0 #CFCFCB;padding:12px 12px 0;transform:rotate(1.5deg)">
+          <div style="width:100%;aspect-ratio:1;overflow:hidden;background:#0F0E12"><img src="/_blob/a65dc9bac4d5e4c783ead3eb52f383a7" alt="Un hombre y una mujer mayores se ríen a carcajadas en un banco del parque" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;filter:{{ revela }};transition:{{ revelaTrans }};transition-delay:.35s"></div>
+          <figcaption style="min-height:56px;display:flex;align-items:center;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.06em">MODO ASISTIDO · BANCO DEL PARQUE</figcaption>
+        </figure>
+
+        <figure style="margin:0;background:#FBFBF9;border:1px solid #CFCFCB;box-shadow:0 3px 0 #CFCFCB;padding:12px 12px 0;transform:rotate(-1deg)">
+          <div style="width:100%;aspect-ratio:1;overflow:hidden;background:#0F0E12"><img src="/_blob/f1e9d6c258958e5e0415375e1565342b" alt="Dos perros se olisquean mientras sus dueños, agachados a su lado, se ríen" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;filter:{{ revela }};transition:{{ revelaTrans }};transition-delay:.7s"></div>
+          <figcaption style="min-height:56px;display:flex;align-items:center;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.06em">CON PERRO · 7:30</figcaption>
+        </figure>
+
+        <figure style="margin:0;background:#FBFBF9;border:1px solid #CFCFCB;box-shadow:0 3px 0 #CFCFCB;padding:12px 12px 0;transform:rotate(2deg)">
+          <div style="width:100%;aspect-ratio:1;overflow:hidden;background:#0F0E12"><img src="/_blob/5e40346e79b3d77992f97b83bf76e948" alt="Un padre y su hija chocan las manos después de un circuito en el parque" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;filter:{{ revela }};transition:{{ revelaTrans }};transition-delay:1.05s"></div>
+          <figcaption style="min-height:56px;display:flex;align-items:center;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.06em">EN FAMILIA · DOMINGO</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+    <section aria-label="Foto: entreno en pareja en un box" style="position:relative;width:100%;height:clamp(520px,82vh,860px);background:#0F0E12;color:#F2F2F0;overflow:hidden">
+    <picture><source media="(max-width:760px)" srcset="/_blob/18138eebf7f647c3301391f8832309eb"><img src="/_blob/4334363db06d351cdcdf5eed8de6c55e" alt="Entreno en pareja en un box: una rema y otra lanza el balón medicinal mientras dos personas animan" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></picture>
+    <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(to top,rgba(15,14,18,0.62) 0%,rgba(15,14,18,0) 38%),linear-gradient(to bottom,rgba(15,14,18,0.35) 0%,rgba(15,14,18,0) 22%)"></div>
+    <div aria-hidden="true">
+      <div style="position:absolute;top:clamp(16px,3vw,32px);left:clamp(16px,3vw,32px);width:28px;height:28px;border-top:1.5px solid #F2F2F0;border-left:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;top:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);width:28px;height:28px;border-top:1.5px solid #F2F2F0;border-right:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;bottom:clamp(16px,3vw,32px);left:clamp(16px,3vw,32px);width:28px;height:28px;border-bottom:1.5px solid #F2F2F0;border-left:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;bottom:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);width:28px;height:28px;border-bottom:1.5px solid #F2F2F0;border-right:1.5px solid #F2F2F0"></div>
+    </div>
+    <span aria-hidden="true" style="position:absolute;top:calc(clamp(16px,3vw,32px) + 40px);left:calc(clamp(16px,3vw,32px) + 4px);display:flex;align-items:center;gap:10px;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.1em;color:#CFCFCB"><span style="width:8px;height:8px;border-radius:50%;background:#5A5A5E"></span>04 / 05</span>
+    <span style="position:absolute;left:calc(clamp(16px,3vw,32px) + 4px);bottom:calc(clamp(16px,3vw,32px) + 40px);font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em">CROSS TRAINING EN PAREJA · BOX PARTNER</span>
+  </section>
+
+  <!-- especificaciones -->
+  <section aria-label="Especificaciones" style="border-top:1px solid #CFCFCB;background:#F7F7F5">
+    <div style="max-width:1200px;margin:0 auto;padding:clamp(56px,7vw,96px) clamp(20px,4vw,48px);display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 360px), 1fr));gap:48px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#5A5A5A">ESPECIFICACIONES</span>
+          <h2 style="margin:0;font-weight:250;font-size:clamp(34px,4.6vw,58px);line-height:1.02;letter-spacing:-0.03em">El instrumento.</h2>
+        </div>
+        <dl style="margin:0;display:grid;grid-template-columns:minmax(110px, 0.6fr) 1fr;border-top:1px solid #111">
+          <sc-for list="{{specs}}" as="s" hint-placeholder-count="8">
+            <dt style="padding:14px 12px 14px 0;border-bottom:1px solid #CFCFCB;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.08em">{{s.k}}</dt>
+            <dd style="margin:0;padding:12px 0;border-bottom:1px solid #CFCFCB;font-size:16px;line-height:1.4">{{s.v}}</dd>
+          </sc-for>
+        </dl>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px;border:1px solid #CFCFCB;border-radius:10px;padding:24px;background:#EEEEEC">
+        <span style="font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em">ESCÚCHALO</span>
+        <p style="margin:0;font-size:15.5px;line-height:1.5;color:#3A3A3A">Cada gesto suena. Pulsa y escucha cómo responde Movi. Todo el sonido es opcional y se apaga con una tecla.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:10px">
+          <sc-for list="{{sounds}}" as="snd" hint-placeholder-count="3">
+            <button onClick="{{snd.play}}" style="height:64px;border:1px solid #CFCFCB;border-radius:6px;background:#F7F7F5;cursor:pointer;box-shadow:{{snd.shadow}};transform:{{snd.press}};transition:transform 60ms,box-shadow 60ms;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.08em">
+              <span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:{{snd.led}};box-shadow:{{snd.glow}}"></span>{{snd.label}}
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+    <section aria-label="Foto: madre entrenando con el carrito" style="position:relative;width:100%;height:clamp(520px,82vh,860px);background:#0F0E12;color:#F2F2F0;overflow:hidden">
+    <picture><source media="(max-width:760px)" srcset="/_blob/362102ec7e8526d5de4632026ee509d2"><img src="/_blob/dae4ee60d5221a95493ce7d762469771" alt="Dos madres entrenan juntas a buen ritmo por un camino del parque, una empujando el carrito" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></picture>
+    <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(to top,rgba(15,14,18,0.62) 0%,rgba(15,14,18,0) 38%),linear-gradient(to bottom,rgba(15,14,18,0.35) 0%,rgba(15,14,18,0) 22%)"></div>
+    <div aria-hidden="true">
+      <div style="position:absolute;top:clamp(16px,3vw,32px);left:clamp(16px,3vw,32px);width:28px;height:28px;border-top:1.5px solid #F2F2F0;border-left:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;top:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);width:28px;height:28px;border-top:1.5px solid #F2F2F0;border-right:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;bottom:clamp(16px,3vw,32px);left:clamp(16px,3vw,32px);width:28px;height:28px;border-bottom:1.5px solid #F2F2F0;border-left:1.5px solid #F2F2F0"></div>
+      <div style="position:absolute;bottom:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);width:28px;height:28px;border-bottom:1.5px solid #F2F2F0;border-right:1.5px solid #F2F2F0"></div>
+    </div>
+    <span aria-hidden="true" style="position:absolute;top:calc(clamp(16px,3vw,32px) + 40px);left:calc(clamp(16px,3vw,32px) + 4px);display:flex;align-items:center;gap:10px;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.1em;color:#CFCFCB"><span style="width:8px;height:8px;border-radius:50%;background:#5A5A5E"></span>05 / 05</span>
+    <span style="position:absolute;left:calc(clamp(16px,3vw,32px) + 4px);bottom:calc(clamp(16px,3vw,32px) + 40px);font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em">CON CARRITO · NIVEL ACTIVO · 10:00</span>
+  </section>
+
+  <!-- lista de espera -->
+  <section id="lista" aria-label="Lista de espera" style="border-top:1px solid #CFCFCB">
+    <div style="max-width:1200px;margin:0 auto;padding:clamp(56px,7vw,96px) clamp(20px,4vw,48px);display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 380px), 1fr));gap:48px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <span style="font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#5A5A5A">LISTA DE ESPERA</span>
+        <h2 style="margin:0;font-weight:250;font-size:clamp(40px,5.6vw,72px);line-height:1;letter-spacing:-0.035em">Apúntate.</h2>
+        <p style="margin:0;font-size:17px;line-height:1.5;color:#3A3A3A;max-width:30em">Te escribimos solo para avisarte cuando Movi llegue a tu zona. Si nos cuentas dónde vives y con quién te gustaría entrenar, sabremos por dónde empezar.</p>
+      </div>
+
+      <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="background:#0F0E12;color:#F2F2F0;border-radius:10px;padding:28px;display:flex;flex-direction:column;gap:14px">
+          <span style="display:flex;align-items:center;gap:8px;font-family:'Martian Mono',monospace;font-size:11px;letter-spacing:0.1em;color:#9A9A9A"><span class="blink" style="width:8px;height:8px;background:#FF5B1A;box-shadow:0 0 8px #FF5B1A"></span>CASI ESTÁ</span>
+          <span style="font-weight:250;font-size:32px;line-height:1.1">Revisa tu correo.</span>
+          <span style="font-size:15.5px;line-height:1.5;color:#CFCFCB">Te hemos enviado un enlace a {{email}} para confirmar. Sin confirmarlo, no te escribiremos nada.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+        <form onSubmit="{{submit}}" style="display:flex;flex-direction:column;gap:20px;border:1px solid #CFCFCB;border-radius:10px;padding:clamp(20px,3vw,28px);background:#F7F7F5" novalidate="novalidate">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label for="email" style="font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.1em">TU EMAIL</label>
+            <input id="email" type="email" autocomplete="email" onChange="{{setEmail}}" placeholder="nombre@correo.com" style="height:52px;box-sizing:border-box;padding:0 14px;border:1px solid #3A3A3A;border-radius:6px;background:#FFFFFF;font-size:16px">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label for="cp" style="font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.1em">CÓDIGO POSTAL · OPCIONAL</label>
+            <input id="cp" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" onChange="{{setZip}}" placeholder="28230" style="height:52px;width:160px;box-sizing:border-box;padding:0 14px;border:1px solid #3A3A3A;border-radius:6px;background:#FFFFFF;font-size:16px">
+          </div>
+          <fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:10px">
+            <legend style="padding:0;margin-bottom:10px;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.1em">¿CON QUIÉN TE GUSTARÍA ENTRENAR? · OPCIONAL</legend>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+                <button type="button" aria-pressed="{{c.on}}" onClick="{{c.toggle}}" style="min-height:44px;padding:0 14px;border:1px solid {{c.border}};border-radius:6px;background:{{c.bg}};color:{{c.fg}};cursor:pointer;display:flex;align-items:center;gap:8px;font-size:15px">
+                  <span aria-hidden="true" style="width:7px;height:7px;background:{{c.led}}"></span>{{c.label}}
+                </button>
+              </sc-for>
+            </div>
+          </fieldset>
+          <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:14.5px;line-height:1.45">
+            <input type="checkbox" onChange="{{toggleConsent}}" style="width:22px;height:22px;margin:1px 0 0;accent-color:#111;flex-shrink:0">
+            <span>Acepto que Movi me escriba para avisarme del lanzamiento. He leído la <a href="#privacidad">política de privacidad</a>.</span>
+          </label>
+          <sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+            <p role="alert" style="margin:0;display:flex;gap:8px;align-items:center;font-size:14.5px;color:#B42318">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 7v6M12 17h.01"></path></svg>{{error}}
+            </p>
+          </sc-if>
+          <button type="submit" style="height:58px;border:0;border-radius:6px;background:#111111;color:#F7F7F5;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-shadow:0 3px 0 #5A5A5A;font-family:'Martian Mono',monospace;font-size:13px;letter-spacing:0.1em">APÚNTATE
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"></path></svg>
+          </button>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#3A3A3A">Responsable: [TU NOMBRE O EMPRESA]. Usamos tu email solo para avisarte del lanzamiento y tu código postal para saber dónde empezar. Puedes darte de baja cuando quieras desde cualquier email.</p>
+        </form>
+      </sc-if>
+    </div>
+  </section>
+
+  <footer style="border-top:1px solid #111">
+    <div style="max-width:1200px;margin:0 auto;padding:32px clamp(20px,4vw,48px) 40px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+      <span style="font-weight:300;font-size:24px;letter-spacing:-0.02em">movi</span>
+      <span style="font-family:'Martian Mono',monospace;font-size:10px;letter-spacing:0.08em;color:#3A3A3A">EL DEPORTE ES LA EXCUSA. LA CONEXIÓN ES EL PRODUCTO.</span>
+      <nav aria-label="Legal" style="display:flex;gap:20px;font-family:'Martian Mono',monospace;font-size:10.5px;letter-spacing:0.08em">
+        <a id="privacidad" href="#privacidad" style="min-height:44px;display:flex;align-items:center">PRIVACIDAD</a>
+        <a href="#contacto" style="min-height:44px;display:flex;align-items:center">[EMAIL DE CONTACTO]</a>
+      </nav>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5200}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { email: '', zip: '', chips: {}, consent: false, sent: false, error: '', playing: '', revelado: false, reducido: false };
+    this.polRef = (el) => { this.polEl = el; if (el && this.io) this.io.observe(el); };
+  }
+  knob(lit) {
+    const n = 15, box = 76, r = 34, d = 5, dots = [];
+    for (let i = 0; i < n; i++) {
+      const a = (-135 + i * (270 / (n - 1))) * Math.PI / 180;
+      const head = i === lit;
+      dots.push({ x: Math.round(box / 2 + r * Math.sin(a) - d / 2), y: Math.round(box / 2 - r * Math.cos(a) - d / 2), c: head ? '#FF5B1A' : (i < lit ? '#111111' : '#CFCFCB'), g: head ? '0 0 6px #FF5B1A' : 'none' });
+    }
+    return { dots, deg: -135 + lit * (270 / (n - 1)) };
+  }
+  ring360(n, box, r, lit, ds, hs) {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i * 360 / n) * Math.PI / 180;
+      const head = i === lit - 1;
+      const s = head ? hs : ds;
+      out.push({ x: Math.round(box / 2 + r * Math.sin(a) - s / 2), y: Math.round(box / 2 - r * Math.cos(a) - s / 2), s, c: head ? '#FF5B1A' : (i < lit ? '#111111' : '#CFCFCB'), g: head ? '0 0 6px #FF5B1A' : 'none' });
+    }
+    return out;
+  }
+  diagram(d) {
+    const els = [];
+    const lw = d.lw || 96, rw = d.rw || 96;
+    const lc = Math.round(12 + lw / 2), rc = Math.round(328 - rw / 2);
+    const box = (x, y, w, b) => ({ box: true, x, y, w, text: b.t, icons: Array.from({ length: b.n || 0 }, (_, i) => i) });
+    let y = 8;
+    d.left.forEach((b) => { els.push(box(12, y, lw, b)); y += 26; });
+    els.push({ v: true, x: lc, y: y - 4, h: 92 - (y - 4) });
+    els.push({ ad: true, x: lc - 4.5, y: 88 });
+    els.push({ phone: true, x: lc - 32, y: 96 });
+    els.push({ label: true, x: lc, y: 212, text: 'MOVI' });
+    y = 8;
+    d.right.forEach((b) => { els.push(box(328 - rw, y, rw, b)); y += 26; });
+    els.push({ v: true, x: rc, y: y - 4, h: 106 - (y - 4) });
+    els.push({ ad: true, x: rc - 4.5, y: 102 });
+    els.push(d.place === 'track' ? { track: true, x: rc - 38, y: 110 } : { park: true, x: rc - 38, y: 110 });
+    els.push({ label: true, x: rc, y: 196, text: d.placeLabel });
+    const x1 = lc + 32, x2 = rc - 38;
+    els.push({ hl: true, x: x1, y: 150, w: x2 - x1 - 1 });
+    els.push({ ar: true, x: x2 - 6, y: 145.5 });
+    els.push({ tag: true, x: Math.round((x1 + x2) / 2), y: 141, text: d.tag });
+    return { title: d.title, caption: d.caption, aria: d.aria, els };
+  }
+  runner(x, frame) {
+    const p = (a) => a.join(' ');
+    if (frame === 'a') {
+      return p(['M' + (x + 4) + ' 71L' + (x - 4) + ' 116', 'M' + (x - 4) + ' 116L' + (x + 14) + ' 138L' + (x + 8) + ' 164', 'M' + (x - 4) + ' 116L' + (x - 20) + ' 138L' + (x - 32) + ' 128', 'M' + (x + 2) + ' 84L' + (x + 18) + ' 98L' + (x + 28) + ' 86', 'M' + (x + 2) + ' 84L' + (x - 14) + ' 96L' + (x - 18) + ' 110']);
+    }
+    return p(['M' + (x + 4) + ' 71L' + (x - 4) + ' 116', 'M' + (x - 4) + ' 116L' + (x - 16) + ' 140L' + (x - 12) + ' 166', 'M' + (x - 4) + ' 116L' + (x + 14) + ' 136L' + (x + 28) + ' 128', 'M' + (x + 2) + ' 84L' + (x - 14) + ' 98L' + (x - 24) + ' 88', 'M' + (x + 2) + ' 84L' + (x + 16) + ' 96L' + (x + 20) + ' 110']);
+  }
+  tone(freqs, dur, type) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ac = this.ac || new AC();
+      const ac = this.ac;
+      freqs.forEach((f, i) => {
+        const t = ac.currentTime + i * 0.07;
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+      });
+    } catch (e) {}
+  }
+  play(id) {
+    if (id === 'rueda') this.tone([1800], 0.03, 'square');
+    if (id === 'rol') this.tone([523, 784], 0.12, 'triangle');
+    if (id === 'fin') this.tone([523, 659, 784, 1047], 0.25, 'triangle');
+    this.setState({ playing: id });
+    clearTimeout(this.tm);
+    this.tm = setTimeout(() => this.setState({ playing: '' }), id === 'fin' ? 500 : 220);
+  }
+  componentDidMount() {
+    const reducido = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reducido || !('IntersectionObserver' in window)) { this.setState({ reducido: true, revelado: true }); return; }
+    this.io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      this.io.unobserve(e.target);
+      if (e.target === this.polEl) this.setState({ revelado: true });
+    }), { threshold: 0.45 });
+    if (this.polEl) this.io.observe(this.polEl);
+  }
+  componentWillUnmount() { clearTimeout(this.tm); if (this.io) this.io.disconnect(); }
+  renderVals() {
+    const s = this.state;
+    const t = this.knob(8), w = this.knob(5), p = this.knob(7);
+    const chipList = ['Conocer gente nueva', 'Con mi pareja de entreno', 'Con mi perro', 'Con mis hijos', 'En grupo grande'];
+    const soundList = [{ id: 'rueda', label: 'RUEDA' }, { id: 'rol', label: 'CAMBIO DE EJERCICIO' }, { id: 'fin', label: 'FIN' }];
+    return {
+      knobs: [
+        { label: 'TIEMPO', value: '25 min', cap: '#2B4FD8', needle: '#FFFFFF', dots: t.dots, deg: t.deg },
+        { label: 'DÓNDE', value: 'parque', cap: '#E0A21C', needle: '#111111', dots: w.dots, deg: w.deg },
+        { label: 'CON QUIÉN', value: 'Ana', cap: '#FF5B1A', needle: '#111111', dots: p.dots, deg: p.deg }
+      ],
+      diagrams: [
+        this.diagram({ title: 'PRIMERA SESIÓN', caption: 'Tú y alguien de tu barrio, mañana a primera hora.', aria: 'Tú, a través de Movi, quedas mañana a las 8:00 en el Pinar con Ana', left: [{ t: 'TÚ', n: 1 }], right: [{ t: 'ANA', n: 1 }], tag: 'MAÑANA 8:00', place: 'park', placeLabel: 'PINAR · 350 M' }),
+        this.diagram({ title: 'CON CARRITO', caption: 'Caminatas a media mañana con alguien en tu misma etapa.', aria: 'Una madre con carrito, a través de Movi, queda a las 9:30 en el parque con otra madre con carrito', left: [{ t: 'MAMÁ', n: 1 }, { t: 'CARRITO' }], right: [{ t: 'OTRA MAMÁ', n: 1 }, { t: 'CARRITO' }], tag: 'ACTIVO · 9:30', place: 'park', placeLabel: 'PARQUE' }),
+        this.diagram({ title: 'DE VIAJE', caption: 'Una hora de normalidad en una ciudad que no es la tuya.', aria: 'De viaje, a través de Movi, te unes hoy a las 19:00 a un grupo local en una pista', left: [{ t: 'DE VIAJE' }, { t: 'TÚ', n: 1 }], right: [{ t: 'GRUPO', n: 3 }], tag: 'HOY 19:00 · 800 M', place: 'track', placeLabel: 'PISTA' }),
+        this.diagram({ title: 'PROGRAMA', caption: 'Si la primera vez fue bien, repetís: tres semanas, mismo sitio, misma hora.', aria: 'Tú y Ana, a través de Movi, entrenáis tres semanas los martes y jueves en el Pinar', left: [{ t: 'TÚ + ANA', n: 2 }], right: [{ t: 'SEMANA 1' }, { t: 'SEMANA 2' }, { t: 'SEMANA 3' }], tag: 'MAR Y JUE', place: 'park', placeLabel: 'PINAR' }),
+        this.diagram({ title: 'QUEDADA DEL MES', caption: 'Una vez al mes, todo el grupo de tu zona y tu nivel.', aria: 'Un grupo de doce personas, a través de Movi, queda el sábado a las 9:00 en el Pinar con quien lo organiza', lw: 108, left: [{ t: '12 PERSONAS', n: 3 }], right: [{ t: 'LÍDER', n: 1 }], tag: 'SÁBADO 9:00', place: 'park', placeLabel: 'PINAR' }),
+        this.diagram({ title: 'CON PERRO', caption: 'Los mismos de cada mañana, por fin con plan.', aria: 'Tú y tu perro, a través de Movi, quedáis a las 7:30 en el parque con un vecino y su perro', left: [{ t: 'TÚ', n: 1 }, { t: 'PERRO' }], right: [{ t: 'VECINO', n: 1 }, { t: 'PERRO' }], tag: 'CON PERRO · 7:30', place: 'park', placeLabel: 'PARQUE' })
+      ],
+      ringSmall: this.ring360(36, 112, 50, 22, 5, 8),
+      runA: [50, 100, 150].map((x) => this.runner(x, 'a')).join(' '),
+      runB: [50, 100, 150].map((x) => this.runner(x, 'b')).join(' '),
+      runHeads: [50, 100, 150].map((x) => ({ cx: x + 6 })),
+      specs: [
+        { k: 'NIVELES', v: 'activo · en marcha · en forma · potencia · élite' },
+        { k: 'FORMATOS', v: 'solo · en pareja · en grupo' },
+        { k: 'LUGARES', v: 'parques · calle · piscinas · gimnasios' },
+        { k: 'DURACIÓN', v: 'de 10 a 45 minutos' },
+        { k: 'GUÍA', v: 'por voz · con vídeo · modo asistido' },
+        { k: 'QUEDADAS', v: 'una o dos al mes, por zona y nivel' },
+        { k: 'PLATAFORMA', v: 'web app para iPhone y Android, sin instalar nada' },
+        { k: 'PRECIO', v: 'gratis para empezar' }
+      ],
+      sounds: soundList.map((x) => {
+        const on = s.playing === x.id;
+        return { label: x.label, play: () => this.play(x.id), led: on ? '#FF5B1A' : '#B8B8B4', glow: on ? '0 0 8px #FF5B1A' : 'none', shadow: on ? 'none' : '0 3px 0 #CFCFCB', press: on ? 'translateY(3px)' : 'none' };
+      }),
+      chips: chipList.map((label) => {
+        const on = !!s.chips[label];
+        return { label, on: on ? 'true' : 'false', bg: on ? '#111111' : '#FFFFFF', fg: on ? '#F7F7F5' : '#111111', border: on ? '#111111' : '#CFCFCB', led: on ? '#FF5B1A' : '#CFCFCB', toggle: () => this.setState({ chips: Object.assign({}, s.chips, { [label]: !on }) }) };
+      }),
+      setEmail: (e) => this.setState({ email: e.target.value, error: '' }),
+      setZip: (e) => this.setState({ zip: e.target.value }),
+      toggleConsent: (e) => this.setState({ consent: e.target.checked, error: '' }),
+      submit: (e) => {
+        e.preventDefault();
+        const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim());
+        if (!ok) return this.setState({ error: 'Escribe un email válido, por ejemplo nombre@correo.com.' });
+        if (!s.consent) return this.setState({ error: 'Marca la casilla para que podamos escribirte.' });
+        this.setState({ sent: true, error: '' });
+      },
+      polRef: this.polRef,
+      revela: s.revelado ? 'brightness(1) contrast(1) saturate(1) sepia(0) blur(0px)' : 'brightness(1.85) contrast(0.45) saturate(0) sepia(0.35) blur(2px)',
+      revelaTrans: s.reducido ? 'none' : 'filter 2.8s cubic-bezier(.2,.6,.2,1)',
+      error: s.error,
+      email: s.email.trim(),
+      sent: s.sent,
+      notSent: !s.sent
+    };
+  }
+}
+</script>
+</body>
+</html>

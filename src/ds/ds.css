@@ -1,0 +1,204 @@
+/* Componentes de Instrumento. Valores sacados de Paper («DS · Instrumento»); solo tokens. */
+@layer components {
+  /* ── Etiqueta en mono ── */
+  .eti { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; font-size: 10.5px; line-height: 14px; color: var(--color-tinta); }
+  .eti-10 { font-size: 10px; line-height: 12px; }
+  .eti-11 { font-size: 11px; line-height: 14px; }
+  .eti-13 { font-size: 13px; line-height: 16px; letter-spacing: 0.1em; }
+  .eti-3 { color: var(--color-tinta-3); }
+  .titulo { font-family: var(--font-display); font-weight: 250; letter-spacing: -0.02em; font-size: 31px; line-height: 33px; margin: 0; }
+  .texto { font-family: var(--font-display); font-size: 16px; line-height: 1.45; color: var(--color-tinta-2); margin: 0; }
+  .texto-3 { font-size: 14.5px; color: var(--color-tinta-3); }
+
+  /* ── LED ── */
+  .led { display: inline-block; flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--color-linea); }
+  .led-5 { width: 5px; height: 5px; }
+  .led-7 { width: 7px; height: 7px; }
+  .led-cuadrado { border-radius: 0; }
+  .led-gente { background: var(--color-gente); box-shadow: 0 0 6px var(--color-gente); }
+  .led-tiempo { background: var(--color-tiempo); box-shadow: 0 0 5px var(--color-tiempo); }
+  .led-nivel { background: var(--color-nivel); }
+
+  /* ── Tecla (R11 y R19 de Instrumento) ── */
+  .tecla {
+    appearance: none; border: 1px solid var(--color-linea); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; height: 48px; padding: 0 16px;
+    background: var(--color-aluminio-claro); color: var(--color-tinta);
+    border-radius: var(--radio-tecla); box-shadow: var(--sombra-tecla);
+    font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    position: relative; top: 0;
+    transition: top var(--duracion-tecla) ease-out, box-shadow var(--duracion-tecla) ease-out, background var(--duracion-tecla);
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  .tecla:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; border-radius: var(--radio-tecla); }
+  .tecla:active:not(:disabled), .tecla.pulsada { top: 3px; box-shadow: none; background: var(--color-aluminio-pulsado); }
+  .tecla.enclavada { top: 3px; box-shadow: none; background: var(--color-aluminio-pulsado); }
+  .tecla:disabled { cursor: default; box-shadow: none; color: var(--color-tinta-3); background: var(--color-aluminio); }
+  .tecla .tecla-icono { margin-left: auto; display: inline-flex; }
+  .tecla.con-icono { justify-content: flex-start; }
+
+  .tecla-principal {
+    height: 58px; padding: 0 18px; justify-content: space-between;
+    background: var(--color-tinta); color: var(--color-aluminio-claro); border-color: var(--color-tinta);
+    box-shadow: var(--sombra-tecla-principal); font-size: 13px;
+  }
+  .tecla-principal:active:not(:disabled), .tecla-principal.pulsada { background: var(--color-tinta); }
+  .tecla-principal:disabled { background: var(--color-pista); border-color: var(--color-pista); color: var(--color-tinta-3); }
+  .tecla-principal .tecla-texto { display: flex; align-items: center; gap: 10px; }
+
+  /* ── Pantalla OLED (R7 de Instrumento) ── */
+  .pantalla { background: var(--color-pantalla); color: var(--color-pantalla-texto); border-radius: var(--radio-modulo); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .pantalla-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .pantalla-cabecera .eti { color: var(--color-pantalla-texto-3); }
+  .pantalla-cabecera .pantalla-contador { color: var(--color-pantalla-texto); }
+  .pantalla-titulo { font-family: var(--font-display); font-weight: 250; font-size: 31px; line-height: 33px; letter-spacing: -0.02em; margin: 0; }
+  .pantalla .texto { color: var(--color-pantalla-texto-2); font-size: 15px; }
+
+  /* ── Campo ── */
+  .campo { display: flex; flex-direction: column; gap: 8px; }
+  .campo input {
+    height: 56px; padding: 0 16px; width: 100%;
+    background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla);
+    font-family: var(--font-display); font-size: 16px; color: var(--color-tinta);
+  }
+  .campo input::placeholder { color: var(--color-tinta-3); }
+  .campo input:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  .campo.error input { border-color: var(--color-error); }
+  .campo-error { display: flex; align-items: center; gap: 6px; color: var(--color-error); font-family: var(--font-display); font-size: 14.5px; }
+
+  /* ── Interruptor ── */
+  .onda-aluminio { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+  /* La onda, de borde a borde (R20 de Instrumento): el dibujo llega a los bordes de su módulo o de la pantalla. */
+  .onda-aluminio > div:has(> svg) { margin-inline: -14px; }
+  .onda-plan { display: flex; flex-direction: column; gap: 6px; padding-block: 6px; }
+  .onda-plan-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-inline: var(--onda-margen, 0px); }
+  .onda-plan-nombres { position: relative; height: 14px; margin-inline: 0; }
+  .onda-plan-nombres > span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .movil-contenido > .onda-plan { margin-inline: -20px; --onda-margen: 20px; }
+  .interruptor.compacto { height: 44px; padding: 3px; gap: 3px; }
+  .interruptor.compacto button { padding: 0 10px; font-size: 10px; }
+  .interruptor { display: flex; gap: 4px; padding: 4px; height: 56px; background: var(--color-pista); border-radius: var(--radio-modulo); }
+  .interruptor button {
+    flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent;
+    background: transparent; border-radius: var(--radio-tecla); cursor: pointer;
+    font-family: var(--font-mono); font-weight: 500; font-size: 10px; letter-spacing: 0.06em; color: var(--color-tinta-3);
+    transition: background var(--duracion-interruptor) var(--muelle);
+  }
+  .interruptor button[aria-checked="true"] { background: var(--color-aluminio-pulsado); border-color: var(--color-linea); color: var(--color-tinta); }
+  /* Variantes (Instrumento v0.19): el LED arriba y centrado, como en la Tecla de selección; en el compacto, delante. */
+  .interruptor:not(.compacto) button { flex-direction: column; justify-content: flex-start; padding-top: 10px; gap: 6px; }
+  .interruptor .led-hueco { background: transparent; }
+  .interruptor button:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 0; }
+
+  /* ── Pestañas y navegación ── */
+  .pestanas { display: flex; gap: 4px; }
+  .pestanas button { min-width: 44px; min-height: 44px; padding: 0 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 0; background: transparent; cursor: pointer; font-family: var(--font-mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.08em; color: var(--color-tinta-3); }
+  .pestanas button[aria-selected="true"] { color: var(--color-tinta); font-weight: 600; }
+  .pestanas .led-hueco { width: 5px; height: 5px; }
+  .navegacion { display: flex; background: var(--color-aluminio-claro); border-top: 1px solid var(--color-linea); padding-bottom: env(safe-area-inset-bottom); }
+  .navegacion button { flex: 1 1 0; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 0; background: transparent; cursor: pointer; font-family: var(--font-mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.08em; color: var(--color-tinta-3); }
+  .navegacion button[aria-current="page"] { color: var(--color-tinta); font-weight: 600; }
+  .navegacion .led-hueco { width: 6px; height: 6px; }
+
+  /* ── Tecla de selección (Instrumento v0.18): LED arriba y centrado, etiqueta debajo ── */
+  .tecla-seleccion { flex: 1 1 0; min-width: 0; height: 56px; flex-direction: column; justify-content: flex-start; gap: 4px; padding: 10px 4px 0; font-size: 10px; letter-spacing: 0.02em; }
+  .tecla-seleccion:disabled { background: var(--color-aluminio); }
+  .tecla-seleccion .led-hueco { background: transparent; }
+  .tecla-seleccion .num { font-family: var(--font-display); font-weight: 300; font-size: 16px; line-height: 16px; letter-spacing: 0; text-transform: none; }
+  .tecla-seleccion .detalle { font-size: 10px; letter-spacing: 0.04em; }
+  /* Dos teclas en una fila: mismo ancho y mismo alto (Instrumento v0.18). */
+  .teclas-fila { display: flex; gap: 8px; }
+  .teclas-fila > .tecla { flex: 1 1 0; min-width: 0; height: 58px; padding: 0 10px; }
+
+  /* ── Medidor LED (Instrumento v0.19): 8 cuadrados de 8 px, encendidos en naranja ── */
+  .medidor { display: inline-flex; flex-direction: column; gap: 6px; }
+  .medidor-led { display: inline-flex; gap: 4px; align-items: center; }
+  .medidor-led > span { width: 8px; height: 8px; background: var(--color-linea); }
+  .medidor-led > span.on { background: var(--color-gente); }
+  /* Sobre pantalla (v0.20): apagados en luz apagada de pantalla. */
+  .pantalla .medidor-led > span:not(.on), .sobre-pantalla .medidor-led > span:not(.on) { background: var(--color-luz-apagada-pantalla); }
+  .medidor-leyenda { color: var(--color-tinta-2); }
+  .pantalla .medidor-leyenda, .sobre-pantalla .medidor-leyenda { color: var(--color-pantalla-texto-2); }
+
+  /* ── Canales (v0.20): se juntan en uno ── */
+  .canales { display: flex; gap: 10px; transition: gap var(--duracion-interruptor) var(--muelle); }
+  .canal { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 12px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); transition: border-radius var(--duracion-interruptor) var(--muelle); }
+  .canales.juntos { gap: 0; }
+  .canales.juntos .canal:first-child { border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .canales.juntos .canal:last-child { border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  @media (prefers-reduced-motion: reduce) { .canales, .canal { transition: none; } }
+
+  /* ── Pase (v0.20): la quedada como billete troquelado ── */
+  .pase { position: relative; padding: 6px; background: var(--color-pantalla); border-radius: var(--radio-modulo); }
+  .pase::before, .pase::after { content: ''; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--color-aluminio); }
+  .pase::before { left: -8px; }
+  .pase::after { right: -8px; }
+  .pase-borde { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 3px dotted var(--color-pantalla-texto-2); border-radius: var(--radio-tecla); }
+  .pase-cuando { font-family: var(--font-display); font-weight: 200; font-size: 40px; line-height: 42px; letter-spacing: -0.02em; color: var(--color-tiempo-pantalla); }
+  .pase-fila { display: flex; align-items: center; gap: 10px; }
+  .pase-fila .cuadro { width: 8px; height: 8px; flex-shrink: 0; }
+
+  /* ── Sello comprobada (Instrumento v0.18) ── */
+  .sello-comprobada { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px; border: 0; border-radius: var(--radio-tecla); background: var(--color-gente); color: var(--color-tinta); font-family: var(--font-mono); font-weight: 500; font-size: 10px; letter-spacing: 0.08em; line-height: 1; white-space: nowrap; position: relative; flex-shrink: 0; }
+  button.sello-comprobada { cursor: pointer; }
+  button.sello-comprobada::after { content: ''; position: absolute; inset: -10px -4px; }
+  button.sello-comprobada:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  .sello-comprobada.grande { height: 36px; padding: 0 12px; gap: 8px; font-size: 13px; }
+
+  /* ── Selector de cuándo ── */
+  .selector { display: flex; flex-direction: column; gap: 8px; }
+  .selector-dias { display: flex; gap: 4px; }
+  .selector-semana { width: 44px; flex: 0 0 44px; height: 56px; padding: 0; }
+  .franja { display: flex; align-items: flex-end; gap: 2px; height: 44px; padding: 0 6px 8px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); touch-action: none; cursor: pointer; }
+  .franja span { flex: 1 1 0; height: 10px; background: var(--color-pista); transition: height var(--duracion-rueda) var(--muelle); }
+  .franja span.on { height: 26px; background: var(--color-tiempo); }
+  .franja span.borde { box-shadow: 0 0 6px var(--color-tiempo); }
+  .franja-horas { display: flex; justify-content: space-between; padding: 0 6px; }
+  .selector-atajos { display: flex; gap: 4px; }
+
+  /* ── Tarjeta de plan ── */
+  .tarjeta-plan { display: flex; width: 100%; text-align: left; padding: 0; overflow: clip; cursor: pointer; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); }
+  .tarjeta-plan:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  .tarjeta-plan-figura { width: 120px; flex-shrink: 0; align-self: stretch; display: flex; align-items: center; justify-content: center; background: var(--color-pantalla); }
+  .tarjeta-plan-info { flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-width: 0; }
+  /* El deporte, 2 líneas como máximo; el alto de las 2 líneas se reserva siempre: todas las tarjetas miden igual. */
+  .tarjeta-plan-info h3 { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 23px; letter-spacing: -0.01em; margin: 0; color: var(--color-tinta); height: 46px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .tarjeta-plan-dato { display: flex; align-items: center; gap: 6px; min-height: 12px; white-space: nowrap; overflow: hidden; font-family: var(--font-mono); font-weight: 500; font-size: 10px; line-height: 12px; letter-spacing: 0.02em; color: var(--color-tinta-2); }
+  .tarjeta-plan-dato.fuerte { color: var(--color-tinta); letter-spacing: 0.06em; }
+  .tarjeta-plan.fuera .tarjeta-plan-info h3, .tarjeta-plan.fuera .tarjeta-plan-dato { color: var(--color-tinta-3); }
+  .tarjeta-plan.fuera .tarjeta-plan-dato.fuerte:last-child { color: var(--color-tinta); }
+  .inicial { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 22px; height: 22px; border-radius: var(--radio-tecla); background: var(--color-gente); color: var(--color-tinta); font-family: var(--font-mono); font-weight: 500; font-size: 10px; }
+  .tarjeta-plan.fuera .inicial { background: var(--color-pista); }
+
+  /* ── Tarjeta de ejercicio ── */
+  .fila-ejercicio { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px; text-align: left; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); cursor: pointer; }
+  .fila-ejercicio:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  .miniatura { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radio-tecla); background: var(--color-pantalla); display: flex; align-items: center; justify-content: center; }
+  .fila-ejercicio .nombre { font-family: var(--font-display); font-size: 16px; line-height: 20px; color: var(--color-tinta); }
+  .persona-variante { display: flex; gap: 10px; align-items: flex-start; }
+  .persona-variante .inicial { width: 28px; height: 28px; font-size: 10.5px; }
+
+  /* ── Anillo ── */
+  .anillo { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+  .anillo-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+  .cifra { font-family: var(--font-display); font-weight: 200; letter-spacing: -0.03em; line-height: 1; }
+
+  /* ── Sello ── */
+  .sello { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); font-family: var(--font-mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.08em; color: var(--color-tinta); }
+  .sello .cuadro { width: 8px; height: 8px; background: var(--color-gente); flex-shrink: 0; }
+  .sello .cuenta { color: var(--color-tinta-3); letter-spacing: 0.04em; }
+  button.sello { height: 44px; padding: 0 12px; cursor: pointer; box-shadow: var(--sombra-tecla); position: relative; top: 0; transition: top var(--duracion-tecla), box-shadow var(--duracion-tecla); }
+  button.sello .cuadro { background: var(--color-linea); }
+  button.sello[aria-pressed="true"] { background: var(--color-aluminio-pulsado); box-shadow: none; top: 3px; }
+  button.sello[aria-pressed="true"] .cuadro { background: var(--color-gente); box-shadow: var(--brillo-led); }
+  button.sello:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+
+  /* ── Reputación ── */
+  .reputacion { display: flex; flex-direction: column; gap: 14px; padding: 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+  .reputacion .inicial { width: 40px; height: 40px; font-size: 14px; }
+  .reputacion .nombre { font-family: var(--font-display); font-size: 20px; line-height: 23px; letter-spacing: -0.01em; }
+  .reputacion .cifras { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--color-linea); border-bottom: 1px solid var(--color-linea); }
+  .reputacion .cifras > div { flex: 1 1 0; display: flex; flex-direction: column; gap: 4px; }
+  .reputacion .cifra { font-size: 40px; line-height: 40px; }
+}

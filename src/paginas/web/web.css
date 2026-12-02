@@ -1,0 +1,126 @@
+/* Web de la lista de espera (specs/web-lista/spec.md v0.2). Solo tokens de Instrumento. */
+@layer components {
+  .web { min-height: 100vh; background: var(--color-aluminio); color: var(--color-tinta); }
+  .web a { color: var(--color-tinta); }
+  .web a.tecla-principal { color: var(--color-aluminio-claro); text-decoration: none; }
+  .web-nota a, .web-consentimiento a, .web-legal a, .web-pie nav a, .web-enlace { text-decoration: underline; text-underline-offset: 3px; }
+  .visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .web-ancho { max-width: 1200px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 48px); }
+  .web-cabecera { border-bottom: 1px solid var(--color-linea); }
+  .web-cabecera .web-ancho { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .web-marca { text-decoration: none; font-weight: 300; font-size: 28px; letter-spacing: -0.02em; }
+  .web-nav { display: flex; align-items: center; gap: clamp(12px, 2.4vw, 28px); font-size: 16px; }
+  .web-nav a { text-decoration: none; min-height: 44px; display: flex; align-items: center; }
+  .web-nav .solo-ancho { display: none; }
+  @media (min-width: 760px) { .web-nav .solo-ancho { display: flex; } }
+  .web-tecla-mini { width: auto; height: 44px; padding: 0 14px; font-size: 11px; }
+
+  .web-seccion { border-top: 1px solid var(--color-linea); }
+  .web-seccion > .web-ancho { padding-block: clamp(56px, 7vw, 112px); display: flex; flex-direction: column; gap: 40px; }
+  .web-h1 { margin: 0; font-weight: 250; font-size: clamp(46px, 6.6vw, 84px); line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+  .web-h2 { margin: 0; font-weight: 250; font-size: clamp(30px, 4.2vw, 56px); line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+  .web-h3 { margin: 0; font-weight: 300; font-size: clamp(24px, 2.8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; }
+  .web-p { margin: 0; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; color: var(--color-tinta-2); max-width: 34em; }
+  .web-p-15 { font-size: 16px; }
+  .web-nota { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--color-tinta-3); max-width: 34em; }
+  .web-enlace { min-height: 44px; display: inline-flex; align-items: center; font-size: 18px; }
+
+  /* 1 · Portada */
+  .web-portada { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: clamp(40px, 6vw, 72px); align-items: center; padding-block: clamp(40px, 7vw, 88px) clamp(48px, 6vw, 96px); }
+  .web-correo { display: flex; gap: 10px; flex-wrap: wrap; max-width: 560px; }
+  .web-correo .tecla-principal { width: auto; flex: 0 0 auto; padding: 0 20px; }
+  .web-input { flex: 1 1 240px; min-width: 0; height: 58px; padding: 0 16px; font: inherit; font-size: 16px; color: var(--color-tinta); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); }
+  .web-input:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  @media (max-width: 520px) { .web-correo .tecla-principal { width: 100%; } }
+
+  /* El móvil: aluminio dentro de un marco de tinta (no es una pantalla OLED). */
+  .web-movil { justify-self: center; width: min(100%, 410px); padding: 10px; background: var(--color-tinta); border-radius: var(--radio-modulo); }
+  .web-movil-pantalla { height: 600px; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 20px 16px 0; background: var(--color-aluminio); border-radius: var(--radio-tecla); }
+  @media (max-width: 760px) { .web-movil-pantalla { height: 420px; } }
+
+  /* 2 · El porqué */
+  .web-cita { max-width: 22em; }
+  .web-fuente { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; max-width: 1080px; }
+
+  /* 3 · Cómo funciona: un móvil fijo y tres pasos del mismo tamaño */
+  .web-encabezado-fila { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .web-encabezado-fila .tecla { width: auto; height: 44px; }
+  .web-como { display: grid; grid-template-columns: minmax(0, 410px) minmax(0, 1fr); gap: clamp(32px, 7vw, 96px); align-items: start; }
+  .web-movil-fijo { position: sticky; top: 96px; }
+  .web-pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .web-pasos li { min-height: 60vh; display: flex; flex-direction: column; justify-content: center; gap: 12px; border-top: 1px solid var(--color-linea); color: var(--color-tinta-3); }
+  .web-pasos li .web-h3, .web-pasos li .web-p { color: var(--color-tinta-3); transition: color var(--duracion-interruptor) ease-out; }
+  .web-pasos li.activo { border-top-color: var(--color-tinta); color: var(--color-tinta); }
+  .web-pasos li.activo .web-h3 { color: var(--color-tinta); }
+  .web-pasos li.activo .web-p { color: var(--color-tinta-2); }
+  @media (max-width: 760px) {
+    .web-como { grid-template-columns: 1fr; gap: 24px; }
+    .web-movil-fijo { top: 8px; z-index: 2; }
+    .web-movil-fijo .web-movil-pantalla { height: 330px; }
+    .web-pasos li { min-height: 45vh; }
+  }
+  .web-movil .tecla-nivel { justify-content: flex-start; height: 52px; gap: 12px; text-transform: none; letter-spacing: 0; font-family: var(--font-display); font-size: 16px; font-weight: 400; }
+
+  /* 4 · Para quién */
+  .web-polaroids { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 32px; }
+  .polaroid { margin: 0; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); box-shadow: var(--sombra-tecla); padding: 14px 14px 0; }
+  .polaroid .marco { position: relative; aspect-ratio: 1; overflow: clip; background: var(--color-pantalla); }
+  .polaroid img { position: absolute; display: block; height: auto; max-width: none; filter: grayscale(1) brightness(0.25) contrast(1.4); transition: filter 1.6s ease-out; }
+  .web-polaroids.revelado img { filter: none; }
+  .polaroid figcaption { min-height: 96px; display: flex; align-items: center; font-size: 19px; line-height: 1.35; }
+  @media (prefers-reduced-motion: reduce) { .polaroid img { filter: none; transition: none; } }
+
+  /* 5 · Así quedamos: cuatro módulos iguales */
+  .web-confianza { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+  .web-confianza li { display: flex; flex-direction: column; gap: 14px; padding: 22px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+  .web-confianza .web-h3 { font-size: 24px; line-height: 1.2; font-weight: 400; letter-spacing: 0; }
+
+  /* 6 · Tu sitio */
+  .web-seccion > .web-ancho.web-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 48px; align-items: start; }
+  .web-formulario { display: flex; flex-direction: column; gap: 24px; border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); padding: clamp(16px, 3vw, 28px); background: var(--color-aluminio-claro); }
+  .web-formulario .campo input { background: var(--color-aluminio); }
+  .web-campos { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .web-campos { grid-template-columns: 1fr; } }
+  .web-teclas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .web-teclas .tecla { width: auto; height: 44px; }
+  .web-consentimiento { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-size: 14.5px; line-height: 1.45; }
+  .web-consentimiento input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--color-tinta); flex-shrink: 0; }
+  .web-trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+  /* 7 · Quién lo hace */
+  .web-seccion > .web-ancho.web-quien { flex-direction: row; align-items: center; gap: clamp(16px, 3vw, 32px); }
+  .web-foto-jose { width: 120px; height: 120px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; background: var(--color-pista); border-radius: var(--radio-modulo); }
+  .web-foto-jose.pequena { width: 72px; height: 72px; }
+  @media (max-width: 520px) { .web-foto-jose { width: 80px; height: 80px; } }
+
+  /* /gracias */
+  .web-ancho.web-gracias { max-width: 640px; padding-block: clamp(40px, 7vw, 96px) 80px; display: flex; flex-direction: column; gap: 22px; }
+  .web-gracias .tecla-principal { width: 100%; }
+  .web-demo { align-self: flex-start; border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); padding: 6px 10px; }
+  .web-modulo { display: flex; flex-direction: column; gap: 14px; padding: clamp(14px, 2.4vw, 20px); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+  .web-raya { width: 100%; height: 1px; margin: 8px 0; border: 0; background: var(--color-linea); }
+
+  /* /por-que: frases cortas y mucho aire */
+  .web-manifiesto { max-width: 760px; margin: 0 auto; padding: clamp(64px, 10vw, 160px) 16px 0; display: flex; flex-direction: column; gap: clamp(72px, 9vw, 120px); }
+  .web-manifiesto section { display: flex; flex-direction: column; gap: 32px; }
+  .web-manifiesto .web-h2 { font-size: clamp(36px, 5vw, 64px); }
+  .web-parrafos { display: flex; flex-direction: column; gap: 22px; }
+  .web-parrafos.lista { gap: 12px; }
+  .web-parrafos p { margin: 0; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.55; color: var(--color-tinta-2); }
+  .web-parrafos p:last-child { color: var(--color-tinta); }
+  .web-parrafos.lista p:last-child { color: var(--color-tinta-2); }
+  .web-firma { display: flex; align-items: center; gap: 20px; }
+  .web-final { display: flex; flex-direction: column; align-items: center; gap: 36px; padding: clamp(72px, 10vw, 120px) 16px clamp(96px, 12vw, 160px); }
+  .web-final .tecla-principal { width: min(100%, 420px); }
+
+  .web-pie { border-top: 1px solid var(--color-tinta); }
+  .web-pie .web-ancho { padding-block: 28px 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .web-pie nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 15px; }
+  .web-pie nav a { min-height: 44px; display: flex; align-items: center; }
+
+  .web-legal { max-width: 720px; margin: 0 auto; padding: 32px 16px 80px; display: flex; flex-direction: column; gap: 18px; }
+  .web-legal h2 { margin: 12px 0 0; font-weight: 400; font-size: 22px; }
+  .web-legal p, .web-legal li { margin: 0; font-size: 16px; line-height: 1.55; color: var(--color-tinta-2); }
+  .pendiente { background: var(--color-aluminio-pulsado); padding: 0 4px; font-family: var(--font-mono); font-size: 0.85em; }
+}
