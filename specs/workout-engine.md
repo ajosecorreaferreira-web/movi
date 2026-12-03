@@ -1,7 +1,7 @@
 # workout-engine.md — Motor de entrenamiento de Movi
 
-**Versión:** 1.10
-**Fecha:** Agosto 2026 · **Cambios 1.10 (2 dic 2026):** la voz cuenta las repeticiones al ritmo de la pose y el descanso llega solo; descansos con postura (de pie, manos en la cadera) y, en uno de cada dos, beber agua; cambio de ejercicio con cuenta atrás que arranca solo; cabeza en la prolongación del tronco; objetos a escala del mundo (asiento al 26 % de la altura de pie); cuello de 2 luces en todas las poses. Poses que faltan (para José): remo de pie de lado, plancha con rodillas apoyadas, descanso de pie y beber agua; hasta grabarlas, marcador provisional con «POSE PROVISIONAL». **Cambios 1.9 (30 nov 2026):** poses en formato 2 (`tools/poses/preprocesar.py`) y Figura de luces fluida (R21 de Instrumento). **Cambios 1.8 (29 nov 2026):** en pareja, la variante «a la silla» se dibuja en el fotograma al 55 % de la bajada; estiramiento provisional de pie con un brazo arriba. **Cambios 1.7 (26 nov 2026):** sentadilla con poses reales (lado_v2, frente_v3); series sin esperas en pareja. **Cambios 1.6 (26 nov 2026):** poses provisionales marcadas. **Cambios 1.5 (26 nov 2026):** la partitura se va de la interfaz y su tipo pasa a llamarse `Tramo` (con nombre): es lo que dibuja la onda de la sesión. El muñeco tiene tres modos de reproducción. **Cambios 1.4 (26 nov 2026):** `Bloque` de la partitura de la sesión (minutos, intensidad, principal) y `vistaPrincipal` en `Pose`. **Cambios 1.3 (26 nov 2026):** composición dinámica de sesiones, parámetros por respuesta, reglas de variedad, figura de luces (rotoscopia de puntos) y voz por frases. **Cambios 1.2 (24 nov 2026):** motor de planificación (perfil, biblioteca validada, reglas, plan semanal, Claude como entrenador) y límites de salud. **Cambios 1.1 (24 nov 2026):** en pareja y en grupo se entrena a la vez, nunca por turnos. Desaparece el rol alterno («uno trabaja, el otro cuenta»).
+**Versión:** 1.11
+**Fecha:** Agosto 2026 · **Cambios 1.11 (3 dic 2026, pedidos por `specs/app-core/spec.md` v0.4):** Movi es solo para personas adultas: fuera la franja `13_17`, el perfil «Adolescente» y `consentimientoParental`; M8 queda retirada. Después del parto tiene un solo nombre, `posparto` (grafía de la RAE): `semanasPosparto`, `altaMedicaPosparto` y la adaptación `'posparto'`. **Cambios 1.10 (2 dic 2026):** la voz cuenta las repeticiones al ritmo de la pose y el descanso llega solo; descansos con postura (de pie, manos en la cadera) y, en uno de cada dos, beber agua; cambio de ejercicio con cuenta atrás que arranca solo; cabeza en la prolongación del tronco; objetos a escala del mundo (asiento al 26 % de la altura de pie); cuello de 2 luces en todas las poses. Poses que faltan (para José): remo de pie de lado, plancha con rodillas apoyadas, descanso de pie y beber agua; hasta grabarlas, marcador provisional con «POSE PROVISIONAL». **Cambios 1.9 (30 nov 2026):** poses en formato 2 (`tools/poses/preprocesar.py`) y Figura de luces fluida (R21 de Instrumento). **Cambios 1.8 (29 nov 2026):** en pareja, la variante «a la silla» se dibuja en el fotograma al 55 % de la bajada; estiramiento provisional de pie con un brazo arriba. **Cambios 1.7 (26 nov 2026):** sentadilla con poses reales (lado_v2, frente_v3); series sin esperas en pareja. **Cambios 1.6 (26 nov 2026):** poses provisionales marcadas. **Cambios 1.5 (26 nov 2026):** la partitura se va de la interfaz y su tipo pasa a llamarse `Tramo` (con nombre): es lo que dibuja la onda de la sesión. El muñeco tiene tres modos de reproducción. **Cambios 1.4 (26 nov 2026):** `Bloque` de la partitura de la sesión (minutos, intensidad, principal) y `vistaPrincipal` en `Pose`. **Cambios 1.3 (26 nov 2026):** composición dinámica de sesiones, parámetros por respuesta, reglas de variedad, figura de luces (rotoscopia de puntos) y voz por frases. **Cambios 1.2 (24 nov 2026):** motor de planificación (perfil, biblioteca validada, reglas, plan semanal, Claude como entrenador) y límites de salud. **Cambios 1.1 (24 nov 2026):** en pareja y en grupo se entrena a la vez, nunca por turnos. Desaparece el rol alterno («uno trabaja, el otro cuenta»).
 **Origen:** Auditoría de las 30 pantallas de Paper + benchmark de mercado
 **Estado:** Propuesta aprobada para diseño; sustituye la arquitectura actual del flujo Categorías → Lista → Filtros → Detalle
 
@@ -15,7 +15,7 @@ Entregables asociados:
 
 **Un contenido, cinco audiencias.**
 
-La escalabilidad no viene de tener más categorías. Viene de que el mismo esqueleto de entrenamiento se exprese distinto según quién lo abra. Una madre a los 4 meses postparto y un atleta de Hyrox hacen *el mismo entrenamiento* con distinta demanda y distinta variante.
+La escalabilidad no viene de tener más categorías. Viene de que el mismo esqueleto de entrenamiento se exprese distinto según quién lo abra. Una madre a los 4 meses posparto y un atleta de Hyrox hacen *el mismo entrenamiento* con distinta demanda y distinta variante.
 
 **Movi no tiene un catálogo. Tiene un generador contextual.**
 El usuario no elige de una lista: la app propone uno y él lo ajusta. La lista existe como salida de emergencia, no como camino principal.
@@ -59,7 +59,7 @@ type Entrenamiento = {
 }
 
 type Adaptacion =
-  | 'postparto' | 'movilidad_reducida' | 'rodilla' | 'espalda'
+  | 'posparto' | 'movilidad_reducida' | 'rodilla' | 'espalda'
   | 'embarazo' | 'con_carrito' | 'con_perro' | 'con_ninos'
 ```
 
@@ -146,10 +146,9 @@ El modo asistido no es accesibilidad: es un modo de producto.
 
 Modificadores sobre el mismo contenido. Se activan desde «Yo» y persisten.
 
-- **Postparto (0–6 meses)** — bloquea impacto y abdominal directo, añade suelo pélvico, progresa por semanas desde el parto, permite pausar y reanudar sin romper nada.
+- **Posparto (0–6 meses)** — bloquea impacto y abdominal directo, añade suelo pélvico, progresa por semanas desde el parto, permite pausar y reanudar sin romper nada.
 - **Con carrito · con perro · con niños** — filtra por entorno y añade movimientos que *usan* el carrito o el perro, en vez de tratarlos como obstáculo.
 - **Mayor · movilidad reducida** — variantes en silla o con apoyo, sin suelo, sin saltos, texto grande por defecto. Lenguaje sin juicio: «con apoyo», nunca «versión fácil».
-- **Adolescente** — progresión de fuerza visible, pero sin composición corporal, sin calorías, sin comparativa de cuerpo. Línea roja de seguridad.
 - **Élite · Hyrox · CrossFit** — entrada directa al «entrenamiento del día» de su nivel y zona, con registro de tiempos y cargas. No pasa por el catálogo.
 
 ---
@@ -198,7 +197,7 @@ Esto sirve a los cinco perfiles mejor que 100 entrenamientos sin variantes, y el
 
 1. **Perfil** — franja de edad, nivel, objetivo, horario, entorno, adaptaciones y cribado previo (PAR-Q+ o equivalente).
 2. **Biblioteca validada** — cada movimiento con sus 3 variantes, guía por voz, clave, error típico y contraindicaciones. La escriben o revisan un entrenador titulado y un fisioterapeuta.
-3. **Motor de reglas** — bloques de 3 o 4 semanas con una de descarga; progresión por variante, volumen y esfuerzo percibido; bloqueos por adaptación (p. ej. sin impacto en postparto temprano); referencia semanal de la OMS para adultos: al menos 150 min de actividad moderada.
+3. **Motor de reglas** — bloques de 3 o 4 semanas con una de descarga; progresión por variante, volumen y esfuerzo percibido; bloqueos por adaptación (p. ej. sin impacto en posparto temprano); referencia semanal de la OMS para adultos: al menos 150 min de actividad moderada.
 4. **Plan de la semana** — qué, cuándo, dónde y con quién.
 5. **Claude, el entrenador** — conversa, explica el porqué y propone cambios. Todo lo que propone pasa por el motor de reglas.
 6. **«¿Cómo fue?»** — tres toques al terminar: esfuerzo, molestias, ganas de repetir. Ajusta la semana siguiente.
@@ -206,16 +205,15 @@ Esto sirve a los cinco perfiles mejor que 100 entrenamientos sin variantes, y el
 
 ```ts
 type PerfilEntreno = {
-  franjaEdad: '13_17' | '18_29' | '30_39' | '40_49' | '50_64' | '65_mas'
+  franjaEdad: '18_29' | '30_39' | '40_49' | '50_64' | '65_mas'
   nivel: 1 | 2 | 3 | 4 | 5
   objetivo: 'moverme' | 'fuerza' | 'resistencia' | 'movilidad' | 'volver_a_moverme'
   disponibilidad: { dia: 'lun' | 'mar' | 'mie' | 'jue' | 'vie' | 'sab' | 'dom'; franja: 'temprano' | 'media_manana' | 'tarde' | 'noche' }[]
   adaptaciones: Adaptacion[]
-  semanasPostparto?: number
-  altaMedicaPostparto?: boolean          // declarada por la usuaria
+  semanasPosparto?: number
+  altaMedicaPosparto?: boolean          // declarada por la persona
   cribado: { fecha: string; resultado: 'apto' | 'consultar_medico' }
   consentimientoSalud: boolean           // RGPD, datos de categoría especial
-  consentimientoParental?: boolean       // menores de 14
 }
 
 type Bloque = { semanas: 3 | 4; descarga: boolean; foco: Entrenamiento['intencion'] }
@@ -240,15 +238,15 @@ type ComoFue = {
 - **M2 —** Todo plan o cambio pasa por el motor de reglas antes de mostrarse; lo que el motor rechaza no se enseña.
 - **M3 —** `molestia: 'dolor'` rebaja el plan y propone consultar. Dos veces seguidas: se para y recomienda un profesional.
 - **M4 —** Sin `cribado.resultado = 'apto'` no hay plan; `consultar_medico` solo ofrece caminar suave hasta que haya alta.
-- **M5 —** Postparto sin `altaMedicaPostparto` = solo caminar y movilidad; con alta, progresión por semanas desde el parto y suelo pélvico.
+- **M5 —** Posparto sin `altaMedicaPosparto` = solo caminar y movilidad; con alta, progresión por semanas desde el parto y suelo pélvico.
 - **M6 —** En el copy, «volver a moverse», nunca «rehabilitación» ni «tratamiento». Antes de usar esas palabras hay que consultar la normativa de producto sanitario (UE).
 - **M7 —** Datos de salud solo con `consentimientoSalud`, los mínimos, y nunca para publicidad.
-- **M8 —** Con menores: sin peso, calorías ni comparación de cuerpos; menores de 14, con consentimiento parental.
+- **M8 —** *Retirada en v1.11: Movi es solo para personas adultas (`specs/app-core/spec.md`, 1.4).*
 
 ### Orden de construcción
 
 1. Biblioteca de 40 movimientos con sus variantes, revisada por un profesional.
-2. Reglas para dos perfiles: postparto y quien empieza de cero.
+2. Reglas para dos perfiles: posparto y quien empieza de cero.
 3. Plan semanal.
 4. Entrenador conversacional.
 
@@ -297,7 +295,7 @@ type Parametros = {
 | Punto Movi | Solo movimientos posibles con su equipamiento |
 | Con quién | Pareja: a la vez + reto cooperativo; grupo: estaciones |
 | Viene con | Carrito, perro o niños: movimientos que los usan; nada de suelo con bebé |
-| Semanas postparto y alta | Bloqueos y suelo pélvico |
+| Semanas posparto y alta | Bloqueos y suelo pélvico |
 | Motivación | Tono de la voz y tipo de reto |
 | «¿Cómo fue?» | Sube o baja variante; cambia lo que molestó |
 | Repetir o saltar | Preferencias |

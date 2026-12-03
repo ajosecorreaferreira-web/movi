@@ -1,7 +1,8 @@
 # conexion.md — La primera vez y la siguiente
 
-**Versión:** 0.15
-**Fecha:** 2026-12-02
+**Versión:** 0.16
+**Fecha:** 2026-12-03
+**Cambios 0.16 (pedidos por `specs/app-core/spec.md` v0.4, 3 dic):** quien organiza una quedada de grupo de hasta 6 comprueba su identidad; apuntarse a un grupo sigue sin pedir nada (R16, C2). Al bloquear, el chat desaparece para quien bloquea y para la otra persona se archiva por inactividad (R18). La señal de encuentro también en grupo (R26). El plantón de quien organiza se registra igual (R28). C8 aclara qué se ve en los planes y qué es el perfil público. Tipos: `Nivel` y `FormatoPlan` con nombre, `Registro.zona` sin coordenadas, `Registro.avisos` con push y correo a la vez, `Aviso` con las categorías de app core.
 **Cambios 0.15 (pedidos por `specs/app-core/spec.md`, 2 dic):** «paseo» en `FichaCompanero.despues` (la pregunta «Después de entrenar…» ya tiene la tecla «UN PASEO»); nota en R25 con la excepción del texto opcional de «Algo no fue bien».
 **Cambios 0.14 (revisión de José, flujos 3 y 4, 2 dic):** en «Lo que te llevas», el medidor compara la dosis de hoy con la del estudio y lleva su etiqueta («30 DE 45 MIN»); «Lo que pasa dentro» va sobre pantalla; lo medido se junta cuando coincide. Después de entrenar: «Una pregunta» con cuatro teclas; «Hecho» con sesiones, personas distintas y reencuentros y una lectura semanal; «Sí mutuo» con los canales que se juntan y la quedada como pase; el sonido pasa a «Yo › Ajustes»; quien organiza ve un texto corto. Cambia R37.
 **Cambios 0.13 (revisión de José del flujo 3, 2 dic):** entrenar con Ana: «¿Empezamos?» con dos canales y cuenta atrás que arranca sola; tu muñeco solo y grande, con Ana en una línea; la voz cuenta y el descanso llega solo; descanso con postura y agua; cambio de ejercicio con cuenta atrás; pantalla nueva «Lo que te llevas» con lecturas de lo que ven los estudios (R37).
@@ -148,12 +149,15 @@ Menos de 20 s. Solo la primera pantalla es obligatoria (R30).
 
 ```ts
 // Registro: solo esto es obligatorio, y solo al pulsar «me apunto»
+type Nivel = 'activo' | 'en_marcha' | 'en_forma' | 'potencia' | 'elite'   // el motor guarda su 1–5 como equivalencia
+type FormatoPlan = 'pareja' | 'grupo_pequeno' | 'clase_local' | 'instalacion_municipal'   // el `Modo` del código se deriva: todo lo que no es pareja es grupo
+
 type Registro = {
-  zona: { lat: number; lng: number } | { barrio: string }
-  nivel: 'activo' | 'en_marcha' | 'en_forma' | 'potencia' | 'elite'
+  zona: { barrio: string; celda: string }   // nunca coordenadas exactas (A2 de app core); la celda es de unos 1 km
+  nivel: Nivel
   cuenta: 'google' | 'apple' | 'correo'  // el correo, con enlace mágico; nunca visible para otras personas
   identidad?: { comprobada: true; fecha: string; via: 'proveedor' | 'recepcion' }   // Movi no guarda ni imágenes ni datos del DNI. Fuera solo se ve «Identidad comprobada»; sin ella, nada
-  avisos: 'notificacion' | 'correo'      // el SMS queda opcional y para más adelante
+  avisos: { push: boolean; correo: boolean }   // los dos a la vez se pueden; el SMS queda opcional y para más adelante
 }
 
 // La ficha se completa poco a poco: una pregunta después de cada sesión
@@ -209,7 +213,7 @@ type BonoBienvenida = {
 
 // La primera vez
 type PrimeraVez = {
-  formato: 'pareja' | 'grupo_pequeno' | 'clase_local' | 'instalacion_municipal'
+  formato: FormatoPlan
   lugar: PuntoMovi
   franja: 'diurna'
   fichaEntrenoId: string                 // la ficha que las dos ven antes
@@ -281,7 +285,14 @@ type DespuesDelPlanton = {                // R36: privado; nunca se ve fuera
   decision?: 'otro_dia' | 'no_volver' | 'bloquear'
 }
 
-type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro'; texto?: string }   // solo lo ve el equipo
+// Solo lo ve el equipo. Categorías de «Algo no fue bien» (app core, 1.2); el plantón no es un aviso: va en Encuentro.plantonRegistrado (R28)
+type Aviso = {
+  categoria: 'incomodidad' | 'insistencia' | 'sexual' | 'dinero_datos' | 'identidad' | 'violencia' | 'otra' | 'filtro_automatico'
+  texto?: string                          // «Cuéntanos», hasta 1.000 caracteres (R25)
+  prioridad: 'urgente' | 'alta' | 'normal'
+  estado: 'abierto' | 'en_revision' | 'cerrado'
+  planId?: string
+}
 ```
 
 ---
@@ -303,9 +314,9 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 13. **R13 —** A quien está solo, primero se le ofrece lo gratis: puntos Movi e instalaciones municipales.
 14. **R14 —** La clase en compañía es para dos: Movi empareja antes de reservar.
 15. **R15 —** Se puede ver quién entrena cerca sin registrarse: iniciales, nivel, hora y sitio aproximado. Nunca el sitio exacto ni la cara. Antes de apuntarte, del punto Movi solo se ve el nombre, el tipo y los minutos andando; el punto exacto y su foto se ven al apuntarte.
-16. **R16 —** Antes de quedar hay 2 pasos obligatorios, la cuenta y el nivel. Solo si el plan en pareja la pide, se comprueba además la identidad, después de «ME APUNTO» y con el sitio ya guardado (ver «Comprobar la identidad»). La zona sale de la ubicación y se cambia desde la cabecera de Cerca. Nadie del equipo ve imágenes. Fuera solo se ve el sello «IDENTIDAD COMPROBADA» con el nombre de pila (sin género, ver `docs/voice.md`); quien no la ha comprobado no muestra nada. Va encendida por defecto porque sin ella el filtro «solo mujeres» no protege.
+16. **R16 —** Antes de quedar hay 2 pasos obligatorios, la cuenta y el nivel. Solo si el plan en pareja la pide, se comprueba además la identidad, después de «ME APUNTO» y con el sitio ya guardado (ver «Comprobar la identidad»). La zona sale de la ubicación y se cambia desde la cabecera de Cerca. Nadie del equipo ve imágenes. Fuera solo se ve el sello «IDENTIDAD COMPROBADA» con el nombre de pila (sin género, ver `docs/voice.md`); quien no la ha comprobado no muestra nada. Va encendida por defecto porque sin ella el filtro «solo mujeres» no protege. *Organizar no es apuntarse (v0.16):* quien organiza una quedada de grupo de hasta 6 personas en un punto Movi comprueba su identidad una vez, y vale para todos sus planes; quien convoca a desconocidos responde por el grupo. Apuntarse a un grupo sigue sin pedir nada (`specs/app-core/spec.md`, 6).
 17. **R17 —** Después de cada sesión se hace una sola pregunta de la ficha, como mucho.
-18. **R18 —** El chat solo se abre cuando las dos personas aceptan una quedada. Se archiva por inactividad, a los 7 días sin mensajes y para todo el mundo, nunca según las respuestas de después de entrenar: así nadie puede deducir un «no» (R8).
+18. **R18 —** El chat solo se abre cuando las dos personas aceptan una quedada. Se archiva por inactividad, a los 7 días sin mensajes y para todo el mundo, nunca según las respuestas de después de entrenar: así nadie puede deducir un «no» (R8). Al bloquear, el chat desaparece al momento para quien bloquea; para la otra persona sigue igual y se archiva por inactividad, como cualquier chat, para que no pueda deducir el bloqueo (`specs/app-core/spec.md`, 1.1).
 19. **R19 —** La ficha del entreno se ve antes de quedar, con vídeo corto por ejercicio y la variante de cada persona.
 20. **R20 —** Nada negativo es público: ni medias, ni estrellas, ni comentarios. Los sellos son solo positivos y se publican cuando las dos personas han valorado, o a las 48 h.
 21. **R21 —** Cada punto Movi tiene su punto exacto de encuentro, una foto y etiquetas, y el entreno usa su equipamiento.
@@ -313,9 +324,9 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 23. **R23 —** La primera pantalla al abrir la app muestra planes concretos (hoy, mañana, esta semana), nunca un formulario ni un tutorial.
 24. **R24 —** Si no hay planes cerca esta semana, se ofrece crear uno en un punto Movi o unirse a una sesión municipal gratuita, nunca una pantalla vacía.
 25. **R25 —** Cada paso del registro y de la ficha se responde con una tecla o una rueda, con su sonido y su respuesta inmediata; ningún campo de texto salvo el correo, si no se entra con Google o Apple. *Excepción (v0.15):* el paso «Cuéntanos» de «Algo no fue bien» lleva un campo de texto libre y opcional, hasta 1.000 caracteres, porque en un aviso hace falta poder explicarse (`specs/app-core/spec.md`, 1.2). Fuera del chat, es el único.
-26. **R26 —** Ninguna persona ve la cara de otra antes de conocerse. Se reconocen con la señal de encuentro: cuando las dos pulsan «Estoy aquí», los dos móviles encienden el mismo patrón en el anillo de 40 luces, suena el mismo acorde y vibran con el mismo ritmo (`navigator.vibrate` con el patrón de la quedada; con movimiento reducido también vibran; donde no se puede vibrar, quedan la luz y el acorde). Debajo, la pista opcional que deja cada persona («Llevo un carrito azul»). Ver `C · Señal de encuentro` en `specs/foundations/instrumento.md`.
+26. **R26 —** Ninguna persona ve la cara de otra antes de conocerse. Se reconocen con la señal de encuentro: cuando las dos pulsan «Estoy aquí», los dos móviles encienden el mismo patrón en el anillo de 40 luces, suena el mismo acorde y vibran con el mismo ritmo (`navigator.vibrate` con el patrón de la quedada; con movimiento reducido también vibran; donde no se puede vibrar, quedan la luz y el acorde). Debajo, la pista opcional que deja cada persona («Llevo un carrito azul»). Ver `C · Señal de encuentro` en `specs/foundations/instrumento.md`. En grupo, la enciende quien organiza: su móvil y los de quienes van llegando y pulsan «Estoy aquí» encienden el mismo patrón; es el «aquí es» del grupo (`specs/app-core/spec.md`, 8).
 27. **R27 —** Identidad sin comprobar a tiempo (solo en planes que la piden; si el plan no la pide, tampoco hay «Poco margen»: «ME APUNTO» directo). Se puede comprobar hasta 12 h antes de la quedada. Si a 12 h sigue sin comprobar, la quedada pasa a `pospuesta_identidad`: no se cancela. Las dos personas reciben un aviso sin culpa, «Os proponemos otro día.», con la tarjeta de otra hora, sin decir de quién falta. Si hay un plan de grupo cerca a esa hora, se les ofrece como alternativa; nunca se cambia solo. Si alguien se apunta a un plan que la pide con menos de 12 h de margen y aún no tiene la identidad comprobada, se comprueba en ese momento desde el móvil, antes de guardar el sitio: el sitio no se guarda sin comprobar. Texto: «Para quedar hoy a solas, comprueba que eres tú ahora. Es 1 minuto.» Teclas: COMPROBAR Y APUNTARME · 1 MIN (tinta) y VER PLANES EN GRUPO.
-28. **R28 —** Llegar y terminar. «Ya voy» manda el aviso de inicio; la otra persona solo ve cuánto te falta, nunca tu posición ni un mapa. El mapa en directo es solo para tu persona de confianza: «Compartir mi ubicación» abre el menú de compartir del móvil con un enlace que caduca en 1 hora o con «Hemos terminado». Apagado por defecto y sin guardar su teléfono ni su contacto. Si la otra persona no llega, a la hora + 5 min «Avisar a Ana» (tinta) manda «Estoy aquí, ¿todo bien?»; a la hora + 10 min, «¿Qué hacemos?» (entrenar por tu cuenta, R35; esperar 10 min más; irte). El plantón se registra solo cuando la otra persona no pulsa «Estoy aquí»: nadie tiene que denunciarlo. «Algo no fue bien» queda como enlace de texto, para comportamientos, por el canal privado (R7). «Hemos terminado» manda el aviso de fin, apaga el enlace y avisa a la persona de confianza de que todo fue bien.
+28. **R28 —** Llegar y terminar. «Ya voy» manda el aviso de inicio; la otra persona solo ve cuánto te falta, nunca tu posición ni un mapa. El mapa en directo es solo para tu persona de confianza: «Compartir mi ubicación» abre el menú de compartir del móvil con un enlace que caduca en 1 hora o con «Hemos terminado». Apagado por defecto y sin guardar su teléfono ni su contacto. Si la otra persona no llega, a la hora + 5 min «Avisar a Ana» (tinta) manda «Estoy aquí, ¿todo bien?»; a la hora + 10 min, «¿Qué hacemos?» (entrenar por tu cuenta, R35; esperar 10 min más; irte). El plantón se registra solo cuando la otra persona no pulsa «Estoy aquí»: nadie tiene que denunciarlo. Si quien no llega es quien organiza un grupo, se registra igual como plantón suyo y cuenta para la R36, aunque al grupo se le presente como cancelación, sin culpa (`specs/app-core/spec.md`, 8). «Algo no fue bien» queda como enlace de texto, para comportamientos, por el canal privado (R7). «Hemos terminado» manda el aviso de fin, apaga el enlace y avisa a la persona de confianza de que todo fue bien.
 29. **R29 —** Después de un plan de grupo: «¿Volverías a este plan?» («Repetiría · Mejor otro plan · No era lo mío») y, opcional, «¿Con quién repetirías?», con las personas del grupo como teclas enclavadas. Un sí mutuo entre dos personas del grupo hace que más adelante se les proponga quedar en pareja. Quien organiza solo ve un total privado («6 VOLVERÍAN»), sin denominador y solo cuando han contestado al menos 4 personas, para que no se pueda adivinar quién contestó qué.
 30. **R30 —** Después de entrenar dura menos de 20 s: solo «¿Repetirías?» es obligatoria; compatibilidad y sellos van juntos en una pantalla opcional con «SALTAR», y la pregunta de la ficha también es opcional. El sí mutuo propone la misma hora y el mismo sitio con un toque.
 31. **R31 —** Antes del camino desde el móvil, consentimiento explícito con una casilla sin marcar. La pantalla nombra al proveedor (Didit) con `PROVEEDOR_IDENTIDAD` y resume: QUIÉN LO VE «Solo el proveedor, para comprobarlo» · CUÁNTO DURA «Se borra a los 7 días» · QUÉ GUARDA MOVI «Comprobado» y la fecha. Casilla: «Acepto que [proveedor] compare mi cara con la foto de mi DNI (datos biométricos) solo para comprobar mi identidad. Puedo retirar este permiso cuando quiera.», con enlace a la política de privacidad. «Prefiero hacerlo en persona» está siempre visible y lleva a la recepción de un sitio Movi (lo exige la AEPD para datos biométricos: tiene que haber alternativa sin biometría).
@@ -331,7 +342,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 ## Criterios de aceptación
 
 - [ ] **C1 —** Se puede llegar a «Cerca» y ver sesiones sin crear cuenta.
-- [ ] **C2 —** «Me apunto» lleva a un registro de menos de 60 segundos: cuenta con un toque, nivel y, si el plan la pide, la comprobación. Ninguna pantalla pide el teléfono. En grupo, en una clase o en una instalación municipal no se comprueba la identidad ni se pide el DNI.
+- [ ] **C2 —** «Me apunto» lleva a un registro de menos de 60 segundos: cuenta con un toque, nivel y, si el plan la pide, la comprobación. Ninguna pantalla pide el teléfono. Apuntarse a un grupo, a una clase o a una instalación municipal no comprueba la identidad ni pide el DNI; solo quien organiza una quedada de grupo de hasta 6 la comprueba, una vez (R16).
 - [ ] **C3 —** Después de cada sesión hay como mucho una pregunta de la ficha; la ficha completa también se puede hacer desde «Yo».
 - [ ] **C4 —** La propuesta de primera vez muestra el saludo, el formato, el nombre y el tipo del punto Movi con los minutos andando, la hora y la ficha del entreno. El punto exacto y su foto aparecen al apuntarte, en «Estás dentro».
 - [ ] **C5 —** No existe ningún camino que proponga una primera vez de noche o fuera de un lugar seguro, ni que deje entrar sin comprobar en un plan que pide identidad comprobada.
@@ -340,7 +351,7 @@ type Aviso = { categoria: 'no_aparecio' | 'comportamiento' | 'seguridad' | 'otro
 - [ ] **C6 —** El chat tiene tarjeta de quedada, respuestas rápidas y audio opcional, y no existe antes de aceptar.
 - [ ] **C7 —** Después de entrenar: tres respuestas privadas (la única pantalla obligatoria), la compatibilidad opcional con cinco teclas y los sellos, en menos de 20 s. Nunca se revela nada de la otra persona; el chat no se archiva por las respuestas.
 - [ ] **C12 —** En grupo, «¿Volverías a este plan?» y «¿Con quién repetirías?»; quien organiza solo ve un total.
-- [ ] **C8 —** El perfil público solo muestra el sello de identidad comprobada, sesiones, personas que repiten y sellos.
+- [ ] **C8 —** En los planes se ven el nombre de pila y el nivel (R15, R16). El perfil público es el bloque de reputación y solo muestra el sello de identidad comprobada, sesiones, personas que repiten y sellos.
 - [ ] **C9 —** La tarjeta perforada del bono muestra a las dos personas, las 5 sesiones y el QR.
 - [ ] **C10 —** Desde que se abre la app hasta apuntarse a un plan hay menos de 2 minutos y como mucho 4 pantallas con decisiones.
 - [ ] **C11 —** Se mide el tiempo hasta la primera inscripción y el porcentaje de quienes se apuntan a algo en su primera visita.
@@ -378,6 +389,7 @@ Didit guarda las sesiones **1 mes como mínimo**: su retención no baja a 7 día
   - `specs/foundations/producto.md`
   - `specs/workout-engine.md` (equipamiento del punto)
   - `specs/program/spec.md` (rama `feat/programa`)
+  - `specs/app-core/spec.md` (v0.4): pide los cambios de la v0.15 y la v0.16
 - **Fuentes:**
   - Ayuntamiento de Las Rozas: Carta de Servicios de Deportes, Normativa del Bonodeporte, notas de prensa de las zonas de calistenia (2023) y del gimnasio al aire libre (2025).
   - Comunidad de Madrid: parques biosaludables.

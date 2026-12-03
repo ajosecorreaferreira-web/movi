@@ -15,13 +15,13 @@ La marca vive en una sola constante: `MARCA` en `src/lib/marca.ts` (hoy «Movi»
 
 | Pieza | Spec |
 |---|---|
-| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.17) |
-| Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.12) |
-| Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.9) |
+| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.21) |
+| Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.16) |
+| Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.11) |
 | Web de la lista de espera | `specs/web-lista/spec.md` |
-| Piloto en el móvil | `specs/prototipo-piloto/spec.md` |
+| Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.4) |
 | Producto | `specs/foundations/producto.md` |
-| App core | `specs/app-core/spec.md` (v0.1) |
+| App core · v0.4 | `specs/app-core/spec.md` (v0.4) |
 
 Diseño en Paper: «DS · Instrumento» y «Piloto 1» a «Piloto 4». Las páginas «Movi» y «Descartados» no se tocan nunca.
 

@@ -1,7 +1,8 @@
 # producto.md — Hábito, métricas y límites
 
-**Versión:** 0.2
-**Fecha:** 2026-12-02
+**Versión:** 0.3
+**Fecha:** 2026-12-03
+**Cambios 0.3 (pedido por `specs/app-core/spec.md` v0.4, 3 dic):** `Notificacion.motivo` con los motivos de la sección 10 de app core, más `canal` y `enviada`. R10 solo para personas mayores: Movi es para personas adultas.
 **Cambios 0.2 (pedido por `specs/app-core/spec.md`, 2 dic):** R3 aclara que los avisos de una quedada en curso no cuentan para el límite de uno al día.
 **Estado:** aprobada por José (26 nov 2026)
 **Origen:** análisis «Dónde estamos y qué falta» (claude.ai, 24 nov 2026). Objetivo de José: adopción rápida y uso constante y continuado, con patrones de enganche usados para el bien.
@@ -46,7 +47,13 @@ type Hito =
 type Constancia = { ultimas4Semanas: 0 | 1 | 2 | 3 | 4 }  // «3 de las últimas 4»
 
 type Notificacion = {
-  motivo: 'cita_manana' | 'persona_confirma' | 'propuesta_siguiente' | 'vuelta'
+  motivo:
+    | 'cita_manana' | 'persona_confirma' | 'propuesta_siguiente' | 'vuelta'
+    // v0.3, de la sección 10 de app core:
+    | 'apuntado_a_tu_plan' | 'te_proponen' | 'respuesta_propuesta' | 'dia_antes' | 'quedada_en_curso'
+    | 'plan_cancelado' | 'si_mutuo' | 'sellos_nuevos' | 'te_guardo_tu_parte' | 'decision_aviso'
+  canal: 'push' | 'correo'
+  enviada: string              // ISO
   conPersona: boolean          // siempre true salvo 'vuelta'
 }
 ```
@@ -64,7 +71,7 @@ type Notificacion = {
 7. **R7 — Sin dinero en juego** (fianzas o penalizaciones) mientras se valida el producto.
 8. **R8 — Prueba social solo con cifras reales.**
 9. **R9 — Los puntos y logros se pueden desactivar desde «Yo»** sin perder ninguna función.
-10. **R10 — Con mayores y adolescentes, sin comparación, ranking ni urgencia.**
+10. **R10 — Con personas mayores, sin comparación, ranking ni urgencia.** Movi es solo para personas adultas, de 18 años o más (`specs/app-core/spec.md`, 1.4).
 11. **R11 — Si una mecánica sube el uso pero baja la confianza o el bienestar declarado, se quita.**
 
 ---

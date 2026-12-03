@@ -1,7 +1,9 @@
 # app-core/spec.md — De la demo a la app con gente de verdad
 
-**Versión:** 0.2
-**Fecha:** 2026-12-02
+**Versión:** 0.4
+**Fecha:** 2026-12-03
+**Cambios 0.4 (José, 3 dic):** la navegación de abajo no desaparece al tocar ENTRENAR: solo se esconde dentro de una sesión en marcha (N1). La pestaña Entrenar deja de llevar directo a la sesión con Ana y pasa a ser un sitio propio: lo próximo, «¿Cómo estás hoy?» y pocas estanterías de sesiones (sección 14). El mapa de Cerca entra ya en el piloto, como mapa de Instrumento dibujado de Las Rozas, sin proveedor de teselas (sección 5; D4 cambia).
+**Cambios 0.3 (contraste con las demás specs, 3 dic):** se resuelven los choques que encontró Claude Code. Bloquear ya no archiva el chat de la otra persona al momento (R18 de conexión). Solo personas adultas (cambia el motor y producto). El mapa sigue la fila Mapa de Instrumento. «Así te ven» encaja con C8 de conexión. Si quien organiza no llega, cuenta como plantón suyo (R28 de conexión). Los tipos usan los nombres que ya existen en las specs y en el código (sección 2.1). Pide cambios en conexión, producto y el motor (Trazabilidad).
 **Cambios 0.2:** menos barrera para quien organiza. Cualquiera con identidad comprobada puede organizar planes de grupo de hasta 6 personas en puntos Movi; el alta del equipo solo hace falta para clases guiadas y grupos de más de 6. Se añade R0: la seguridad no puede ser una barrera de entrada.
 **Estado:** borrador (pendiente de aprobar)
 **Origen:** «Recorrido de Movi» (30 nov 2026), con sus 10 huecos para la app real, y la revisión de José de los cuatro flujos (2 dic 2026). Escrita en Cowork.
@@ -13,6 +15,8 @@
 El piloto enseña cómo se siente Movi. La app core lo hace funcionar con personas reales: con cuentas, planes que existen de verdad, mensajes y avisos que llegan, y un equipo que responde cuando algo no va bien. **La seguridad va primero.** Ninguna persona entra en el piloto hasta que «Bloquear», «Algo no fue bien» y la cola de avisos del equipo funcionen de punta a punta.
 
 Lo que ya está en `specs/conexion/spec.md`, `specs/foundations/producto.md` y `specs/workout-engine.md` no se repite aquí: esta spec dice **qué hace falta por debajo** y **las pantallas que faltan**.
+
+**N1 — La navegación de abajo** (CERCA · ENTRENAR · MI GENTE · YO) está en todas las pantallas de primer nivel y en sus detalles. Solo se esconde dentro de una sesión en marcha, de «¿Empezamos?» a «Lo que te llevas», para no tocarla sin querer. Ahí, la salida es «PAUSA › TERMINAR ANTES», y al salir vuelve la navegación. Ninguna pestaña lleva directo a una sesión en marcha.
 
 ---
 
@@ -30,6 +34,7 @@ Lo que ya está en `specs/conexion/spec.md`, `specs/foundations/producto.md` y `
 | 8 | Avisos al móvil y por correo | 10 · Avisos |
 | 9 | Estados raros | 11 · Estados raros |
 | 10 | Panel del equipo y de los locales | 12 · Paneles |
+| 11 | La pestaña Entrenar (añadido el 3 dic) | 14 · Entrenar |
 
 Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métricas.
 
@@ -52,7 +57,7 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 
 **Qué pasa por dentro:**
 - Ninguna de las dos personas ve a la otra en Cerca, en el mapa, en planes ni en Mi gente.
-- El chat se archiva para las dos. A Ana le pasa lo mismo que con el archivado por inactividad (R18 de conexión): no puede deducir el bloqueo.
+- El chat desaparece al momento para quien bloquea. Para Ana sigue igual: lo que escriba se ve enviado pero no se entrega, y el chat se archiva a los 7 días sin respuesta, como cualquier chat inactivo (R18 de conexión). Así no puede deducir el bloqueo.
 - Si tenían una quedada en pareja pendiente, se cancela. Ana recibe el aviso neutro de plan cancelado (11.3), sin decir por qué.
 - En planes de grupo: quien bloquea deja de ver los planes donde ya está Ana, y Ana los de quien bloquea. Si ya estaban en el mismo plan de grupo, solo quien bloquea ve «Alguien que bloqueaste también va a este plan», con «SALIR DEL PLAN» y «SEGUIR». A Ana no le llega nada.
 - Desbloquear no devuelve el chat ni la quedada.
@@ -98,7 +103,7 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 
 ### 1.4 Prevención
 
-- **Solo 18 años o más.** En la cuenta: «Tengo 18 años o más», una tecla obligatoria. Si alguien avisa de que una persona es menor, la cuenta queda en pausa hasta comprobarlo.
+- **Solo personas adultas (18 o más).** En la cuenta: «Tengo 18 años o más», una tecla obligatoria. Si alguien avisa de que una persona es menor, la cuenta queda en pausa hasta comprobarlo. Movi junta a desconocidos para quedar: con menores no se hace. Por eso sale la franja `13_17` del motor y la R10 de producto queda solo para mayores; un uso con adolescentes, si llega, sería otro producto, con tutela y fuera de esta spec.
 - **Filtro de mensajes antes de conoceros:** un mensaje con un teléfono, un correo o un enlace de pago no sale (R6 de conexión). Lo mismo con palabras de una lista de conducta sexual explícita: ese mensaje no sale y aparece «Este mensaje no sale. Movi es para entrenar.». Los aciertos repetidos abren un aviso automático de prioridad normal.
 - **Límites:** como mucho 5 planes en pareja propuestos por semana, y 20 mensajes al día a personas con las que nunca has quedado. Frena a quien va a por todo el mundo.
 - **Plantones:** con 2, solo planes de grupo durante 30 días (R36 de conexión).
@@ -106,7 +111,7 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 
 ### 1.5 Criterios de aceptación de seguridad
 
-- [ ] **S1 —** Desde cualquier pantalla con otra persona, «Bloquear» y «Algo no fue bien» están a 2 toques como mucho.
+- [ ] **S1 —** En cualquier pantalla con otra persona, el menú «···» está siempre visible, a un toque (R7 de conexión), y «Bloquear» y «Algo no fue bien» son sus dos primeras opciones.
 - [ ] **S2 —** «LLAMAR AL 112» está en la primera pantalla de «Algo no fue bien» y funciona sin red de datos.
 - [ ] **S3 —** Un aviso urgente pausa la cuenta denunciada en menos de 1 minuto y avisa al móvil del equipo.
 - [ ] **S4 —** Ninguna pantalla ni aviso deja deducir a nadie que le han bloqueado o denunciado.
@@ -135,56 +140,51 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 
 ### 2.1 Tablas
 
+**Regla de nombres:** donde un tipo ya existe en otra spec o en el código, se usa ese y se amplía allí; esta spec no lo redefine. Lo nuevo de app core está debajo.
+
+| Tipo | Vive en | Cambio que pide app core |
+|---|---|---|
+| `Nivel` | conexión: `'activo' \| 'en_marcha' \| 'en_forma' \| 'potencia' \| 'elite'` | Se define una sola vez con nombre (`type Nivel`). El motor guarda su 1–5 como equivalencia; las etiquetas visibles salen de ahí. |
+| `Registro` | conexión | `zona: { barrio: string; celda: string }`, nunca `{ lat, lng }` (A2). `avisos: { push: boolean; correo: boolean }` (los dos a la vez se pueden). |
+| `FormatoPlan` | conexión (`PrimeraVez.formato`): `'pareja' \| 'grupo_pequeno' \| 'clase_local' \| 'instalacion_municipal'` | Se saca a un tipo con nombre. El `Modo` del código (`'pareja' \| 'grupo'`) se deriva: todo lo que no es pareja es grupo. |
+| `Aviso` | conexión | Las categorías pasan a las de 1.2: `'incomodidad' \| 'insistencia' \| 'sexual' \| 'dinero_datos' \| 'identidad' \| 'violencia' \| 'otra' \| 'filtro_automatico'`, más `prioridad`, `estado` y `planId`. El plantón no es un aviso: sigue en `Encuentro.plantonRegistrado` (R28 de conexión). |
+| `Notificacion` y su `motivo` | producto | Se añaden a `motivo` los de la tabla de 10: `apuntado_a_tu_plan`, `te_proponen`, `respuesta_propuesta`, `dia_antes`, `quedada_en_curso`, `plan_cancelado`, `si_mutuo`, `sellos_nuevos`, `te_guardo_tu_parte`, `decision_aviso`. Más `canal` y `enviada`. |
+| `Sesion` | código (`src/piloto/lecturas.ts`: `aLaVez`, `aireLibre`, `semana`, `ritmo`, `perfil`) | Se usan esos nombres. Se añaden `planId`, `perfilId` y `porMiCuenta`. |
+| Después del parto | hoy con cuatro nombres | Un solo nombre: **`posparto`**. Preferencia `posparto: boolean` en el perfil; en el motor, `semanasPosparto` y `altaMedicaPosparto` (sin la t: es la grafía de la RAE). `lecturas.json` y `estado.ts` ya usan `posparto`. |
+| Variante | motor | `Inscripcion.variante` es el id de la variante del motor (`'con_peso'`, `'a_la_silla'`…); la etiqueta visible sale del motor. |
+| Sonido | el navegador (`useSonido`) | Se queda en el navegador: es de cada móvil, no del perfil. |
+
+**Lo nuevo de app core** (`Perfil` es el `Registro` de conexión guardado en la base de datos, con los mismos nombres, más lo que añade app core):
+
 ```ts
-// Personas
 type Perfil = {
   id: string; nombrePila: string; creada: string
-  nivel: Nivel; zona: { barrio: string; celda: string }       // nunca la ubicación exacta (A2)
+  nivel: Nivel; zona: { barrio: string; celda: string }       // A2
   mayorDeEdad: true
   estado: 'activa' | 'pausa_preventiva' | 'pausa_pareja' | 'suspendida' | 'baja'
-  visible: boolean                                              // «Pausar mi perfil» en Yo
-  preferencias: { sonido: boolean; avisos: CanalAviso[]; puntosYLogros: boolean; despuesDelParto?: boolean }
+  visible: boolean                                              // «Pausar mi perfil»
+  preferencias: { avisos: { push: boolean; correo: boolean }; puntosYLogros: boolean; posparto?: boolean }
 }
 type Identidad = { perfilId: string; comprobada: true; via: 'proveedor' | 'recepcion'; fecha: string; recepcionId?: string }
-type FichaCompanero = { /* la de conexión; añadir 'paseo' a `despues` */ }
-
-// Sitios
-type PuntoMovi = { /* el de conexión */ id: string; zonaCelda: string; lat: number; lng: number; activo: boolean }
 type Local = { id: string; nombre: string; cif: string; tipo: 'gimnasio' | 'box' | 'estudio' | 'municipal'; estado: 'solicitud' | 'activo' | 'pausa'; acuerdoFirmado?: string; recepcion: boolean }
 
-// Planes
 type Plan = {
-  id: string; tipo: 'pareja' | 'grupo' | 'clase' | 'municipal'
-  creadoPor: string; organiza?: string                          // en grupo, quien organiza (6)
+  id: string; formato: FormatoPlan
+  creadoPor: string; organiza?: string
   puntoId?: string; localId?: string; inicio: string; minutos: number
   entrenoId: string; plazas: number; nivel: Nivel
   soloIdentidadComprobada: boolean                              // solo en pareja (R1 de conexión)
-  estado: 'abierto' | 'lleno' | 'cancelado' | 'hecho'
-  repiteDe?: string                                             // «Repetir el plan»
+  estado: 'abierto' | 'lleno' | 'pospuesta_identidad' | 'cancelado' | 'hecho'   // R27 de conexión
+  repiteDe?: string
 }
 type Inscripcion = { planId: string; perfilId: string; estado: 'dentro' | 'salio' | 'ha_venido' | 'no_vino'; variante?: string }
-type Contrapropuesta = { /* la de conexión */ }
 
-// Quedar y entrenar
-type Chat = { /* el de conexión */ planId: string }
-type Encuentro = { /* el de conexión */ }
-type Sesion = { planId: string; perfilId: string; inicio: string; minutos: number; minutosALaVez: number; minutosAireLibre: number; porMiCuenta: boolean }
-type Valoracion = { /* la de conexión */ }
-
-// Seguridad
 type Bloqueo = { de: string; a: string; fecha: string }
-type Aviso = {
-  id: string; de: string; sobre: string; planId?: string
-  categoria: 'incomodidad' | 'insistencia' | 'sexual' | 'dinero_datos' | 'identidad' | 'violencia' | 'otra' | 'filtro_automatico'
-  prioridad: 'urgente' | 'alta' | 'normal'; texto?: string; creado: string
-  estado: 'nuevo' | 'en_revision' | 'cerrado'
-}
 type Decision = { avisoId: string; medida: 'ninguna' | 'aviso' | 'pausa_pareja_7' | 'pausa_pareja_30' | 'suspension' | 'baja'; norma: string; motivo: string; equipoId: string; fecha: string }
 type Revision = { decisionId: string; texto: string; estado: 'abierta' | 'mantenida' | 'cambiada' }
+type AvisoPrueba = { avisoId: string; chatId: string; copiado: string }   // tabla avisos_pruebas (1.3)
 
-// Avisos y métricas
 type Suscripcion = { perfilId: string; endpoint: string; claves: { p256dh: string; auth: string } }
-type Notificacion = { perfilId: string; motivo: MotivoAviso; canal: 'push' | 'correo'; enviada: string; abierta?: string }
 type Evento = { nombre: string; perfilId?: string; fecha: string; datos?: Record<string, string | number> }
 ```
 
@@ -209,7 +209,7 @@ type Evento = { nombre: string; perfilId?: string; fecha: string; datos?: Record
 
 R23 de conexión manda: la primera pantalla son planes, nunca un formulario ni un tutorial. Así que no hay bienvenida aparte.
 
-- **Ubicación en su momento:** Cerca se abre con los planes de la zona del piloto (Las Rozas) sin pedir nada. Arriba, una franja: «¿Planes más cerca de ti?» con «USAR MI UBICACIÓN» y «ELEGIR BARRIO». El permiso del navegador solo se pide al pulsar la primera. Si se deniega: elegir barrio, sin repetir la pregunta.
+- **Ubicación en su momento:** Cerca se abre con los planes de la zona del piloto, Las Rozas de Madrid (la Dehesa de Navalcarbón y el Parque de Lisboa de los datos del piloto están allí), sin pedir nada. Arriba, una franja: «¿Planes más cerca de ti?» con «USAR MI UBICACIÓN» y «ELEGIR BARRIO». El permiso del navegador solo se pide al pulsar la primera. Si se deniega: elegir barrio, sin repetir la pregunta.
 - **«Probar ahora · 5 min»:** al final de Cerca y en el estado sin planes (R24 de conexión). Una sesión corta en solitario con el muñeco, la voz y la onda: calentar, una serie y estirar. No pide cuenta. Al terminar: «Así se entrena en Movi. Con alguien, mejor.» y la tecla «VER PLANES».
 - **Las tres preguntas** de la ficha no van aquí: llegan una a una, después de cada sesión (R17 de conexión).
 
@@ -217,16 +217,25 @@ R23 de conexión manda: la primera pantalla son planes, nunca un formulario ni u
 
 ## 5 · Mapa
 
-- La tecla «MAPA» de Cerca abre el mapa de la zona con los **puntos Movi y los locales** en ocre (el color del lugar). Nunca personas ni sus posiciones.
-- Cada punto muestra cuántos planes tiene esta semana: «3 PLANES». Al tocarlo, una hoja con sus planes como TarjetaPlan.
-- Estilo de Instrumento: fondo aluminio, calles en línea, sin colores de terceros, sin publicidad. Tu posición, solo si diste permiso, como un punto de tinta.
-- «LISTA · MAPA» es un interruptor (TeclaSeleccion) y se recuerda en el navegador.
+Sigue la fila Mapa de `specs/foundations/instrumento.md` (`C · Mapa`): matriz de puntos y líneas, nada de cartografía en color. Entra ya en el piloto.
+
+- **Cómo se llega:** en Cerca, el Interruptor compacto «LISTA · MAPA» junto al título. Se abre en LISTA (R23 de conexión: planes concretos por cercanía en el tiempo) y se recuerda la última elección en ese móvil. Quien prefiere el mapa, lo tiene siempre de entrada.
+- **Qué se pinta:**
+  - las zonas verdes, las calles y los nombres de los barrios de Las Rozas;
+  - los puntos Movi y locales, cuadrados en ocre (`--color-lugar`);
+  - las sesiones, como luces en el centro de su zona, nunca en el punto exacto (R15 de conexión); la de ahora, naranja con brillo. Varias en la misma zona: una luz con su número;
+  - tu posición, solo si diste permiso, como anillo de 2 px en tinta.
+  Nunca personas ni sus posiciones.
+- **Por cercanía:** debajo del mapa, una hoja con los planes de la zona tocada como TarjetaPlan, ordenados por minutos andando («A 6 MIN»). Sin zona tocada, los de todo el mapa, de más cerca a más lejos. Respeta el selector de cuándo de arriba: el mapa enseña lo de los días elegidos.
+- **Sin planes en una zona:** sus puntos Movi y la tecla «PROPONER UN PLAN AQUÍ» (estado de `C · Mapa`).
+- **De dónde sale el dibujo:** para el piloto, Las Rozas se dibuja una vez desde datos de OpenStreetMap (calles, parques y barrios) a un SVG con el estilo de Instrumento, guardado en el repo con la atribución «© OpenStreetMap». Sin proveedor de teselas, sin coste y sin que nadie siga a la persona. Si Movi sale de Las Rozas, se pasa a MapLibre con el mismo estilo (D4).
+- **Zoom:** con dos dedos y con teclas «+» y «−» (44 × 44), para quien no puede hacer el gesto (R9 de Instrumento, modo asistido).
 
 ---
 
 ## 6 · Quien organiza
 
-**Quién puede:**
+**Quién puede** (pide ampliar R16 y C2 de conexión: organizar no es apuntarse):
 - **Quedada de grupo de hasta 6 personas en un punto Movi:** cualquiera con identidad comprobada. Es la única vez que organizar pide comprobar: quien convoca a desconocidos responde por el grupo. Lo dice la pantalla al pulsar «EN GRUPO» en «Proponer un plan», con el mismo «Una vez, y para todos tus planes».
 - **Clase guiada o grupo de más de 6:** además, alta del equipo (entrenadores, vecinas y vecinos que llevan grupos, personal de locales).
 - Apuntarse a un grupo nunca pide nada (R1 de conexión).
@@ -256,8 +265,8 @@ R23 de conexión manda: la primera pantalla son planes, nunca un formulario ni u
 El flujo 2 cubre la pareja. En grupo cambia esto:
 
 - **«Ya voy»** avisa a quien organiza, no al grupo. El resto solo ve «Lucía ya está allí» cuando quien organiza pulsa «ESTOY AQUÍ».
-- **La señal de encuentro** la enciende quien organiza: su móvil y los de quienes van llegando y pulsan «ESTOY AQUÍ» encienden el mismo patrón (R26 de conexión). Es el «aquí es» del grupo.
-- **Si quien organiza no llega:** a la hora + 10 min, el grupo recibe «Lucía no ha podido venir.» con «ENTRENAR POR VUESTRA CUENTA» (la sesión del plan, cada cual en su móvil) e «IRME». Cuenta como cancelación, no como plantón.
+- **La señal de encuentro** (pide ampliar R26 de conexión al grupo) la enciende quien organiza: su móvil y los de quienes van llegando y pulsan «ESTOY AQUÍ» encienden el mismo patrón (R26 de conexión). Es el «aquí es» del grupo.
+- **Si quien organiza no llega:** a la hora + 10 min, el grupo recibe «Lucía no ha podido venir.» con «ENTRENAR POR VUESTRA CUENTA» (la sesión del plan, cada cual en su móvil) e «IRME». Para el grupo se presenta como cancelación, sin culpa; por dentro se registra como plantón de quien organiza (R28 de conexión) y cuenta para la R36.
 - **Durante el entreno** cada cual sigue su móvil. Si quien organiza lleva la clase en voz alta, puede poner a todo el grupo en «modo clase»: los móviles solo enseñan la onda y el ejercicio, sin voz.
 - **Después:** «¿Volverías a este plan?» y «¿Con quién repetirías?» (R29 de conexión).
 
@@ -266,10 +275,10 @@ El flujo 2 cubre la pareja. En grupo cambia esto:
 ## 9 · Yo y Mi gente
 
 **Yo:**
-- **Así te ven:** tu perfil público tal cual lo ve otra persona (R15 de conexión): nombre de pila, nivel, sello, sesiones, personas que repiten y sellos.
+- **Así te ven:** lo que otra persona ve de ti, en dos partes. Arriba, lo que ya se ve en los planes: nombre de pila y nivel (R15 y R16 de conexión). Debajo, el perfil público de C8 de conexión: el sello de identidad comprobada, sesiones, personas que repiten y sellos. Nada más.
 - **Tu saludo**, **tu ficha** y **tu nivel**, editables.
 - **Identidad:** el estado y «Borrar el sello».
-- **Ajustes:** sonido y vibración; avisos (al móvil, por correo, o los dos); con quién quedar en pareja (R2 de conexión); «Después del parto» (activa su lectura en «Lo que te llevas», R37 de conexión); puntos y logros (R9 de producto).
+- **Ajustes:** sonido y vibración (guardado en este móvil); avisos (al móvil, por correo, o los dos); con quién quedar en pareja (R2 de conexión); «Después del parto» (`posparto`: activa su lectura en «Lo que te llevas», R37 de conexión); puntos y logros (R9 de producto).
 - **Privacidad:** «Pausar mi perfil» (no sales en Cerca ni te proponen a nadie; tus planes siguen), «Bloqueos» (lista y desbloquear), «Descargar mis datos» (un archivo por correo en 48 h).
 - **Borrar mi cuenta:** dos pasos. «¿Borrar tu cuenta?» con lo que pasa: «Se borra tu perfil, tus planes, tus chats y tus sellos. Lo hacemos en 30 días; si entras antes, la recuperas.» Teclas «BORRAR» (tinta) y «AHORA NO». Los datos de avisos de seguridad se conservan el tiempo legal (1.3).
 - **Ayuda:** preguntas frecuentes, «Algo no fue bien» y «No estoy de acuerdo con una decisión».
@@ -360,14 +369,48 @@ Para los locales con `recepcion: true`:
 
 ---
 
+## 14 · Entrenar
+
+**El problema:** hoy ENTRENAR lleva directo a la sesión con Ana y esconde la navegación. Falta el sitio donde se decide qué hacer.
+
+**Lo que dicen los datos:** en Netflix, alrededor del 80 % de las horas que se ven salen de lo que recomienda, no de buscar. Quien elige suele perder el interés tras 60 a 90 segundos y 10 a 20 títulos vistos (Gomez-Uribe y Hunt, 2015). El exceso de opciones paraliza sobre todo cuando no se sabe bien qué se quiere y la decisión cuesta (Chernev y colegas, 2015). Así que la pantalla ideal **no es un catálogo para navegar**, sino una que **decide rápido con poca elección bien puesta**, y deja explorar a quien quiere. En Movi, además, el tiempo navegando es tiempo sin entrenar y sin quedar.
+
+**La pantalla, de arriba abajo:**
+
+1. **Lo próximo.** Si tienes un plan: tarjeta grande con la persona o el grupo, cuánto falta (en azul), la onda y «VER LA SESIÓN». Es tu momento de mirar el entreno el día antes. Si hay varios, solo el siguiente; los demás están en Mi gente.
+2. **¿Cómo estás hoy?** Una fila de teclas: «CON GANAS» · «NORMAL» · «POCA PILA», y otra de tiempo: «10» · «20» · «30» MIN. Dos toques y Movi propone **una** sesión que encaja (el motor, con tu nivel, tu historial y `posparto` si lo marcaste). Tiene dos teclas:
+   - «PROPONERLA» (tinta): la convierte en un plan para hacerla con alguien. Es la tecla principal porque en Movi entrenar es con alguien, y cada sesión propuesta da un plan más a Cerca;
+   - «EMPEZAR POR MI CUENTA».
+   La respuesta se recuerda solo ese día. No es un diario de ánimo.
+3. **Estanterías.** Como mucho cuatro, cada una con un máximo de 10 sesiones, en tarjetas iguales (muñeco, onda pequeña, minutos y nivel):
+   - **Para ti:** según tu nivel, tu historial y lo que has repetido.
+   - **Las que más se repiten en Las Rozas esta semana:** el top 10, con la cifra real («23 VECES»). Es la prueba social de Movi (R8 de producto) y premia lo que hace volver, que es nuestra estrella polar. Nada de estrellas ni medias (R20 de conexión).
+   - **Para hacer con alguien:** las pensadas para pareja o grupo, con variantes para cada nivel.
+   - **Cortas:** 10 minutos o menos.
+   Las nuevas llevan la etiqueta «NUEVA»; no hace falta una estantería aparte mientras haya pocas.
+4. **Explorar ejercicios**, al final y en una línea: la biblioteca por zona del cuerpo y por material, para aprender la técnica. Está, pero no compite con lo de arriba.
+
+**La ficha de una sesión** (al tocar cualquier tarjeta): la onda, los ejercicios con su muñeco, la variante de cada nivel y tres teclas: «PROPONERLA» (tinta), «EMPEZAR POR MI CUENTA» y «GUARDAR».
+
+**Por qué no un interruptor «MIS PRÓXIMOS · CATÁLOGO»:** lo próximo cabe en una tarjeta arriba, y la lista completa ya vive en Mi gente. Dos sitios con la misma lista confunden.
+
+**Reglas:**
+- **E1 —** En Entrenar se decide en menos de 30 segundos: arriba siempre hay una sesión propuesta para hoy, y como mucho 4 estanterías de 10.
+- **E2 —** Las listas de Entrenar solo ordenan por encaje contigo o por cuánto se repiten; nunca por estrellas, medias ni comparaciones entre personas (R6 de producto).
+- **E3 —** Toda sesión se puede proponer como plan desde su tarjeta o su ficha.
+
+*(E1 a E3 son reglas de esta spec: «E2 de app core».)*
+
+---
+
 ## Fases
 
 | Fase | Qué entra | Antes de… |
 |---|---|---|
-| **1 · Cimientos y seguridad** | Supabase y RLS, cuentas, perfil, puntos Movi, planes e inscripciones reales en Cerca, Bloquear, Algo no fue bien, panel del equipo (avisos, personas, puntos, organizadores), borrar la cuenta | Abrir a nadie |
+| **1 · Cimientos y seguridad** | Supabase y RLS, cuentas, perfil, puntos Movi, planes e inscripciones reales en Cerca (lista y mapa), la pestaña Entrenar, Bloquear, Algo no fue bien, panel del equipo (avisos, personas, puntos, organizadores), borrar la cuenta | Abrir a nadie |
 | **2 · Quedar** | Chat en tiempo real, avisos al móvil y por correo, Didit real, encuentro en pareja y en grupo, quien organiza, Proponer otra cosa, estados raros | El piloto |
 | **3 · Entrenar y repetir** | Sesión a la vez en tiempo real, valoraciones, sellos, sí mutuo, Mi gente, Lo que te llevas con datos reales, métricas | El piloto |
-| **4 · Sitios** | Mapa, panel de locales y recepción, traer a alguien | Después de arrancar el piloto |
+| **4 · Sitios** | Panel de locales y recepción, traer a alguien | Después de arrancar el piloto |
 
 Todo lo de las fases 1 a 3 entra antes del piloto. Si no da tiempo, el piloto se mueve: no se abre sin seguridad.
 
@@ -378,7 +421,7 @@ Todo lo de las fases 1 a 3 entra antes del piloto. Si no da tiempo, el piloto se
 1. **D1 — Dominio.** Hace falta antes de la fase 2: los correos de cuenta salen de él, los enlaces mágicos vuelven a él, y Didit pide un correo de empresa. Depende de la marca (Movi o Compás).
 2. **D2 — Quién revisa los avisos.** Con José solo, los plazos de 1.3 dependen de una persona. Hace falta una segunda persona de guardia, aunque sea para los urgentes.
 3. **D3 — Cuenta de Apple.** Entrar con Apple en la web pide la cuenta de desarrollador de Apple (de pago, anual). Sin ella, en iPhone se entra con Google o con correo.
-4. **D4 — Teselas del mapa.** Proveedor y coste por decidir; el mapa es de la fase 4.
+4. **D4 — Mapa fuera de Las Rozas.** En el piloto, mapa dibujado de Las Rozas sin proveedor (sección 5). Solo si Movi crece a otras zonas hay que elegir proveedor de teselas para MapLibre.
 5. **D5 — Firma en línea** para el acuerdo de los locales. Fase 2 del panel.
 6. **D6 — Fecha del piloto.** La spec del piloto dice 7 de enero. Con las fases 1 a 3 por construir, revisar si llega o se mueve a febrero.
 
@@ -412,7 +455,17 @@ Todo lo de las fases 1 a 3 entra antes del piloto. Si no da tiempo, el piloto se
 
 - **Specs relacionadas:** `specs/conexion/spec.md` (v0.14), `specs/foundations/producto.md`, `specs/foundations/instrumento.md`, `specs/workout-engine.md`, `specs/prototipo-piloto/spec.md`.
 - **Cambios que pide en otras specs:**
-  - Conexión: añadir `paseo` a `FichaCompanero.despues`; apuntar la excepción a R25 para el texto de «Algo no fue bien».
-  - Producto: aclarar en R3 que los avisos de una quedada en curso no cuentan para el límite diario.
-- **Diseño (Paper, por pintar):** «App core · Seguridad» (Bloquear, Algo no fue bien en 4 pasos, confirmación, cuenta en pausa), «App core · Yo» (Así te ven, Ajustes, Privacidad, Borrar mi cuenta), «App core · Mi gente», «App core · Quien organiza», «App core · Estados», «Panel · Equipo» y «Panel · Recepción».
-- **Fuentes:** Ley de Servicios Digitales (Reglamento UE 2022/2065): mecanismo de aviso y explicación de decisiones · AEPD: alternativa sin biometría · Web Push en iOS 16.4+ para apps añadidas a la pantalla de inicio · Didit: retención mínima de 1 mes y borrado por API.
+  - Conexión (hechos en v0.15): `paseo` en `FichaCompanero.despues`; excepción a R25 para el texto de «Algo no fue bien».
+  - Producto (hecho en v0.2): R3, los avisos de una quedada en curso no cuentan para el límite diario.
+  - Conexión, nuevos:
+    - R16 y C2: quien organiza una quedada de grupo de hasta 6 comprueba su identidad; apuntarse a un grupo sigue sin pedir nada.
+    - R18: al bloquear, el chat desaparece para quien bloquea; para la otra persona se archiva por inactividad, como siempre.
+    - R26: la señal de encuentro también en grupo, encendida por quien organiza.
+    - R28: el plantón de quien organiza se registra igual, aunque al grupo se le presente como cancelación.
+    - C8: aclarar que el nombre de pila y el nivel se ven en los planes, y que el perfil público es el bloque de reputación.
+    - Tipos: `Nivel` y `FormatoPlan` con nombre; `Registro.zona` sin `{ lat, lng }`; `Registro.avisos` con push y correo a la vez; `Aviso` con las categorías de 1.2.
+  - Producto: `Notificacion.motivo` con los motivos de la sección 10; R10 solo para mayores (Movi es para personas adultas).
+  - Motor: fuera la franja `13_17`; `semanasPostparto` y `altaMedicaPostparto` pasan a `semanasPosparto` y `altaMedicaPosparto`.
+- **Lo que esta spec da por hecho y se construye en sus fases:** la capa `src/lib/datos/` (A4), `api/identidad/*`, Supabase, MapLibre y Web Push (se añaden al stack de CLAUDE.md al empezar cada fase), la tabla `avisos_pruebas`, el rol `equipo` y las rutas `/equipo`, `/local` y `/local/recepcion`. El «panel admin desktop» de la descripción del proyecto es la sección 12. La prueba de que el entreno funciona sin red es AC7.
+- **Diseño (Paper, por pintar):** «Piloto 1 · Cerca · Mapa» (con sesiones, zona tocada y sin sesiones), «App core · Entrenar» (con plan y sin plan, ¿Cómo estás hoy?, ficha de sesión, explorar ejercicios), «App core · Seguridad» (Bloquear, Algo no fue bien en 4 pasos, confirmación, cuenta en pausa), «App core · Yo» (Así te ven, Ajustes, Privacidad, Borrar mi cuenta), «App core · Mi gente», «App core · Quien organiza», «App core · Estados» (incluye «Plan cancelado» y «Cuenta en pausa»), «Panel · Equipo» y «Panel · Recepción».
+- **Fuentes:** Gomez-Uribe y Hunt (2015), «The Netflix Recommender System», ACM TMIS · Chernev, Böckenholt y Goodman (2015), metaanálisis de la sobrecarga de elección, Journal of Consumer Psychology · OpenStreetMap (datos del mapa, licencia ODbL) · Ley de Servicios Digitales (Reglamento UE 2022/2065): mecanismo de aviso y explicación de decisiones · AEPD: alternativa sin biometría · Web Push en iOS 16.4+ para apps añadidas a la pantalla de inicio · Didit: retención mínima de 1 mes y borrado por API.
