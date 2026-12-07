@@ -1,225 +1,67 @@
 #!/usr/bin/env node
-// scripts/token-audit.js — Dusty DS Token Audit
+// scripts/token-audit.js — auditoría de tokens de Instrumento (specs/foundations/instrumento.md).
+// Errores (bloquean con --ci):
+//   R1  colores literales (hex, rgb, hsl, oklch) fuera de src/index.css
+//   —   radios que no sean --radio-tecla, --radio-modulo o 50%
+//   R13 emoji en el código de interfaz
+//   R17 el tiempo sobre pantalla negra usa --color-tiempo-pantalla, nunca --color-tiempo (v0.21)
+//   —   tokens obligatorios definidos en src/index.css con su valor
+// Uso: node scripts/token-audit.js [--ci]
 
-import fs from 'fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const SRC = path.join(raiz, 'src')
+const TOKENS = path.join(SRC, 'index.css')
+const ci = process.argv.includes('--ci')
 
-const VIOLATIONS = {
-  errors: [],
-  warnings: []
-}
-
-// Patrones a detectar
-const PATTERNS = [
-  {
-    pattern: /#[0-9a-fA-F]{3,8}\b/g,
-    type: 'error',
-    message: 'Color hex hardcodeado',
-    suggest: 'Usar token CSS: var(--primary), var(--foreground), var(--destructive), etc.'
-  },
-  {
-    pattern: /\brgba?\s*\([^)]+\)/g,
-    type: 'error',
-    message: 'Color rgb/rgba hardcodeado',
-    suggest: 'Usar token CSS con opacidad: bg-primary/80, text-foreground/50, etc.'
-  },
-  {
-    pattern: /\boklch\s*\([^)]+\)/g,
-    type: 'error',
-    message: 'Color oklch directo en componente',
-    suggest: 'Los valores oklch solo van en src/index.css como tokens. Usar var(--token) en componentes.'
-  },
-  {
-    pattern: /border-radius\s*:\s*[\d.]+px/g,
-    type: 'error',
-    message: 'border-radius hardcodeado en px',
-    suggest: 'Usar clase Tailwind: rounded-sm | rounded-md | rounded-lg | rounded-xl | rounded-full'
-  },
-  {
-    pattern: /border-radius\s*:\s*[\d.]+rem/g,
-    type: 'error',
-    message: 'border-radius hardcodeado en rem',
-    suggest: 'Usar clase Tailwind: rounded-md, o var(--radius) en CSS custom'
-  },
-  {
-    pattern: /className=["'][^"']*rounded-\[[\d.]+(?:px|rem)[^\]]*\][^"']*["']/g,
-    type: 'error',
-    message: 'Border-radius arbitrario en Tailwind',
-    suggest: 'Usar: rounded-sm | rounded-md | rounded-lg | rounded-xl | rounded-full'
-  },
-  {
-    pattern: /style=\{\{[^}]*(?:color|background|backgroundColor)\s*:[^}]*["']#[0-9a-fA-F]/g,
-    type: 'error',
-    message: 'Color hex en inline style',
-    suggest: 'Usar className con token Tailwind: bg-primary, text-foreground, etc.'
-  },
-  {
-    pattern: /style=\{\{[^}]*(?:color|background|backgroundColor)\s*:[^}]*["'](?:rgb|oklch)/g,
-    type: 'error',
-    message: 'Color directo en inline style',
-    suggest: 'Usar className con token Tailwind: bg-primary, text-foreground, etc.'
-  },
-  {
-    pattern: /style=\{\{[^}]*(?:fontSize)\s*:\s*["']?[\d.]+px/g,
-    type: 'error',
-    message: 'font-size hardcodeado en px',
-    suggest: 'Usar clase Tailwind: text-xs | text-sm | text-base | text-lg | text-xl | text-2xl...'
-  },
-  {
-    pattern: /font-size\s*:\s*[\d.]+px/g,
-    type: 'error',
-    message: 'font-size hardcodeado en CSS',
-    suggest: 'Usar clase Tailwind: text-xs | text-sm | text-base | text-lg | text-xl...'
-  },
-  {
-    pattern: /(?:transition|animation)[^;]*\b(?:0\.\d+s|\d+00ms|\d{3,}ms)\b(?![^;]*var\(--duration)/g,
-    type: 'warning',
-    message: 'Duración de transición hardcodeada',
-    suggest: 'Usar token: var(--duration-fast) | var(--duration-base) | var(--duration-slow)'
-  },
-  {
-    pattern: /strokeWidth=\{(?!1\.5\})[^}]+\}/g,
-    type: 'warning',
-    message: 'strokeWidth de Lucide no es 1.5',
-    suggest: 'Lucide usa strokeWidth={1.5} como default — no sobreescribir salvo necesidad explícita'
-  },
-  {
-    pattern: /style=\{\{[^}]*(?:padding|margin|gap)\s*:\s*["']?[\d.]+px/g,
-    type: 'warning',
-    message: 'Espaciado en px en inline style',
-    suggest: 'Usar clase Tailwind de espaciado: p-4, m-6, gap-2, etc. (escala de 4px)'
-  }
+const REGLAS = [
+  { re: /#[0-9a-fA-F]{3,8}\b(?![-\w])/g, que: 'Color hex literal', regla: 'R1 de Instrumento: usa var(--color-…)' },
+  { re: /\b(?:rgba?|hsla?|oklch)\s*\(/g, que: 'Color literal', regla: 'R1 de Instrumento: usa var(--color-…)' },
+  { re: /border-?[rR]adius\s*:\s*['"]?\s*(?!var\(--radio-(?:tecla|modulo)\)|50%|0\b|inherit)[^\s;,'"}][^;,'"}\n]*/g, que: 'Radio fuera de la escala', regla: 'Solo --radio-tecla (6) y --radio-modulo (10)' },
+  { re: /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, que: 'Emoji', regla: 'R13 de Instrumento: iconos Lucide con etiqueta' },
 ]
 
-// Directorios a ignorar
-const IGNORE = [
-  'node_modules',
-  '.git',
-  'dist',
-  '.storybook',
-  'storybook-static',
-  'coverage',
-  'stories'  // boilerplate de Storybook, no son componentes del DS
-]
+// R17 sobre pantalla: una línea que pinta sobre pantalla (texto o luces de pantalla) no usa el azul de aluminio.
+const SOBRE_PANTALLA = /--color-(?:pantalla|luz-apagada-pantalla)/
+const TIEMPO_ALUMINIO = /--color-tiempo(?![-\w])/
 
-// Archivos que pueden contener valores primitivos oklch (fuente de verdad de tokens)
-const TOKEN_SOURCE_FILES = [
-  'index.css'
-]
+// Tokens que deben existir en src/index.css con este valor.
+const OBLIGATORIOS = { '--color-tiempo': '#2B4FD8', '--color-tiempo-pantalla': '#6F8BFF' }
 
-// Escanear un archivo
-function scanFile(filePath) {
-  let content
-  try {
-    content = fs.readFileSync(filePath, 'utf8')
-  } catch {
-    return
-  }
-
-  const lines = content.split('\n')
-
-  lines.forEach((line, index) => {
-    const trimmed = line.trim()
-    // Ignorar comentarios e imports de fuentes
-    if (
-      trimmed.startsWith('//') ||
-      trimmed.startsWith('*') ||
-      trimmed.startsWith('/*') ||
-      trimmed.includes('@import') ||
-      trimmed.includes('fontsource')
-    ) {
-      return
-    }
-
-    const isTokenSource = TOKEN_SOURCE_FILES.some(f => filePath.endsWith(f))
-
-    PATTERNS.forEach(({ pattern, type, message, suggest }) => {
-      // src/index.css es la fuente de verdad de tokens — permitir oklch allí
-      if (isTokenSource && message.includes('oklch')) return
-
-      pattern.lastIndex = 0
-      const matches = line.match(pattern)
-      if (matches) {
-        const bucket = type === 'error' ? 'errors' : 'warnings'
-        VIOLATIONS[bucket].push({
-          file: filePath.replace(process.cwd() + path.sep, ''),
-          line: index + 1,
-          value: matches[0].slice(0, 80),
-          message,
-          suggest
-        })
-      }
-    })
+function archivos(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    const p = path.join(dir, d.name)
+    if (d.isDirectory()) return archivos(p)
+    return /\.(tsx?|css)$/.test(d.name) && !/\.test\.ts$/.test(d.name) ? [p] : []
   })
 }
 
-// Recorrer directorio recursivamente
-function walk(dir) {
-  const files = []
-  try {
-    fs.readdirSync(dir).forEach(file => {
-      if (IGNORE.some(ig => file === ig)) return
-      const full = path.join(dir, file)
-      if (fs.statSync(full).isDirectory()) {
-        files.push(...walk(full))
-      } else if (/\.(tsx?|css)$/.test(file)) {
-        files.push(full)
-      }
-    })
-  } catch {
-    // ignorar dirs sin acceso
-  }
-  return files
+const errores = []
+const css = fs.readFileSync(TOKENS, 'utf8')
+for (const [t, v] of Object.entries(OBLIGATORIOS)) {
+  const m = css.match(new RegExp(`${t}:\\s*(#[0-9a-fA-F]{6})`))
+  if (!m || m[1].toUpperCase() !== v) errores.push(`  src/index.css — Falta ${t}: ${v} — tabla de tokens de Instrumento`)
+}
+for (const f of archivos(SRC)) {
+  if (f === TOKENS) continue
+  const lineas = fs.readFileSync(f, 'utf8').split('\n')
+  lineas.forEach((l, i) => {
+    if (l.includes('sdd-ignore')) return
+    for (const r of REGLAS) {
+      r.re.lastIndex = 0
+      const m = r.re.exec(l)
+      if (m) errores.push(`  ${path.relative(raiz, f)}:${i + 1} — ${r.que} («${m[0].trim().slice(0, 40)}») — ${r.regla}`)
+    }
+    if (SOBRE_PANTALLA.test(l) && TIEMPO_ALUMINIO.test(l)) errores.push(`  ${path.relative(raiz, f)}:${i + 1} — Azul tiempo sobre pantalla — R17 de Instrumento: usa var(--color-tiempo-pantalla)`)
+  })
 }
 
-function audit() {
-  const srcDir = path.join(process.cwd(), 'src')
-
-  if (!fs.existsSync(srcDir)) {
-    console.error('❌ No se encontró el directorio src/. Ejecuta desde la raíz del proyecto.')
-    process.exit(1)
-  }
-
-  const files = walk(srcDir)
-  files.forEach(scanFile)
-
-  const hasErrors = VIOLATIONS.errors.length > 0
-  const hasWarnings = VIOLATIONS.warnings.length > 0
-
-  console.log('\n🔍 DUSTY TOKEN AUDIT\n')
-  console.log(`Archivos escaneados: ${files.length}`)
-  console.log(`Errores:  ${VIOLATIONS.errors.length}`)
-  console.log(`Warnings: ${VIOLATIONS.warnings.length}\n`)
-
-  if (hasErrors) {
-    console.log('❌ ERRORES (deben corregirse antes del merge):\n')
-    VIOLATIONS.errors.forEach(v => {
-      console.log(`  📄 ${v.file}:${v.line}`)
-      console.log(`     Encontrado: ${v.value}`)
-      console.log(`     Problema:   ${v.message}`)
-      console.log(`     Solución:   ${v.suggest}\n`)
-    })
-  }
-
-  if (hasWarnings) {
-    console.log('⚠️  WARNINGS (revisar pero no bloquean CI):\n')
-    VIOLATIONS.warnings.forEach(v => {
-      console.log(`  📄 ${v.file}:${v.line}`)
-      console.log(`     Problema:   ${v.message}`)
-      console.log(`     Solución:   ${v.suggest}\n`)
-    })
-  }
-
-  if (!hasErrors && !hasWarnings) {
-    console.log('✅ Sin violaciones de tokens. El DS está limpio.\n')
-  } else if (!hasErrors) {
-    console.log('✅ Sin errores críticos. Revisa los warnings antes de hacer merge.\n')
-  }
-
-  process.exit(hasErrors ? 1 : 0)
+if (errores.length) {
+  console.log(`✖ ${errores.length} problema(s) de tokens:\n${errores.join('\n')}`)
+  if (ci) process.exit(1)
+} else {
+  console.log('✓ Tokens de Instrumento: 0 problemas.')
 }
-
-audit()

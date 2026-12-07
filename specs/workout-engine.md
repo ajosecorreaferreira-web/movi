@@ -1,0 +1,361 @@
+# workout-engine.md — Motor de entrenamiento de Movi
+
+**Versión:** 1.11
+**Fecha:** Agosto 2026 · **Cambios 1.11 (3 dic 2026, pedidos por `specs/app-core/spec.md` v0.4):** Movi es solo para personas adultas: fuera la franja `13_17`, el perfil «Adolescente» y `consentimientoParental`; M8 queda retirada. Después del parto tiene un solo nombre, `posparto` (grafía de la RAE): `semanasPosparto`, `altaMedicaPosparto` y la adaptación `'posparto'`. **Cambios 1.10 (2 dic 2026):** la voz cuenta las repeticiones al ritmo de la pose y el descanso llega solo; descansos con postura (de pie, manos en la cadera) y, en uno de cada dos, beber agua; cambio de ejercicio con cuenta atrás que arranca solo; cabeza en la prolongación del tronco; objetos a escala del mundo (asiento al 26 % de la altura de pie); cuello de 2 luces en todas las poses. Poses que faltan (para José): remo de pie de lado, plancha con rodillas apoyadas, descanso de pie y beber agua; hasta grabarlas, marcador provisional con «POSE PROVISIONAL». **Cambios 1.9 (30 nov 2026):** poses en formato 2 (`tools/poses/preprocesar.py`) y Figura de luces fluida (R21 de Instrumento). **Cambios 1.8 (29 nov 2026):** en pareja, la variante «a la silla» se dibuja en el fotograma al 55 % de la bajada; estiramiento provisional de pie con un brazo arriba. **Cambios 1.7 (26 nov 2026):** sentadilla con poses reales (lado_v2, frente_v3); series sin esperas en pareja. **Cambios 1.6 (26 nov 2026):** poses provisionales marcadas. **Cambios 1.5 (26 nov 2026):** la partitura se va de la interfaz y su tipo pasa a llamarse `Tramo` (con nombre): es lo que dibuja la onda de la sesión. El muñeco tiene tres modos de reproducción. **Cambios 1.4 (26 nov 2026):** `Bloque` de la partitura de la sesión (minutos, intensidad, principal) y `vistaPrincipal` en `Pose`. **Cambios 1.3 (26 nov 2026):** composición dinámica de sesiones, parámetros por respuesta, reglas de variedad, figura de luces (rotoscopia de puntos) y voz por frases. **Cambios 1.2 (24 nov 2026):** motor de planificación (perfil, biblioteca validada, reglas, plan semanal, Claude como entrenador) y límites de salud. **Cambios 1.1 (24 nov 2026):** en pareja y en grupo se entrena a la vez, nunca por turnos. Desaparece el rol alterno («uno trabaja, el otro cuenta»).
+**Origen:** Auditoría de las 30 pantallas de Paper + benchmark de mercado
+**Estado:** Propuesta aprobada para diseño; sustituye la arquitectura actual del flujo Categorías → Lista → Filtros → Detalle
+
+Entregables asociados:
+- Informe completo: https://claude.ai/code/artifact/a01d627a-71e1-4bb9-b8de-5549f8932b13
+- Canvas de pantallas: https://claude.ai/code/artifact/11253719-9297-4141-9a71-89c5c05a053d
+
+---
+
+## El principio
+
+**Un contenido, cinco audiencias.**
+
+La escalabilidad no viene de tener más categorías. Viene de que el mismo esqueleto de entrenamiento se exprese distinto según quién lo abra. Una madre a los 4 meses posparto y un atleta de Hyrox hacen *el mismo entrenamiento* con distinta demanda y distinta variante.
+
+**Movi no tiene un catálogo. Tiene un generador contextual.**
+El usuario no elige de una lista: la app propone uno y él lo ajusta. La lista existe como salida de emergencia, no como camino principal.
+
+De 6 pasos (nivel → categoría → lista → filtros → detalle → ejecución) a 3: **contexto → propuesta → ejecución**.
+
+---
+
+## Lo que se elimina
+
+| Se elimina | Por qué |
+|---|---|
+| Rejilla de 8 categorías como eje principal | Mezcla formato, capacidad, disciplina y entorno. No tiene sitio para caminar, silla ni movilidad — deja fuera a la usuaria principal |
+| «Nivel 2» numérico en sesiones y ejercicios | Tercera notación de nivel; el nivel de un ejercicio no significa nada |
+| Los 5 puntitos de las cards | Cuarta notación de nivel |
+| «Intensidad: Moderado» | Escala paralela redundante con demanda |
+| Panel de filtros de 5 facetas | 1.440 combinaciones para un catálogo de 4 entrenamientos |
+| Tabs de fase en el detalle | Duplican el acordeón de la misma pantalla |
+| Emoji como sistema de iconos | Rendering inconsistente en Android, sin etiqueta accesible, no escala con el texto |
+| El doble tap para fullscreen | Sin affordance, colisiona con el zoom del sistema |
+| La racha como métrica principal | Se rompe la primera noche mala; el día que se rompe es el día del abandono |
+
+---
+
+## Modelo de datos
+
+### Ejes de contenido — qué es el entrenamiento
+
+```ts
+type Entrenamiento = {
+  intencion: 'moverme' | 'fuerza' | 'resistencia' | 'movilidad' | 'tecnica'
+  modalidad: 'caminata' | 'carrera' | 'funcional' | 'hiit' | 'fuerza'
+            | 'yoga' | 'pilates' | 'natacion' | 'hibrido' | 'silla'
+  demanda: 1 | 2 | 3 | 4 | 5          // Activo · En marcha · En forma · Potencia · Élite
+  entorno: 'calle' | 'parque_barras' | 'parque_libre'
+         | 'gimnasio' | 'piscina' | 'casa' | 'silla'
+  formatoSocial: 'solo' | 'pareja' | 'grupo'
+  duracion: 10 | 20 | 30 | 45
+  adaptaciones: Adaptacion[]
+  fases: Fase[]
+}
+
+type Adaptacion =
+  | 'posparto' | 'movilidad_reducida' | 'rodilla' | 'espalda'
+  | 'embarazo' | 'con_carrito' | 'con_perro' | 'con_ninos'
+```
+
+**`intencion`** es el eje principal de navegación. Cinco valores, estables, entendibles por cualquiera.
+**`modalidad`** es etiqueta descriptiva, no carpeta. Aquí entran `caminata` y `silla`, que hoy no existen en ningún sitio.
+**`formatoSocial`** es eje de primera clase, no filtro: determina la *estructura* del entrenamiento.
+
+### Ejes de ejecución — cómo se hace
+
+```ts
+type Fase = {
+  tipo: 'calentamiento' | 'circuito' | 'finisher' | 'enfriamiento'
+  orden: number
+  vueltas: number
+  bloques: Bloque[]
+}
+
+type Movimiento = {
+  nombre: string
+  medida: { tipo: 'reps' | 'tiempo', valor: number, porLado?: boolean }
+
+  // Sustituye a «Nivel 1/2/3» por ejercicio
+  variantes: {
+    regresion: VarianteDetalle
+    estandar:  VarianteDetalle
+    progresion: VarianteDetalle
+  }
+
+  // Cuatro piezas de guía. Hoy solo existe el clip.
+  guia: {
+    clip: string          // vídeo corto en bucle
+    audio: string         // la línea que dice la voz
+    clave: string         // «rodilla detrás de la punta del pie»
+    errorTipico: string   // «la rodilla se va hacia dentro»
+  }
+
+  // Cómo se hace en pareja o en grupo. Sin este campo no hay ejercicios en pareja
+  enPareja?: 'a_la_vez' | 'cooperativo'
+  // a_la_vez:    todos hacen el mismo movimiento al mismo tiempo, cada uno con su variante
+  // cooperativo: el movimiento necesita a los dos (pasarse el balón, plancha chocando manos,
+  //              sentadilla espalda con espalda) o tiene un objetivo común (100 reps entre los dos)
+}
+```
+
+> **Regla dura:** en pareja y en grupo se entrena **a la vez**. Nadie espera, nadie mira y nadie cuenta mientras el otro trabaja: nada de turnos. Cada persona hace su variante (`regresion` · `estandar` · `progresion`) al mismo ritmo; así dos niveles distintos entrenan juntos.
+>
+> **Series sin esperas:** la voz marca el mismo ritmo a las dos. La primera que pulsa «SERIE HECHA» abre el descanso para las dos; la otra ve «UN MOMENTO» (+15 s) si lo necesita. Cada persona ajusta su variante con su nombre («A LA SILLA · LIBRE · CON PESO»), nunca «más fácil».
+>
+> Todo entrenamiento con `formatoSocial: 'pareja'` lleva al menos un bloque `cooperativo`, normalmente el finisher. Si no, no es un entrenamiento en pareja: son dos personas entrenando en paralelo.
+
+---
+
+## Navegación global
+
+Bottom nav de 4 destinos, 64 px + `safe-area-inset-bottom`.
+
+| Destino | Contiene | Estado |
+|---|---|---|
+| **Cerca** | Mapa y lista de sesiones | Ya existe, bien resuelto |
+| **Entrenar** | Propuesta de hoy · mis entrenamientos · explorar | Nuevo — el motor sale del formulario |
+| **Mi gente** | Personas, programas activos, quedadas | Nuevo — la tesis del producto, hecha destino |
+| **Yo** | Nivel, progreso, medallas, adaptaciones activas | Nuevo |
+
+`Crear sesión` **consume** el motor. No lo contiene.
+
+---
+
+## Modos de ejecución
+
+Cuatro modos, misma estructura de datos. El modo se elige por contexto, no por menú.
+
+| Modo | Cuándo | Cómo es |
+|---|---|---|
+| **Voz** | Exterior, por defecto | Número enorme, la voz cuenta y anuncia, haptic al cambiar. Se entrena con el móvil en el bolsillo |
+| **Tarjeta** | Móvil apoyado | Clip en bucle + reps + clave de ejecución + error típico + siguiente movimiento |
+| **Acompañado** | 2+ personas | A la vez: mismo ejercicio y mismo anillo de tiempo para todos, con la variante de cada persona a la vista («Tú · con banco», «Ana · sin banco»). La pista de ritmo es poder hablar mientras se entrena. Finisher cooperativo |
+| **Asistido** | Nivel Activo y mayores | Un movimiento por pantalla, título 32 px, instrucción 20 px, botón 68 px. Sin cronómetro, sin puntos, sin racha |
+
+El modo asistido no es accesibilidad: es un modo de producto.
+
+---
+
+## Adaptaciones por perfil
+
+Modificadores sobre el mismo contenido. Se activan desde «Yo» y persisten.
+
+- **Posparto (0–6 meses)** — bloquea impacto y abdominal directo, añade suelo pélvico, progresa por semanas desde el parto, permite pausar y reanudar sin romper nada.
+- **Con carrito · con perro · con niños** — filtra por entorno y añade movimientos que *usan* el carrito o el perro, en vez de tratarlos como obstáculo.
+- **Mayor · movilidad reducida** — variantes en silla o con apoyo, sin suelo, sin saltos, texto grande por defecto. Lenguaje sin juicio: «con apoyo», nunca «versión fácil».
+- **Élite · Hyrox · CrossFit** — entrada directa al «entrenamiento del día» de su nivel y zona, con registro de tiempos y cargas. No pasa por el catálogo.
+
+---
+
+## Gamificación
+
+Cambia el eje: de asistencia a **relación**.
+
+- Métrica principal: **personas con las que has entrenado** y **veces con la misma persona**
+- La celebración grande es «3ª vez con Ana» y «has traído a alguien nuevo», no «7 días»
+- «Racha» → **constancia flexible**: «3 de las últimas 4 semanas»
+- Todo el sistema de puntos, desactivable desde «Yo» sin perder funcionalidad
+
+**Base de evidencia:** las recompensas refuerzan la motivación intrínseca (*crowding-in*) cuando son voluntarias y satisfacen la necesidad de relación. Y un meta-análisis de *Nature Human Behaviour* (2026, n≈31.600) muestra que entrenar en grupo **no** supera a entrenar solo en actividad física (g=0,086, ns) — salvo en «true groups» con membresía estable, identidad compartida e interdependencia. La pertenencia es el mecanismo, no la co-presencia.
+
+---
+
+## Contenido del MVP
+
+**12 entrenamientos**, no 100.
+
+Matriz mínima: 3 niveles de demanda × 2 entornos × 2 duraciones. Cada uno con las 3 variantes por movimiento. **Al menos 4 con `formatoSocial: 'pareja'`.**
+
+Esto sirve a los cinco perfiles mejor que 100 entrenamientos sin variantes, y elimina la necesidad del panel de filtros por completo.
+
+---
+
+## Reglas para el equipo (y para los agentes)
+
+1. Ninguna pantalla nueva sin bottom nav, salvo las pushed (detalle, ejecución, celebración).
+2. Una sola notación de nivel: los 5 nombres. Nunca números, nunca puntos.
+3. Los ejercicios llevan variante, no nivel.
+4. Ningún icono es emoji. Lucide, `strokeWidth 1.5`, `currentColor`, con etiqueta.
+5. Ningún control de navegación se identifica solo por icono.
+6. Toda propuesta de IA lleva tres cosas: una razón en una línea, un botón «cambiar» que no rompe el flujo, y un «no me convence» que alimenta la siguiente.
+7. Todo elemento interactivo: mínimo 44×44.
+8. Nunca se pinta la barra de estado del sistema.
+
+---
+
+## Motor de planificación (v1.2)
+
+**Principio:** un plan de varias semanas que sabe quién eres, dónde entrenas y con quién. Decide un motor de reglas validado por profesionales; Claude explica, conversa y ajusta dentro de esas reglas.
+
+### Piezas
+
+1. **Perfil** — franja de edad, nivel, objetivo, horario, entorno, adaptaciones y cribado previo (PAR-Q+ o equivalente).
+2. **Biblioteca validada** — cada movimiento con sus 3 variantes, guía por voz, clave, error típico y contraindicaciones. La escriben o revisan un entrenador titulado y un fisioterapeuta.
+3. **Motor de reglas** — bloques de 3 o 4 semanas con una de descarga; progresión por variante, volumen y esfuerzo percibido; bloqueos por adaptación (p. ej. sin impacto en posparto temprano); referencia semanal de la OMS para adultos: al menos 150 min de actividad moderada.
+4. **Plan de la semana** — qué, cuándo, dónde y con quién.
+5. **Claude, el entrenador** — conversa, explica el porqué y propone cambios. Todo lo que propone pasa por el motor de reglas.
+6. **«¿Cómo fue?»** — tres toques al terminar: esfuerzo, molestias, ganas de repetir. Ajusta la semana siguiente.
+7. **Profesionales** — validan biblioteca y reglas, y son la salida cuando algo duele.
+
+```ts
+type PerfilEntreno = {
+  franjaEdad: '18_29' | '30_39' | '40_49' | '50_64' | '65_mas'
+  nivel: 1 | 2 | 3 | 4 | 5
+  objetivo: 'moverme' | 'fuerza' | 'resistencia' | 'movilidad' | 'volver_a_moverme'
+  disponibilidad: { dia: 'lun' | 'mar' | 'mie' | 'jue' | 'vie' | 'sab' | 'dom'; franja: 'temprano' | 'media_manana' | 'tarde' | 'noche' }[]
+  adaptaciones: Adaptacion[]
+  semanasPosparto?: number
+  altaMedicaPosparto?: boolean          // declarada por la persona
+  cribado: { fecha: string; resultado: 'apto' | 'consultar_medico' }
+  consentimientoSalud: boolean           // RGPD, datos de categoría especial
+}
+
+type Bloque = { semanas: 3 | 4; descarga: boolean; foco: Entrenamiento['intencion'] }
+
+type PlanSemana = {
+  semana: string                          // ISO
+  bloque: Bloque
+  sesiones: { dia: string; hora: string; lugar: string; con?: string; entrenamientoId: string; variante: 'regresion' | 'estandar' | 'progresion' }[]
+  minutosModerados: number
+}
+
+type ComoFue = {
+  esfuerzo: 'facil' | 'justo' | 'duro'
+  molestia: 'ninguna' | 'leve' | 'dolor'
+  repetiria: 'repetiria' | 'otra_persona' | 'no_era_lo_mio'
+}
+```
+
+### Reglas duras del motor
+
+- **M1 —** Claude nunca propone un movimiento que no esté en la biblioteca validada.
+- **M2 —** Todo plan o cambio pasa por el motor de reglas antes de mostrarse; lo que el motor rechaza no se enseña.
+- **M3 —** `molestia: 'dolor'` rebaja el plan y propone consultar. Dos veces seguidas: se para y recomienda un profesional.
+- **M4 —** Sin `cribado.resultado = 'apto'` no hay plan; `consultar_medico` solo ofrece caminar suave hasta que haya alta.
+- **M5 —** Posparto sin `altaMedicaPosparto` = solo caminar y movilidad; con alta, progresión por semanas desde el parto y suelo pélvico.
+- **M6 —** En el copy, «volver a moverse», nunca «rehabilitación» ni «tratamiento». Antes de usar esas palabras hay que consultar la normativa de producto sanitario (UE).
+- **M7 —** Datos de salud solo con `consentimientoSalud`, los mínimos, y nunca para publicidad.
+- **M8 —** *Retirada en v1.11: Movi es solo para personas adultas (`specs/app-core/spec.md`, 1.4).*
+
+### Orden de construcción
+
+1. Biblioteca de 40 movimientos con sus variantes, revisada por un profesional.
+2. Reglas para dos perfiles: posparto y quien empieza de cero.
+3. Plan semanal.
+4. Entrenador conversacional.
+
+### Modelos
+
+| Tarea | Modelo |
+|---|---|
+| Diseñar biblioteca, reglas y specs | Claude Opus 5.5 (Fable 5.2 para la revisión final de seguridad) |
+| Entrenador conversacional y plan semanal en la app | Claude Sonnet 5.5 |
+| Avisos, resúmenes del «¿cómo fue?», moderación | Claude Haiku 5.5 |
+
+El modelo no hace segura la app; el motor de reglas, sí.
+
+---
+
+## Composición dinámica (v1.3)
+
+**Principio:** el motor no elige de un catálogo; compone cada sesión con una plantilla y la rellena con movimientos de la biblioteca que cumplen las reglas. Cada respuesta del usuario cambia un parámetro y la sesión se recompone al momento.
+
+```ts
+type Hueco = { patron: 'empuje' | 'tiron' | 'pierna' | 'bisagra' | 'core' | 'cardio' | 'movilidad' | 'cooperativo'; medida: Movimiento['medida'] }
+
+type Plantilla = {
+  id: string
+  formatoSocial: 'solo' | 'pareja' | 'grupo'
+  fases: { tipo: Fase['tipo']; vueltas: number; huecos: Hueco[] }[]
+}
+
+type Parametros = {
+  nivel: 1 | 2 | 3 | 4 | 5
+  minutos: 10 | 15 | 20 | 25 | 30 | 45
+  punto: { equipamiento: string[] }          // PuntoMovi de specs/conexion
+  conQuien: 'solo' | 'pareja' | 'grupo'
+  vieneCon?: 'carrito' | 'perro' | 'ninos'
+  adaptaciones: Adaptacion[]
+  motivacion?: 'reirme' | 'superarme' | 'desconectar'
+  ultimoComoFue?: ComoFue
+  clima?: 'frio' | 'templado' | 'calor'
+}
+```
+
+| Respuesta o señal | Parámetro que mueve |
+|---|---|
+| Nivel | Variante, volumen y descansos |
+| Rueda de tiempo | Número de bloques y vueltas |
+| Punto Movi | Solo movimientos posibles con su equipamiento |
+| Con quién | Pareja: a la vez + reto cooperativo; grupo: estaciones |
+| Viene con | Carrito, perro o niños: movimientos que los usan; nada de suelo con bebé |
+| Semanas posparto y alta | Bloqueos y suelo pélvico |
+| Motivación | Tono de la voz y tipo de reto |
+| «¿Cómo fue?» | Sube o baja variante; cambia lo que molestó |
+| Repetir o saltar | Preferencias |
+| Clima | Calentamiento y descansos |
+
+### Tramos de la sesión
+
+Cada sesión se divide en tramos (calentar, el tramo principal, reto, estirar…). Es lo que dibuja `C · Onda` (R20 de Instrumento): la amplitud es la intensidad, el tramo principal va en naranja y durante el entreno el cabezal avanza por ellos. No confundir con `Bloque`, que es el bloque de 3 o 4 semanas de la planificación.
+
+```ts
+type Tramo = { nombre: string; minutos: number; intensidad: 1|2|3|4|5; principal: boolean }   // uno solo con principal: true
+```
+
+### Reglas de composición
+
+- **M9 —** No se repite el movimiento principal dos sesiones seguidas ni la misma sesión completa en 14 días.
+- **M10 —** Cada hueco de la plantilla tiene un patrón; solo lo rellenan movimientos de ese patrón.
+- **M11 —** Un cambio de parámetro recompone la sesión en menos de 300 ms y Claude lo explica en una línea.
+- **M12 —** Una sesión que gustó se puede repetir igual o «parecida, pero distinta» (mismos patrones, otros movimientos).
+
+### Cómo se enseña cada movimiento: figura de luces
+
+- Cada movimiento se guarda como **puntos del cuerpo** (33, en 3D, de MediaPipe Pose Landmarker) de una repetición en bucle: 3 s en los dinámicos (2 al bajar, 1 al subir) y 4 s en los isométricos.
+- La app lo dibuja como **figura de luces** sobre la pantalla OLED: frente o lado, espejo, velocidad, la articulación clave en naranja (como mucho 3 juntas: las que trabaja el ejercicio y las de su indicación, nunca las que solo hacen de contrapeso, como los hombros en la sentadilla), el error típico en el color de error y dos figuras a la vez en pareja.
+- Origen de los puntos, en este orden: material con licencia que permita extraer la pose (MuscleWiki o Gym Visual, si lo aceptan por escrito) y, si no, grabación propia (lista de rodaje). Ningún vídeo generado con IA.
+- **Poses reales:** la sentadilla usa `design/instrumento/poses/lado_v2.pose.json` (de lado, la vista principal) y `frente_v3.pose.json` (de frente), sacadas con `tools/poses/extraer_pose.py` (MediaPipe Pose Landmarker; el modelo `.task` no va al repo) y preparadas con `tools/poses/preprocesar.py` (las crudas, en `poses/crudas/`). Cada JSON trae 90 fotogramas a 30 fps, 33 puntos normalizados (cadera en el centro, 1 = un torso) y `fotogramaClave`. Se dibuja el costado cercano de lado y los dos de frente. En pareja, la variante «a la silla» usa el 55 % de la bajada con la silla en luces apagadas bajo la cadera; con movimiento reducido, los fotogramas 0 (arriba) y `fotogramaClave` (abajo).
+- **Poses provisionales:** remo, press, caminata, movilidad, estiramiento (de pie, un brazo arriba e inclinado a un lado) y el error típico de la sentadilla (rodillas hacia dentro) siguen dibujadas a mano en Paper hasta que salgan del rodaje (llevan «provisional» en el nombre de la capa).
+- La persona grabada no aparece: solo se guardan los puntos y el vídeo original se borra o se guarda en privado.
+- **Formato 2 de las poses (preproceso, `tools/poses/preprocesar.py`):**
+  1. Suavizado temporal gaussiano de x, y y z (sigma 1,6 fotogramas).
+  2. `ladoCercano` (0 izquierdo, 1 derecho) decidido UNA vez por pose con la media de z de los hombros, nunca por fotograma.
+  3. `piesFijos: true` en sentadilla, zancada estática y remo de pie: tobillo, talón y punta a su mediana.
+  4. Huesos rígidos con su longitud mediana; la pierna (muslo + tibia) mide el percentil 95 de la distancia cadera–tobillo, para que de pie quede recta. De lado, la rodilla por IK de dos huesos, del mismo lado que en la pose clave. Codo y muñeca desde el hombro, conservando la dirección. Tronco y cuello rígidos; `cabeza` trae el centro de la cabeza por fotograma.
+  5. Pies cortos: del tobillo hacia la punta, al 55 %, con 1 o 2 luces.
+  6. `huesos: [a, b, tramos]`: número fijo de luces por hueso (una cada 0,17 torsos), guardado en el JSON. 33 y 34 son el centro de los hombros y de las caderas.
+  Las provisionales se preparan al vuelo con lo mismo que cabe en un solo fotograma.
+- **Dibujo (C · Figura de luces):** interpolación Catmull-Rom entre fotogramas y `requestAnimationFrame` a la frecuencia de la pantalla; cada luz en una posición fija de su hueso; luces planas, sin brillo ni estela, todas del mismo radio; juntas y articulación clave, 1,45 veces. En miniaturas, menos luces por hueso, las mismas en todo el clip. Objetivo: 60 fps con dos figuras a la vez.
+- Se reproduce de tres maneras (R21 de Instrumento): `quieta` en la lista y en la tarjeta de plan (fotograma clave), `una_repeticion` al abrir la tarjeta de ejercicio (de la pose clave al final, del principio a la pose clave, y para ahí: frena sola; tocar la repite, cámara lenta a la mitad) y `bucle` durante el entreno, mientras dura la serie. La variante de Ana al 55 %, con el mismo sistema. Con movimiento reducido, siempre `quieta`.
+
+```ts
+type Pose = {
+  movimientoId: string
+  variante: 'regresion' | 'estandar' | 'progresion' | 'error_tipico'
+  vista: 'frente' | 'lado'
+  vistaPrincipal: 'frente' | 'lado'       // la que se enseña por defecto: sentadilla, zancada y remo, de lado; la de frente es para el error típico
+  fps: 30
+  duracionMs: 3000 | 4000
+  formato: 2
+  frames: [number, number, number][][]    // 33 puntos × (x, y, z) por fotograma, ya preprocesados
+  ladoCercano: 0 | 1                      // una vez por pose
+  piesFijos: boolean
+  huesos: [number, number, number][]      // [a, b, luces fijas]; 33 y 34, centros de hombros y caderas
+  cabeza: [number, number][]              // centro de la cabeza por fotograma
+  articulacionClave: number[]             // en naranja: 1 a 3 juntas, las que trabaja el ejercicio y las de su indicación; nunca las de contrapeso (R16 de Instrumento)
+  fotogramaClave: number                  // donde se queda quieto: abajo en los dinámicos
+}
+```
+
+### Voz
+
+- Una sola voz de Movi (ElevenLabs u otra con licencia comercial confirmada), generada por **frases cortas** que se guardan en la app: ejercicio, repeticiones, claves, ánimos y nombres.
+- Respaldo sin conexión: la voz del dispositivo (Web Speech API).
+- Sonido y vibración de Instrumento marcan el ritmo: clic por repetición, dos notas al cambiar de ejercicio, acorde al terminar.
