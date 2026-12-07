@@ -42,7 +42,7 @@ function useAncho(inicial: number) {
  * - plan: quieta, con la cabecera «EL ENTRENO» y los nombres de los tramos debajo.
  * - durante: en el módulo «LA SESIÓN», unos 34 px de alto; lo hecho en pista y la aguja en tinta.
  */
-export function Onda({ tramos, modo, inicio = '8:00', minuto = 0 }: { tramos: Tramo[]; modo: 'plan' | 'durante'; inicio?: string; minuto?: number }) {
+export function Onda({ tramos, modo, inicio = '8:00', minuto = 0, sinHora }: { tramos: Tramo[]; modo: 'plan' | 'durante'; inicio?: string; minuto?: number; sinHora?: boolean }) {
   const [caja, ancho] = useAncho(modo === 'plan' ? 390 : 318)
   const reducido = useMovimientoReducido()
   const total = duracionTotal(tramos)
@@ -94,7 +94,7 @@ export function Onda({ tramos, modo, inicio = '8:00', minuto = 0 }: { tramos: Tr
       <div className="onda-plan-cabecera">
         <span className="eti eti-10" style={{ color: 'var(--color-tiempo)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           <Play size={10} strokeWidth={1.5} fill="currentColor" aria-label="Empieza" />
-          {inicio}
+          {sinHora ? '0 MIN' : inicio}
         </span>
         {ip >= 0 && (
           <span className="eti eti-10" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -102,7 +102,7 @@ export function Onda({ tramos, modo, inicio = '8:00', minuto = 0 }: { tramos: Tr
             {tramos[ip].nombre.toUpperCase()} {tramos[ip].minutos} MIN
           </span>
         )}
-        <span className="eti eti-10 eti-3">FIN {hora(inicio, total)}</span>
+        <span className="eti eti-10 eti-3">FIN {sinHora ? `${total} MIN` : hora(inicio, total)}</span>
       </div>
       <div ref={caja}>
         <svg width={g.ancho} height={g.alto} viewBox={`0 0 ${g.ancho} ${g.alto}`} role="img" aria-label={`El entreno: ${tramos.map((t) => `${t.nombre} ${t.minutos} min`).join(', ')}`} style={{ display: 'block' }}>

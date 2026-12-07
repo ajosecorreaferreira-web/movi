@@ -143,6 +143,7 @@ function Audio() {
 /** 06 · Chat de quedada (con el aviso de teléfono, 07). */
 export function Chat() {
   const navegar = useNavigate()
+  const propuestaUsada = usePiloto((s) => s.propuestaUsada)
   const [mensajes, setMensajes] = useState<Mensaje[]>(INICIO)
   const [texto, setTexto] = useState('')
   const fin = useRef<HTMLDivElement>(null)
@@ -199,7 +200,8 @@ export function Chat() {
               {['Estoy aquí', '¡Nos vemos!'].map((r) => (
                 <Tecla key={r} onClick={() => mandar(r)}>{r}</Tecla>
               ))}
-              <Tecla onClick={() => navegar('/piloto/2/otro-dia')}>Otra cosa</Tecla>
+              {/* Una ronda por persona: tras usarla, la tecla desaparece (C13 de conexión). */}
+              {!propuestaUsada && <Tecla onClick={() => navegar('/piloto/2/otro-dia')}>Otra cosa</Tecla>}
             </div>
           )}
           <form className="chat-entrada" onSubmit={(e: FormEvent) => { e.preventDefault(); mandar(texto) }}>

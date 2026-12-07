@@ -4,7 +4,7 @@ import { Check, EyeOff, IdCard, Lock, MapPin, Sun, User, X } from 'lucide-react'
 import { FilaEjercicio, FiguraLuces, Led, Onda, Pantalla, POSES, suena, Tecla, useMovimientoReducido } from '@/ds'
 import { PROVEEDOR_IDENTIDAD, DIAS_BORRADO } from '@/lib/identidad'
 import { MARCA } from '@/lib/marca'
-import { usePiloto } from './estado'
+import { useNombre, usePiloto } from './estado'
 import { EJERCICIOS_PAREJA, ENTRENO_PAREJA } from './datos'
 import { calendario } from './calendario'
 import { AnilloEncendido, Cabecera, Etiqueta, Lugar, Movil, Texto, Titulo } from './ui'
@@ -77,21 +77,38 @@ export function Sitio() {
 
 function DosFiguras({ sinPlan }: { sinPlan: boolean }) {
   const pose = POSES.sentadilla_frente
+  const n = useNombre()
   return (
     <>
-      <div style={{ display: 'flex', gap: 10 }} role="img" aria-label="Ana y tú, de pie. Ana tiene la identidad comprobada.">
+      <div style={{ display: 'flex', gap: 10 }} role="img" aria-label={n('Ana y tú, de pie. Ana tiene la identidad comprobada.')}>
         <FiguraLuces pose={pose} fotograma={0} ancho={104} alto={150} suelo={false} sinClave />
         <FiguraLuces pose={pose} fotograma={0} ancho={104} alto={150} suelo={false} sinClave tenue />
       </div>
       <div style={{ display: 'flex', gap: 10 }}>
         <div className="por-que-columna">
-          <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-pantalla-texto)' }}><Led color="gente" tam={7} />ANA</span>
+          <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-pantalla-texto)' }}><Led color="gente" tam={7} />{n('ANA')}</span>
           <span className="sello-pantalla encendido"><Check size={10} strokeWidth={2.5} aria-hidden />HECHO</span>
         </div>
         <div className="por-que-columna">
           <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-pantalla-texto-3)' }}><span aria-hidden className="led-apagado-pantalla" />TÚ</span>
           <span className="sello-pantalla">{sinPlan ? 'CUANDO QUIERAS' : 'TE TOCA'}</span>
         </div>
+      </div>
+    </>
+  )
+}
+
+/** Quien organiza: solo tu figura, con «TE TOCA» (C2 de conexión). Nadie más sale en el dibujo. */
+function TuFigura() {
+  const pose = POSES.sentadilla_frente
+  return (
+    <>
+      <div role="img" aria-label="Tú, de pie. Te toca comprobar tu identidad.">
+        <FiguraLuces pose={pose} fotograma={0} ancho={104} alto={150} suelo={false} sinClave tenue />
+      </div>
+      <div className="por-que-columna">
+        <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--color-pantalla-texto-3)' }}><span aria-hidden className="led-apagado-pantalla" />TÚ · ORGANIZAS</span>
+        <span className="sello-pantalla">TE TOCA</span>
       </div>
     </>
   )
@@ -159,15 +176,21 @@ function Leyenda({ children, tiempo }: { children: ReactNode; tiempo?: boolean }
 
 type Paso = { dibujo: ReactNode; titulo: string; texto: string }
 
-function pasos(sinPlan: boolean): Paso[] {
+function pasos(sinPlan: boolean, organiza = false, n: (t: string) => string = (t) => t): Paso[] {
   return [
-    {
-      dibujo: <DosFiguras sinPlan={sinPlan} />,
-      titulo: sinPlan ? 'Ana ha comprobado su identidad' : 'Ana ya ha comprobado su identidad',
-      texto: sinPlan
-        ? 'Quien crea un plan a solas puede pedirla. Así sabes con quién quedas. Si algún día te la piden, te llevará 1 minuto.'
-        : 'Ana ha pedido quedar con personas con identidad comprobada. Así sabes con quién quedas, y Ana también. Ahora te toca a ti.',
-    },
+    organiza
+      ? {
+          dibujo: <TuFigura />,
+          titulo: 'Quien organiza, comprueba',
+          texto: 'Vas a quedar con gente que aún no conoces y respondes por el grupo. Se comprueba una vez y vale para todos tus planes. Apuntarse a un grupo no lo pide.',
+        }
+      : {
+          dibujo: <DosFiguras sinPlan={sinPlan} />,
+          titulo: n(sinPlan ? 'Ana ha comprobado su identidad' : 'Ana ya ha comprobado su identidad'),
+          texto: n(sinPlan
+            ? 'Quien crea un plan a solas puede pedirla. Así sabes con quién quedas. Si algún día te la piden, te llevará 1 minuto.'
+            : 'Ana ha pedido quedar con personas con identidad comprobada. Así sabes con quién quedas, y Ana también. Ahora te toca a ti.'),
+        },
     {
       dibujo: (
         <>
@@ -202,7 +225,7 @@ function pasos(sinPlan: boolean): Paso[] {
         </>
       ),
       titulo: 'Después, se borra',
-      texto: `El proveedor borra tu foto y tu DNI a los ${DIAS_BORRADO} días. ${MARCA} solo guarda «comprobado» y la fecha. Ana solo ve el sello. Puedes pedir que lo borremos cuando quieras.`,
+      texto: `El proveedor borra tu foto y tu DNI a los ${DIAS_BORRADO} días. ${MARCA} solo guarda «comprobado» y la fecha. Ana solo ve el sello. Puedes pedir que lo borremos cuando quieras.`.replace('Ana', n('Ana')),
     },
   ]
 }
@@ -227,7 +250,9 @@ export function PorQue() {
   const navegar = useNavigate()
   const [params] = useSearchParams()
   const sinPlan = params.has('sin-plan')
-  const lista = pasos(sinPlan)
+  // Quien organiza una quedada de grupo comprueba su identidad, una vez (C2 y R16 de conexión).
+  const n = useNombre()
+  const lista = pasos(sinPlan, params.has('organiza'), n)
   const [i, setI] = useState(0)
   const x0 = useRef<number | null>(null)
   const ir = (n: number) => {
@@ -350,7 +375,7 @@ export function Comprobando() {
 export function Comprobada() {
   const navegar = useNavigate()
   return (
-    <Movil cabecera={<Cabecera menu={false} titulo="" />} pie={<Tecla variante="principal" onClick={() => navegar('/piloto/1/plan-hecho')}>Continuar</Tecla>}>
+    <Movil cabecera={<Cabecera menu={false} titulo="" />} pie={<Tecla variante="principal" onClick={() => { const { trasComprobar, set } = usePiloto.getState(); set({ trasComprobar: null }); navegar(trasComprobar ?? '/piloto/1/plan-hecho') }}>Continuar</Tecla>}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center', marginBlock: 'auto' }}>
         <AnilloEncendido etiqueta="Identidad comprobada">
           <span className="eti eti-10 eti-3">IDENTIDAD</span>

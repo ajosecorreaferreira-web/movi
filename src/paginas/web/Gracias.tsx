@@ -100,7 +100,7 @@ export default function Gracias() {
         )}
 
         <hr className="web-raya" />
-        <h2 className="web-h3" style={{ fontSize: 'clamp(26px, 3vw, 32px)', fontWeight: 300 }}>¿Con quién te gustaría entrenar?</h2>
+        <h2 className="web-h3" style={{ fontSize: 'clamp(28px, 3vw, 32px)', fontWeight: 300 }}>¿Con quién te gustaría entrenar?</h2>
         <p className="web-p">Apúntate con alguien y os ponemos en el mismo plan.</p>
         <a className="tecla tecla-principal" href={whatsapp} target="_blank" rel="noopener noreferrer">
           <span className="tecla-texto"><Led color="gente" />INVITAR POR WHATSAPP</span>

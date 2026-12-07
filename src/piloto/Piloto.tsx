@@ -5,6 +5,7 @@ import { Tecla, useSonido } from '@/ds'
 import { MARCA } from '@/lib/marca'
 import { guardarPunto, leerPunto, usePiloto, CLAVE_PUNTO } from './estado'
 import { useDemo } from './demoEstado'
+import * as F0 from './Flujo0'
 import * as F1 from './Flujo1'
 import * as F2 from './Flujo2'
 import * as F3 from './Flujo3'
@@ -17,6 +18,14 @@ type Ruta = { ruta: string; nombre: string; el: ReactElement }
 
 /** Las pantallas de Paper «Piloto 1» a «Piloto 4», en el orden del flujo. */
 const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
+  {
+    titulo: '0 · Entrenar',
+    rutas: [
+      { ruta: '0/entrenar', nombre: 'Entrenar', el: <F0.Entrenar /> },
+      { ruta: '0/sesion/:id', nombre: 'Ficha de una sesión', el: <F0.FichaSesion /> },
+      { ruta: '0/explorar', nombre: 'Explorar ejercicios', el: <F0.Explorar /> },
+    ],
+  },
   {
     titulo: '1 · Primera interacción',
     rutas: [
@@ -93,6 +102,7 @@ const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
       { ruta: '4/hecho', nombre: 'Hecho', el: <F4.Hecho /> },
       { ruta: '4/si-mutuo', nombre: 'Sí mutuo', el: <F4.SiMutuo /> },
       { ruta: '4/sellos', nombre: 'Sellos en Yo', el: <F4.Sellos /> },
+      { ruta: '4/ficha', nombre: 'Yo › Tu ficha', el: <F4.Ficha /> },
       { ruta: '4/ajustes', nombre: 'Yo › Ajustes', el: <F4.Ajustes /> },
       { ruta: '4/organiza', nombre: 'Quien organiza', el: <F4.Organiza /> },
     ],
@@ -162,12 +172,13 @@ function PanelDemo() {
           </div>
           <span className="eti">SALTAR A</span>
           <div className="demo-rejilla">
+            <Tecla onClick={() => ir('0/entrenar')}>0 · Entrenar</Tecla>
             <Tecla onClick={() => ir('1/cerca')}>1 · Cerca</Tecla>
             <Tecla onClick={() => ir('1/sitio')}>Tu sitio guardado</Tecla>
             <Tecla onClick={() => ir('1/por-que?sin-plan')}>Por qué (sin plan)</Tecla>
             <Tecla onClick={() => ir('2/comprobada')}>2 · Identidad comprobada</Tecla>
             <Tecla onClick={() => ir('2/dia-antes')}>Día de la quedada</Tecla>
-            <Tecla onClick={() => ir('3/empezamos')}>3 · Entrenar</Tecla>
+            <Tecla onClick={() => ir('3/empezamos')}>3 · Entrenar con Ana</Tecla>
             <Tecla onClick={() => ir('3/descanso?agua')}>Descanso · agua</Tecla>
             <Tecla onClick={() => ir('3/lo-que-te-llevas')}>Lo que te llevas</Tecla>
             <Tecla onClick={() => ir(p.modo === 'grupo' ? '4/volverias' : '4/repetirias')}>4 · Después</Tecla>
@@ -197,9 +208,16 @@ function PanelDemo() {
             {interruptor(p.sinPlanes, 'Sin planes', () => p.set({ sinPlanes: !p.sinPlanes }))}
             {interruptor(sonido, 'Sonido', () => setSonido(!sonido))}
           </div>
+          <span className="eti">ENTRENAR</span>
+          <div className="demo-rejilla">
+            {interruptor(p.tienePlan, 'Tienes un plan', () => p.set({ tienePlan: !p.tienePlan }))}
+            {interruptor(p.cifrasEjemplo, 'Cifras de ejemplo', () => p.set({ cifrasEjemplo: !p.cifrasEjemplo }))}
+          </div>
           <span className="eti">PERFIL</span>
           <div className="demo-rejilla">
             {interruptor(p.posparto, 'Después del parto', () => p.set({ posparto: !p.posparto }))}
+            {interruptor(p.identidadComprobada, 'Identidad comprobada', () => p.set({ identidadComprobada: !p.identidadComprobada }))}
+            {interruptor(p.nivel !== null, 'Con cuenta', () => p.set({ nivel: p.nivel === null ? 'En forma' : null }))}
           </div>
           <details>
             <summary className="eti" style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' }}>TODAS LAS PANTALLAS</summary>
@@ -207,7 +225,7 @@ function PanelDemo() {
               <div key={f.titulo} style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 10 }}>
                 <span className="eti eti-10 eti-3">{f.titulo.toUpperCase()}</span>
                 <div className="demo-rejilla">
-                  {f.rutas.map((r) => <Tecla key={r.ruta} onClick={() => ir(r.ruta.replace(':paso', '1'))}>{r.nombre}</Tecla>)}
+                  {f.rutas.map((r) => <Tecla key={r.ruta} onClick={() => ir(r.ruta.replace(':paso', '1').replace(':id', 'fuerza-entera'))}>{r.nombre}</Tecla>)}
                 </div>
               </div>
             ))}
@@ -222,9 +240,16 @@ function PanelDemo() {
   )
 }
 
+/** Al llegar a «Plan hecho» o «Estás dentro», Entrenar enseña «LO PRÓXIMO» (sección 14 de app core). */
+const CON_PLAN = ['/piloto/1/plan-hecho', '/piloto/1/dentro']
+/** La comprobación de identidad: fuera de ella, se olvida adónde volver (C2, que quien organiza no deje rastro). */
+const COMPROBACION = /^\/piloto\/1\/(por-que|consentimiento|didit|comprobando|comprobada|dudas|en-persona)/
+
 function Recordar() {
   const { pathname } = useLocation()
   useEffect(() => {
+    if (CON_PLAN.includes(pathname)) usePiloto.getState().set({ tienePlan: true })
+    if (!COMPROBACION.test(pathname) && usePiloto.getState().trasComprobar) usePiloto.getState().set({ trasComprobar: null })
     guardarPunto(pathname)
     window.scrollTo(0, 0)
     document.title = `${MARCA} · Piloto`

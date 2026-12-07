@@ -15,8 +15,17 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json}'],
-        globIgnores: ['**/fotos/**'],
+        // C5 del piloto (v0.5): las fotos de public/fotos también sin conexión. Las de móvil (unos 1 MB en total) se
+        // guardan al instalar, con las de 1200 que usa la web; las de 2400, la primera vez que se ven.
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json}', 'fotos/*-{movil-900,640,1200}.webp'],
+        globIgnores: ['**/fotos/*-2400.webp'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/fotos/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'fotos', expiration: { maxEntries: 40 } },
+          },
+        ],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
