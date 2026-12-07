@@ -117,7 +117,7 @@ export function Cerca() {
   )
 }
 
-/** Saludo: fila a todo el ancho, play de 44 × 44, una línea fina y la duración en mono. */
+/** Saludo: fila a todo el ancho, play de 48 × 48 (alineado con la letra y las miniaturas, Instrumento v0.22), una línea fina y la duración en mono. */
 function Saludo({ etiqueta, segundos }: { etiqueta: string; segundos: number }) {
   const [t, setT] = useState<number | null>(null)
   useEffect(() => {
@@ -163,8 +163,8 @@ export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
         <Lock size={14} strokeWidth={1.5} aria-hidden /> El punto exacto lo ves al apuntarte
       </span>
       <div className="modulo quien-va">
-        <div className="modulo-fila" style={{ alignItems: 'flex-start', gap: 14 }}>
-          <span className="inicial" style={{ width: 40, height: 40, fontSize: 14 }}>{pareja ? 'A' : 'L'}</span>
+        <div className="modulo-fila" style={{ alignItems: 'flex-start', gap: 12 }}>
+          <span className="inicial inicial-fila">{pareja ? 'A' : 'L'}</span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {pareja ? (
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -175,7 +175,7 @@ export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
               <span className="eti" style={{ minHeight: 24, display: 'flex', alignItems: 'center' }}>{n('LUCÍA ORGANIZA')}</span>
             )}
             <span style={{ fontSize: 16 }}>{pareja ? 'Alondra charlatana · café después' : 'Alondra charlatana · 31 sesiones'}</span>
-            <span className="eti eti-10 eti-3" style={{ letterSpacing: '0.02em' }}>{pareja ? '12 SESIONES · 4 REPITEN · PUNTUAL ×5' : '3 DE 6 · ACTIVO'}</span>
+            <span className="eti eti-10 eti-3 cifras-fila">{(pareja ? ['12 SESIONES', '4 REPITEN', 'PUNTUAL ×5'] : ['3 DE 6', 'ACTIVO']).map((d) => <span key={d}>{d}</span>)}</span>
           </div>
         </div>
         <Saludo etiqueta={pareja ? 'SU SALUDO' : n('SALUDO DE LUCÍA')} segundos={pareja ? 14 : 11} />

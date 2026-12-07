@@ -15,7 +15,7 @@ La marca vive en una sola constante: `MARCA` en `src/lib/marca.ts` (hoy «Movi»
 
 | Pieza | Spec |
 |---|---|
-| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.21) |
+| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.22) |
 | Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.17) |
 | Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.11) |
 | Web de la lista de espera | `specs/web-lista/spec.md` |

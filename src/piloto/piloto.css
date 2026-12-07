@@ -17,7 +17,7 @@
 
   .modulo { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
   .modulo-fila { display: flex; align-items: center; gap: 10px; }
-  .quien-va { padding: 16px; gap: 14px; }
+  .quien-va { padding: 14px; gap: 14px; }
   /* Chat: atrás · inicial · «Ana» + sello y, debajo, la quedada en mono; LLAMAR con su etiqueta; la quedada, en franja fija. */
   .chat-cabecera { gap: 4px; padding-inline: 4px; justify-content: flex-start; }
   .chat-quien { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -68,7 +68,7 @@
   /* Saludo: fila a todo el ancho, play de 44 × 44, una línea fina y la duración en mono (revisión del 2 dic). */
   .saludo-fila { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0 0; border: 0; border-top: 1px solid var(--color-linea); background: none; cursor: pointer; text-align: left; color: var(--color-tinta); }
   .saludo-fila:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
-  .saludo-fila .play { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--color-aluminio); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); box-shadow: var(--sombra-tecla); }
+  .saludo-fila .play { width: 48px; height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--color-aluminio); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); box-shadow: var(--sombra-tecla); }
   .saludo-fila .linea { flex: 1; height: 1px; background: var(--color-tinta); position: relative; }
   .saludo-fila .linea > span { position: absolute; left: 0; top: -1px; height: 3px; background: var(--color-gente); }
   .tecla-texto-cabecera { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; cursor: pointer; color: var(--color-tinta-2); border-radius: var(--radio-tecla); }
@@ -174,4 +174,8 @@
   .fila-ficha { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin-bottom: 16px; padding: 0 14px; color: var(--color-tinta); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); cursor: pointer; }
   .fila-ficha:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
   .tecla-ficha { width: auto; height: 44px; padding: 0 12px; gap: 6px; font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.06em; }
+  /* Cifras de una persona: cada dato entero; el separador va delante del dato, nunca al empezar línea. */
+  .cifras-fila { display: flex; flex-wrap: wrap; column-gap: 0; }
+  .cifras-fila > span { white-space: nowrap; }
+  .cifras-fila > span + span::before { content: ' · '; white-space: pre; }
 }

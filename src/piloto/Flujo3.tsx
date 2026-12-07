@@ -358,7 +358,7 @@ export function Variante() {
       <span className="eti">TÚ</span>
       <Interruptor etiqueta="Tu variante" opciones={['A LA SILLA', 'LIBRE', 'CON PESO']} valor={variante} onCambio={(v) => set({ variante: v })} />
       <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span className="inicial" style={{ width: 28, height: 28 }}>A</span><span className="eti">ANA · A LA SILLA</span></span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}><span className="inicial inicial-fila">A</span><span className="eti">ANA · A LA SILLA</span></span>
         <span className="eti eti-10 eti-3">LA ELIGE ANA</span>
       </div>
     </Movil>

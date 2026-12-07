@@ -172,12 +172,14 @@
   .tarjeta-plan.fuera .inicial { background: var(--color-pista); }
 
   /* ── Tarjeta de ejercicio ── */
-  .fila-ejercicio { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px; text-align: left; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); cursor: pointer; }
+  .fila-ejercicio { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 10px 14px; text-align: left; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); cursor: pointer; }
   .fila-ejercicio:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
-  .miniatura { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radio-tecla); background: var(--color-pantalla); display: flex; align-items: center; justify-content: center; }
+  /* Fila de lista (v0.22): miniatura, letra de la persona y play del saludo, todos de 48 × 48 y radio 6. */
+  .miniatura { width: 48px; height: 48px; overflow: clip; flex-shrink: 0; border-radius: var(--radio-tecla); background: var(--color-pantalla); display: flex; align-items: center; justify-content: center; }
   .fila-ejercicio .nombre { font-family: var(--font-display); font-size: 16px; line-height: 20px; color: var(--color-tinta); }
-  .persona-variante { display: flex; gap: 10px; align-items: flex-start; }
-  .persona-variante .inicial { width: 28px; height: 28px; font-size: 10.5px; }
+  .persona-variante { display: flex; gap: 12px; align-items: flex-start; }
+  /* La letra de la persona en una fila de lista (v0.22): la misma columna de 48 que la miniatura y el play. */
+  .inicial-fila { width: 48px; height: 48px; font-size: 13px; }
 
   /* ── Anillo ── */
   .anillo { position: relative; display: inline-flex; align-items: center; justify-content: center; }
@@ -196,7 +198,6 @@
 
   /* ── Reputación ── */
   .reputacion { display: flex; flex-direction: column; gap: 14px; padding: 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
-  .reputacion .inicial { width: 40px; height: 40px; font-size: 14px; }
   .reputacion .nombre { font-family: var(--font-display); font-size: 20px; line-height: 23px; letter-spacing: -0.01em; }
   .reputacion .cifras { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--color-linea); border-bottom: 1px solid var(--color-linea); }
   .reputacion .cifras > div { flex: 1 1 0; display: flex; flex-direction: column; gap: 4px; }

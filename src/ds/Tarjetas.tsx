@@ -4,7 +4,7 @@ import { FiguraLuces } from './FiguraLuces'
 import { Led, Tecla } from './Tecla'
 import { Interruptor } from './Interruptor'
 import type { Pose } from './figura'
-import { encuadrar, encuadrarTarjeta } from './figura'
+import { encuadrarTarjeta } from './figura'
 import { suena } from './sonido'
 
 export type PlanResumen = {
@@ -65,13 +65,19 @@ export function TarjetaPlan({ plan, onAbrir, animada }: { plan: PlanResumen; onA
 
 export type Variante = { quien: string; inicial: string; nombre: string; consigna: string }
 
-/** C · Tarjeta de ejercicio · cerrada: fila con el muñeco en miniatura quieto, nombre, dosis y chevron. */
+/** Lado de la miniatura de una fila de lista (Instrumento v0.22): 48 × 48, como la letra de la persona y el play. */
+export const MINIATURA = 48
+
+/**
+ * C · Tarjeta de ejercicio · cerrada: fila de lista con el muñeco en miniatura quieto, nombre, dosis y chevron.
+ * Miniatura de 48 × 48 con margen; el muñeco con el mismo encuadre que la Tarjeta de plan (márgen a escala: 10 de 120).
+ */
 export function FilaEjercicio({ nombre, dosis, pose, onAbrir }: { nombre: string; dosis: string; pose: Pose; onAbrir?: () => void }) {
-  const e = encuadrar(pose, 38, 38, 0.06)
+  const e = encuadrarTarjeta(pose, MINIATURA, MINIATURA, (10 * MINIATURA) / 120)
   return (
     <button type="button" className="fila-ejercicio" onClick={() => { suena.tecla(); onAbrir?.() }}>
       <span className="miniatura">
-        <FiguraLuces pose={pose} ancho={38} alto={38} encuadre={e} paso={3} radio={0.95} suelo={false} etiqueta={nombre} />
+        <FiguraLuces pose={pose} ancho={MINIATURA} alto={MINIATURA} encuadre={e} paso={3} radio={0.95} etiqueta={nombre} />
       </span>
       <span style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
         <span className="nombre">{nombre}</span>
@@ -133,7 +139,7 @@ export function TarjetaEjercicio({ poses, consigna, variantes, ritmo = 3 }: { po
       />
       {variantes.map((v) => (
         <div key={v.quien} className="persona-variante">
-          <span className="inicial">{v.inicial}</span>
+          <span className="inicial inicial-fila">{v.inicial}</span>
           <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <span className="eti eti-10">{v.quien.toUpperCase()} · {v.nombre.toUpperCase()}</span>
             <span className="texto" style={{ fontSize: 15 }}>{v.consigna}</span>

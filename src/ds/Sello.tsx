@@ -75,7 +75,7 @@ export function Reputacion({ datos }: { datos: DatosReputacion }) {
   return (
     <div className="reputacion">
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <span className="inicial">{datos.nombre[0]}</span>
+        <span className="inicial inicial-fila">{datos.nombre[0]}</span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           <span className="nombre">{datos.nombre}</span>
           {datos.identidadComprobada && <SelloComprobada />}
