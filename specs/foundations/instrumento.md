@@ -9,7 +9,7 @@
 **Cambios 0.17 (revisión de José, 2 dic):** la onda, siempre sobre aluminio y de borde a borde, también en el detalle del plan; nueva variante «media», a probar junto a la completa. Selector de cuándo con la semana fija (L a D, letra y número, días pasados apagados, hoy con punto naranja, flecha a la semana siguiente). LED de tecla a 10 px del borde como mínimo. Tarjetas de plan de la misma altura, título en 2 líneas como máximo y solo cinco datos. Figura de luces: cuello de 2 puntos, nunca naranja; un solo muñeco por pantalla con el interruptor «LADO · FRENTE» y la vista inicial en el JSON de la pose (`vistaPrincipal`).
 **Cambios 0.16:** Figura de luces fluida (R21): poses en formato 2, interpolación y luces fijas por hueso; luces planas, sin brillo ni estela; juntas a 1,45; pies cortos; pierna recta de pie. En naranja, como mucho 3 juntas (R16); sentadilla de lado, cadera y rodilla. La onda del entreno, sobre aluminio.
 **Cambios 0.15:** «IDENTIDAD COMPROBADA» sustituye a «FOTO VERIFICADA» (conexión 0.11).
-**Estado:** aprobada (dirección elegida por José)
+**Estado:** aprobada (José, 7 dic; dirección elegida por José)
 **Cambios 0.14:** el Interruptor marca la variante elegida como tecla enclavada (aluminio pulsado y LED naranja, R19), nunca en tinta; Figura de luces en pareja y con movimiento reducido con poses reales (el error típico sigue provisional); la reputación no presupone género («Foto verificada», «Acaba de llegar»).
 **Cambios 0.13:** foco sobre pantalla en luz de pantalla (R25); el Interruptor lleva los nombres de las variantes, nunca «más fácil».
 **Cambios 0.12:** regla general de foco (R25): borde o anillo de 2 px en tinta en todo el sistema; Rueda, Tecla, Interruptor y Campo alineados.
@@ -203,9 +203,9 @@ Los títulos y el texto se escriben como en español: mayúscula inicial, el res
 - [ ] **C1 —** Paper tiene una página **DS · Instrumento** con un frame `F · Tokens`, uno `F · Tipografía` y un frame por componente de la tabla (Rueda, Anillo, Pantalla, Tecla, Interruptor, Nivel, Secuenciador, Perfil, Etiqueta, Persona, Campo, Mapa, Pestañas, Grabadora, Selector de cuándo, Tecla de selección, Tarjeta de plan, Punto Movi, Figura de luces, Tarjeta de ejercicio, Tarjeta perforada, Sello, Sello comprobada, Reputación, Chat, Navegación, Onda y Señal de encuentro: 28 componentes), con todos sus estados.
 - [ ] **C2 —** Los valores de Paper coinciden exactamente con los tokens de esta spec. Ningún color, radio o tamaño inventado.
 - [ ] **C3 —** Cada flujo tiene su propia página en Paper, con frames `AppM · <flujo> · <pantalla>` de 390 × 844 ordenados en el orden del flujo y los estados debajo.
-- [ ] **C4 —** Ninguna pantalla tiene más de una tecla negra ni más de una pantalla OLED.
-- [ ] **C4b —** Ninguna pantalla de entreno en pareja o en grupo reparte papeles («trabajas», «cuenta», «cambiáis»).
-- [ ] **C5 —** Ningún texto naranja sobre aluminio.
+- [x] **C4 —** Ninguna pantalla tiene más de una tecla negra ni más de una pantalla OLED.
+- [x] **C4b —** Ninguna pantalla de entreno en pareja o en grupo reparte papeles («trabajas», «cuenta», «cambiáis»).
+- [x] **C5 —** Ningún texto naranja sobre aluminio.
 - [ ] **C6 —** Todo elemento interactivo mide al menos 44 × 44.
 - [ ] **C7 —** Las páginas antiguas de Paper («Movi» y «Descartados») no se han tocado.
 

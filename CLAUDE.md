@@ -21,7 +21,7 @@ La marca vive en una sola constante: `MARCA` en `src/lib/marca.ts` (hoy «Movi»
 | Web de la lista de espera | `specs/web-lista/spec.md` |
 | Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.4) |
 | Producto | `specs/foundations/producto.md` |
-| App core · v0.4 | `specs/app-core/spec.md` (v0.4) |
+| App core · v0.5 | `specs/app-core/spec.md` (v0.5) |
 
 Diseño en Paper: «DS · Instrumento» y «Piloto 1» a «Piloto 4». Las páginas «Movi» y «Descartados» no se tocan nunca.
 

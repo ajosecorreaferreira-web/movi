@@ -26,7 +26,7 @@
 - Chat ligado a la quedada, al estilo Wallapop.
 - Valoraciones sin estrellas: privadas, sellos positivos y aviso aparte.
 
-**Estado:** borrador (pendiente de aprobar)
+**Estado:** aprobada (José, 7 dic)
 **Origen:** análisis «Dónde estamos y qué falta», «Confianza, densidad y motor de entrenamiento» y «Ajustes a la spec de conexión» (claude.ai, 24–26 nov 2026).
 
 ---
@@ -341,19 +341,19 @@ type Aviso = {
 
 ## Criterios de aceptación
 
-- [ ] **C1 —** Se puede llegar a «Cerca» y ver sesiones sin crear cuenta.
+- [x] **C1 —** Se puede llegar a «Cerca» y ver sesiones sin crear cuenta.
 - [ ] **C2 —** «Me apunto» lleva a un registro de menos de 60 segundos: cuenta con un toque, nivel y, si el plan la pide, la comprobación. Ninguna pantalla pide el teléfono. Apuntarse a un grupo, a una clase o a una instalación municipal no comprueba la identidad ni pide el DNI; solo quien organiza una quedada de grupo de hasta 6 la comprueba, una vez (R16).
 - [ ] **C3 —** Después de cada sesión hay como mucho una pregunta de la ficha; la ficha completa también se puede hacer desde «Yo».
-- [ ] **C4 —** La propuesta de primera vez muestra el saludo, el formato, el nombre y el tipo del punto Movi con los minutos andando, la hora y la ficha del entreno. El punto exacto y su foto aparecen al apuntarte, en «Estás dentro».
+- [x] **C4 —** La propuesta de primera vez muestra el saludo, el formato, el nombre y el tipo del punto Movi con los minutos andando, la hora y la ficha del entreno. El punto exacto y su foto aparecen al apuntarte, en «Estás dentro».
 - [ ] **C5 —** No existe ningún camino que proponga una primera vez de noche o fuera de un lugar seguro, ni que deje entrar sin comprobar en un plan que pide identidad comprobada.
 - [ ] **C13 —** «Proponer otra cosa» solo existe en pareja, una ronda por persona, y nunca dice «rechazado».
-- [ ] **C14 —** «Plan hecho» llega después de «Identidad comprobada» o directo, y su anillo no se mueve más de 5 s.
-- [ ] **C6 —** El chat tiene tarjeta de quedada, respuestas rápidas y audio opcional, y no existe antes de aceptar.
-- [ ] **C7 —** Después de entrenar: tres respuestas privadas (la única pantalla obligatoria), la compatibilidad opcional con cinco teclas y los sellos, en menos de 20 s. Nunca se revela nada de la otra persona; el chat no se archiva por las respuestas.
-- [ ] **C12 —** En grupo, «¿Volverías a este plan?» y «¿Con quién repetirías?»; quien organiza solo ve un total.
+- [x] **C14 —** «Plan hecho» llega después de «Identidad comprobada» o directo, y su anillo no se mueve más de 5 s.
+- [x] **C6 —** El chat tiene tarjeta de quedada, respuestas rápidas y audio opcional, y no existe antes de aceptar.
+- [x] **C7 —** Después de entrenar: tres respuestas privadas (la única pantalla obligatoria), la compatibilidad opcional con cinco teclas y los sellos, en menos de 20 s. Nunca se revela nada de la otra persona; el chat no se archiva por las respuestas.
+- [x] **C12 —** En grupo, «¿Volverías a este plan?» y «¿Con quién repetirías?»; quien organiza solo ve un total.
 - [ ] **C8 —** En los planes se ven el nombre de pila y el nivel (R15, R16). El perfil público es el bloque de reputación y solo muestra el sello de identidad comprobada, sesiones, personas que repiten y sellos.
 - [ ] **C9 —** La tarjeta perforada del bono muestra a las dos personas, las 5 sesiones y el QR.
-- [ ] **C10 —** Desde que se abre la app hasta apuntarse a un plan hay menos de 2 minutos y como mucho 4 pantallas con decisiones.
+- [x] **C10 —** Desde que se abre la app hasta apuntarse a un plan hay menos de 2 minutos y como mucho 4 pantallas con decisiones.
 - [ ] **C11 —** Se mide el tiempo hasta la primera inscripción y el porcentaje de quienes se apuntan a algo en su primera visita.
 
 ### Nota técnica: borrado en Didit

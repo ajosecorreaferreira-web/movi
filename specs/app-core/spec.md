@@ -1,11 +1,12 @@
 # app-core/spec.md — De la demo a la app con gente de verdad
 
-**Versión:** 0.4
+**Versión:** 0.5
 **Fecha:** 2026-12-03
+**Cambios 0.5 (decisiones de José antes de pintar la seguridad, 3 dic):** S4 protege quién avisó, no que hubo un aviso (la DSA pide explicar la medida); texto de la pausa preventiva (11.7). Bloqueos va en Yo, junto a Ajustes (9). Sin navegación en los pasos que se cierran con la X (N1). «Guardamos el chat…» solo si hay chat (1.2).
 **Cambios 0.4 (José, 3 dic):** la navegación de abajo no desaparece al tocar ENTRENAR: solo se esconde dentro de una sesión en marcha (N1). La pestaña Entrenar deja de llevar directo a la sesión con Ana y pasa a ser un sitio propio: lo próximo, «¿Cómo estás hoy?» y pocas estanterías de sesiones (sección 14). El mapa de Cerca entra ya en el piloto, como mapa de Instrumento dibujado de Las Rozas, sin proveedor de teselas (sección 5; D4 cambia).
 **Cambios 0.3 (contraste con las demás specs, 3 dic):** se resuelven los choques que encontró Claude Code. Bloquear ya no archiva el chat de la otra persona al momento (R18 de conexión). Solo personas adultas (cambia el motor y producto). El mapa sigue la fila Mapa de Instrumento. «Así te ven» encaja con C8 de conexión. Si quien organiza no llega, cuenta como plantón suyo (R28 de conexión). Los tipos usan los nombres que ya existen en las specs y en el código (sección 2.1). Pide cambios en conexión, producto y el motor (Trazabilidad).
 **Cambios 0.2:** menos barrera para quien organiza. Cualquiera con identidad comprobada puede organizar planes de grupo de hasta 6 personas en puntos Movi; el alta del equipo solo hace falta para clases guiadas y grupos de más de 6. Se añade R0: la seguridad no puede ser una barrera de entrada.
-**Estado:** borrador (pendiente de aprobar)
+**Estado:** aprobada (José, 7 dic)
 **Origen:** «Recorrido de Movi» (30 nov 2026), con sus 10 huecos para la app real, y la revisión de José de los cuatro flujos (2 dic 2026). Escrita en Cowork.
 
 ---
@@ -16,7 +17,7 @@ El piloto enseña cómo se siente Movi. La app core lo hace funcionar con person
 
 Lo que ya está en `specs/conexion/spec.md`, `specs/foundations/producto.md` y `specs/workout-engine.md` no se repite aquí: esta spec dice **qué hace falta por debajo** y **las pantallas que faltan**.
 
-**N1 — La navegación de abajo** (CERCA · ENTRENAR · MI GENTE · YO) está en todas las pantallas de primer nivel y en sus detalles. Solo se esconde dentro de una sesión en marcha, de «¿Empezamos?» a «Lo que te llevas», para no tocarla sin querer. Ahí, la salida es «PAUSA › TERMINAR ANTES», y al salir vuelve la navegación. Ninguna pestaña lleva directo a una sesión en marcha.
+**N1 — La navegación de abajo** (CERCA · ENTRENAR · MI GENTE · YO) está en todas las pantallas de primer nivel y en sus detalles. Solo se esconde dentro de una sesión en marcha, de «¿Empezamos?» a «Lo que te llevas», para no tocarla sin querer. Ahí, la salida es «PAUSA › TERMINAR ANTES», y al salir vuelve la navegación. Tampoco hay navegación en los pasos que se cierran con la X (el registro, la comprobación de identidad, Bloquear y Algo no fue bien), v0.5. Ninguna pestaña lleva directo a una sesión en marcha.
 
 ---
 
@@ -53,7 +54,7 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 - Tres líneas: «Dejáis de veros en Movi.» / «Ana no lo sabrá.» / «Lo puedes deshacer en Yo › Bloqueos.»
 - Interruptor «AVISAR TAMBIÉN AL EQUIPO» (apagado). Si se enciende, abre «Algo no fue bien» con Ana ya puesta.
 - Teclas: «BLOQUEAR» (tinta) y «AHORA NO».
-- Después: «Hecho. Ya no os veréis.» y vuelta a donde estaba.
+- Después: «Hecho. Ya no os veréis.» y vuelta a donde estaba; si era el chat con Ana, que ya no existe para quien bloquea, a Mi gente.
 
 **Qué pasa por dentro:**
 - Ninguna de las dos personas ve a la otra en Cerca, en el mapa, en planes ni en Mi gente.
@@ -79,7 +80,7 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 
 («No vino» no está aquí: el plantón se registra solo, R28 de conexión.)
 
-**Paso 2 · Cuéntanos (opcional).** Es el único campo de texto libre de la app fuera del chat, y es una excepción a la R25 de conexión: en un aviso hace falta poder explicarse. Hasta 1.000 caracteres. Debajo: «Guardamos el chat de esta quedada para revisarlo. Nadie más lo ve.»
+**Paso 2 · Cuéntanos (opcional).** Es el único campo de texto libre de la app fuera del chat, y es una excepción a la R25 de conexión: en un aviso hace falta poder explicarse. Hasta 1.000 caracteres. Debajo, solo si hay un chat de esa quedada: «Guardamos el chat de esta quedada para revisarlo. Nadie más lo ve.» Si no lo hay, esa línea no sale (v0.5).
 
 **Paso 3 · ¿Bloquear también?** Interruptor encendido por defecto.
 
@@ -114,7 +115,7 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 - [ ] **S1 —** En cualquier pantalla con otra persona, el menú «···» está siempre visible, a un toque (R7 de conexión), y «Bloquear» y «Algo no fue bien» son sus dos primeras opciones.
 - [ ] **S2 —** «LLAMAR AL 112» está en la primera pantalla de «Algo no fue bien» y funciona sin red de datos.
 - [ ] **S3 —** Un aviso urgente pausa la cuenta denunciada en menos de 1 minuto y avisa al móvil del equipo.
-- [ ] **S4 —** Ninguna pantalla ni aviso deja deducir a nadie que le han bloqueado o denunciado.
+- [ ] **S4 —** Ninguna pantalla ni aviso deja deducir a nadie que le han bloqueado, ni quién le ha denunciado. Quien queda en pausa sabe que hay un aviso, porque la DSA pide explicar cada medida, pero nunca de quién (v0.5).
 - [ ] **S5 —** Cada decisión del equipo queda registrada y la persona afectada recibe el motivo y cómo pedir revisión.
 - [ ] **S6 —** El piloto no abre hasta que S1 a S5 pasan con un ensayo de punta a punta (José avisa desde una cuenta y lo revisa desde el panel).
 
@@ -279,7 +280,8 @@ El flujo 2 cubre la pareja. En grupo cambia esto:
 - **Tu saludo**, **tu ficha** y **tu nivel**, editables.
 - **Identidad:** el estado y «Borrar el sello».
 - **Ajustes:** sonido y vibración (guardado en este móvil); avisos (al móvil, por correo, o los dos); con quién quedar en pareja (R2 de conexión); «Después del parto» (`posparto`: activa su lectura en «Lo que te llevas», R37 de conexión); puntos y logros (R9 de producto).
-- **Privacidad:** «Pausar mi perfil» (no sales en Cerca ni te proponen a nadie; tus planes siguen), «Bloqueos» (lista y desbloquear), «Descargar mis datos» (un archivo por correo en 48 h).
+- **Bloqueos:** en la cabecera de Yo, junto a «AJUSTES» (v0.5): la lista y «DESBLOQUEAR».
+- **Privacidad:** «Pausar mi perfil» (no sales en Cerca ni te proponen a nadie; tus planes siguen) y «Descargar mis datos» (un archivo por correo en 48 h).
 - **Borrar mi cuenta:** dos pasos. «¿Borrar tu cuenta?» con lo que pasa: «Se borra tu perfil, tus planes, tus chats y tus sellos. Lo hacemos en 30 días; si entras antes, la recuperas.» Teclas «BORRAR» (tinta) y «AHORA NO». Los datos de avisos de seguridad se conservan el tiempo legal (1.3).
 - **Ayuda:** preguntas frecuentes, «Algo no fue bien» y «No estoy de acuerdo con una decisión».
 
@@ -322,7 +324,7 @@ El flujo 2 cubre la pareja. En grupo cambia esto:
 4. **Sin planes:** nunca vacío (R24 de conexión): «PROPONER UN PLAN» en un punto Movi, las sesiones municipales gratis y «Probar ahora · 5 min».
 5. **Ubicación denegada:** elegir barrio, sin volver a preguntar.
 6. **No hemos podido comprobarlo (Didit):** «No hemos podido comprobar tu identidad. Pasa a veces con la luz o los reflejos.» Teclas: «PROBAR OTRA VEZ» y «EN PERSONA». Sin culpa y sin contar el motivo técnico.
-7. **Cuenta en pausa o suspendida:** una sola pantalla con el motivo, la medida, hasta cuándo y «NO ESTOY DE ACUERDO» (1.3).
+7. **Cuenta en pausa o suspendida:** una sola pantalla con el motivo, la medida, hasta cuándo y «NO ESTOY DE ACUERDO» (1.3). En la pausa preventiva, antes de la decisión: «Tu cuenta está en pausa mientras revisamos un aviso. Lo resolvemos en menos de 24 horas.» y «NO ESTOY DE ACUERDO» (v0.5).
 8. **Avisos al móvil denegados:** en Yo › Ajustes, «Te avisamos por correo» y cómo activarlos.
 9. **Otra versión abierta:** si la app se actualiza con una sesión en marcha, la actualización espera a que termine.
 
