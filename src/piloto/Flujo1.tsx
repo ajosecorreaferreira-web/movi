@@ -6,6 +6,7 @@ import { claveDe, enRango } from '@/ds/cuando'
 import { guardarVistaCerca, leerVistaCerca, usePiloto, HOY } from './estado'
 import { trasApuntarseEnPareja } from './rutas'
 import { MARCA } from '@/lib/marca'
+import { useDatos, YO } from '@/lib/datos'
 import { EJERCICIOS_GRUPO, EJERCICIOS_PAREJA, ENTRENO_GRUPO, ENTRENO_PAREJA, nombreVisible, PLANES, type Plan } from './datos'
 import { Mapa } from './mapa/Mapa'
 import { AnilloEncendido, Cabecera, Lugar, Movil, PasosRegistro, PuntoExacto, Texto, Titulo } from './ui'
@@ -27,6 +28,9 @@ const ZONAS: { id: string; nombre: string; x: number; y: number; planes: Plan['i
   { id: 'lisboa', nombre: 'PARQUE DE LISBOA', x: 106, y: 160, planes: ['funcional'] },
 ]
 
+/** La persona de ejemplo de cada plan (la clase municipal la da el equipo, no una persona del piloto). */
+const QUIEN_PLAN: Record<Plan['id'], string | null> = { caminata: 'lucia', fuerza: 'ana', funcional: null }
+
 /** Cerca (los tres estados): sin filtro, con filtro y sin planes; en LISTA o en MAPA (sección 5 de app core). */
 export function Cerca() {
   const navegar = useNavigate()
@@ -39,7 +43,10 @@ export function Cerca() {
   const filtrando = cuando.dias.length > 0 || !!cuando.rango
   const encaja = (p: Plan) =>
     (!cuando.dias.length || cuando.dias.includes(claveDe(new Date(HOY.getFullYear(), HOY.getMonth(), HOY.getDate() + p.dia)))) && (!cuando.rango || enRango(p.hora, cuando.rango))
-  const planes = (sinPlanes ? PLANES.filter((p) => p.id === 'funcional') : PLANES).map((p) => ({ ...p, quien: nombreVisible(p.quien, conCuenta) }))
+  // 1.1 de app core: lo que organiza o comparte quien bloqueaste no se ve, ni en la lista ni en el mapa.
+  const bloqueadas = useDatos((s) => s.bloqueos).filter((b) => b.de === YO).map((b) => b.a)
+  const visible = (p: Plan) => !bloqueadas.some((b) => QUIEN_PLAN[p.id] === b)
+  const planes = (sinPlanes ? PLANES.filter((p) => p.id === 'funcional') : PLANES).filter(visible).map((p) => ({ ...p, quien: nombreVisible(p.quien, conCuenta) }))
   const ordenados = filtrando ? [...planes.filter(encaja), ...planes.filter((p) => !encaja(p))] : planes
   const n = planes.filter(encaja).length
   const mapa = vista === 'Mapa'

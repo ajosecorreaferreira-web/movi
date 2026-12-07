@@ -5,6 +5,7 @@ import { Ban, Camera, ChevronLeft, Flag, MoreHorizontal, X } from 'lucide-react'
 import { Anillo, Led, Navegacion, suena, useMovimientoReducido, type Destino } from '@/ds'
 import { useDemo } from './demoEstado'
 import { DESTINOS_PILOTO, navDe } from './rutas'
+import { personaDe, useSeguridad } from './seguridadPasos'
 
 /** Tres toques en el título abren el panel de demo (R4 del piloto). */
 function useTripleToque(accion: () => void) {
@@ -19,8 +20,15 @@ function useTripleToque(accion: () => void) {
   }
 }
 
-/** Menú «···»: Bloquear y Algo no fue bien, a un toque (R7 de conexión). El canal privado aún no tiene pantalla en Paper. */
+/** Menú «···» (R7 de conexión; S1 de app core): «Bloquear» y «Algo no fue bien», las dos primeras opciones, sobre la persona de la pantalla. */
 export function MenuPuntos() {
+  const navegar = useNavigate()
+  const { pathname, search } = useLocation()
+  const abrir = (ruta: string) => {
+    suena.tecla()
+    useSeguridad.getState().empezar(personaDe(pathname), pathname + search)
+    navegar(ruta)
+  }
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
@@ -30,11 +38,11 @@ export function MenuPuntos() {
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content className="menu-puntos" align="end" sideOffset={4}>
-          <Menu.Item onSelect={() => suena.tecla()}>
+          <Menu.Item onSelect={() => abrir('/piloto/5/bloquear')}>
             <Ban size={18} strokeWidth={1.5} aria-hidden />
             <span className="eti">BLOQUEAR</span>
           </Menu.Item>
-          <Menu.Item onSelect={() => suena.tecla()}>
+          <Menu.Item onSelect={() => abrir('/piloto/5/algo/1')}>
             <Flag size={18} strokeWidth={1.5} aria-hidden />
             <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <span className="eti">ALGO NO FUE BIEN</span>

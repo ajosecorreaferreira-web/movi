@@ -3,6 +3,7 @@
 **Versión:** 0.5
 **Fecha:** 2026-12-03
 **Ajuste del 8 dic (José):** la regla de navegación pasa a llamarse NAV, sin número. Las tarjetas de las estanterías de Entrenar pierden la onda (sección 14).
+**Ajuste del 7 dic, al construir la seguridad en demo (sin cambio de reglas):** `Decision` lleva `id`, para que `Revision.decisionId` tenga a qué apuntar. La cola del equipo pide `id`, `sobre` y `llego` en el aviso (2.1). Lo que no está en Paper y se decidió al construir, pendiente de que José lo mire, está en «Construido en demo» (1.5).
 **Ajuste del 7 dic (sin cambio de reglas):** trazabilidad con las versiones actuales; la fila Mapa de la arquitectura dice lo mismo que la sección 5; la página de Paper de Entrenar es «Piloto 0 · Entrenar».
 **Cambios 0.5 (decisiones de José antes de pintar la seguridad, 3 dic):** S4 protege quién avisó, no que hubo un aviso (la DSA pide explicar la medida); texto de la pausa preventiva (11.7). Bloqueos va en Yo, junto a Ajustes (9). Sin navegación en los pasos que se cierran con la X (NAV). «Guardamos el chat…» solo si hay chat (1.2).
 **Cambios 0.4 (José, 3 dic):** la navegación de abajo no desaparece al tocar ENTRENAR: solo se esconde dentro de una sesión en marcha (NAV). La pestaña Entrenar deja de llevar directo a la sesión con Ana y pasa a ser un sitio propio: lo próximo, «¿Cómo estás hoy?» y pocas estanterías de sesiones (sección 14). El mapa de Cerca entra ya en el piloto, como mapa de Instrumento dibujado de Las Rozas, sin proveedor de teselas (sección 5; D4 cambia).
@@ -121,6 +122,20 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 - [ ] **S5 —** Cada decisión del equipo queda registrada y la persona afectada recibe el motivo y cómo pedir revisión.
 - [ ] **S6 —** El piloto no abre hasta que S1 a S5 pasan con un ensayo de punta a punta (José avisa desde una cuenta y lo revisa desde el panel).
 
+**Construido en demo (7 dic, rama `feat/seguridad-demo`).** Capa `src/lib/datos` (A4) en modo demo, guardada en el navegador. Así, un aviso enviado en el piloto llega a `/equipo` en otra pestaña: es el ensayo de S6 en demo. Ningún criterio S se marca hasta tenerlo con cuentas reales.
+
+Lo que se decidió sin pantalla en Paper:
+- La pantalla «Tu cuenta» tras una decisión: medida, «HASTA EL …», norma y motivo.
+- La respuesta a «NO ESTOY DE ACUERDO»: «Hemos recibido tu petición.», en la misma pantalla.
+- Las filas de ejemplo, el detalle y las teclas de decisión del panel.
+- «Norma que incumplió» como texto libre, porque no hay lista de normas en ninguna spec.
+- Las vistas Personas y Revisiones, mínimas.
+
+Lo que falta en la demo:
+- El aviso al móvil del equipo (S3).
+- Esconder a la persona bloqueada en Mi gente, cancelar la quedada y «Alguien que bloqueaste también va a este plan». Solo se esconde en Cerca y en el mapa.
+- En el panel: buscar personas, pausar o reactivar, marcar una revisión como mantenida o cambiada, y Puntos Movi, Organizadores y Métricas.
+
 ---
 
 ## 2 · Arquitectura
@@ -183,7 +198,8 @@ type Plan = {
 type Inscripcion = { planId: string; perfilId: string; estado: 'dentro' | 'salio' | 'ha_venido' | 'no_vino'; variante?: string }
 
 type Bloqueo = { de: string; a: string; fecha: string }
-type Decision = { avisoId: string; medida: 'ninguna' | 'aviso' | 'pausa_pareja_7' | 'pausa_pareja_30' | 'suspension' | 'baja'; norma: string; motivo: string; equipoId: string; fecha: string }
+type Decision = { id: string; avisoId: string; medida: 'ninguna' | 'aviso' | 'pausa_pareja_7' | 'pausa_pareja_30' | 'suspension' | 'baja'; norma: string; motivo: string; equipoId: string; fecha: string }
+// La cola del equipo añade al `Aviso` de conexión: id, sobre (id de perfil) y llego (ISO). Nunca quién avisó (S4).
 type Revision = { decisionId: string; texto: string; estado: 'abierta' | 'mantenida' | 'cambiada' }
 type AvisoPrueba = { avisoId: string; chatId: string; copiado: string }   // tabla avisos_pruebas (1.3)
 

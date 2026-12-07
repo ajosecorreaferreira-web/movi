@@ -9,6 +9,7 @@
   .boton-icono:focus-visible { outline: 2px solid var(--color-tinta); }
   .tecla-cabecera { height: 44px; padding: 0 10px; flex-shrink: 0; border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); background: var(--color-aluminio-claro); color: var(--color-tinta); font-family: var(--font-mono); font-weight: 500; font-size: 10px; letter-spacing: 0.08em; cursor: pointer; }
   .tecla-cabecera:focus-visible { outline: 2px solid var(--color-tinta); }
+  .tecla-cabecera:active { transform: translateY(3px); background: var(--color-aluminio-pulsado); transition: transform var(--duracion-tecla) var(--muelle); }
   .movil-titulo { display: flex; align-items: center; gap: 8px; text-align: center; }
   .movil-contenido { flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; padding: 4px 20px 0; }
   .movil-pie { display: flex; flex-direction: column; gap: 10px; padding: 14px 20px calc(22px + env(safe-area-inset-bottom)); background: var(--color-aluminio); }
@@ -96,6 +97,7 @@
   .menu-puntos { min-width: 230px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); padding: 4px; z-index: 50; }
   .menu-puntos [role="menuitem"] { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: var(--radio-tecla); cursor: pointer; outline: none; }
   .menu-puntos [role="menuitem"][data-highlighted] { background: var(--color-aluminio-pulsado); }
+  .menu-puntos [role="menuitem"]:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: -2px; }
 
   .demo-fondo { position: fixed; inset: 0; background: color-mix(in srgb, var(--color-pantalla) 45%, transparent); z-index: 60; }
   .demo-panel { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(430px, 100%); max-height: 86dvh; overflow-y: auto; z-index: 61; background: var(--color-aluminio); border-top: 1px solid var(--color-linea); border-radius: var(--radio-modulo) var(--radio-modulo) 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
@@ -178,4 +180,13 @@
   .cifras-fila { display: flex; flex-wrap: wrap; column-gap: 0; }
   .cifras-fila > span { white-space: nowrap; }
   .cifras-fila > span + span::before { content: ' · '; white-space: pre; }
+
+  /* Seguridad (app core 1 y 9; Paper «App core · Seguridad»). */
+  .fila-interruptor { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 14px; }
+  .tecla-motivo { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; text-align: left; color: var(--color-tinta); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); box-shadow: var(--sombra-tecla); cursor: pointer; transition: transform var(--duracion-tecla) var(--muelle); }
+  .tecla-motivo:active { transform: translateY(3px); box-shadow: none; background: var(--color-aluminio-pulsado); }
+  .tecla-motivo:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  a.tecla { text-decoration: none; }
+  .cuentanos { height: 180px; resize: none; padding: 12px; font-family: var(--font-display); font-size: 15px; line-height: 1.45; color: var(--color-tinta); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+  .cuentanos:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
 }

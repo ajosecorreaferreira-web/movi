@@ -12,6 +12,8 @@ import * as F3 from './Flujo3'
 import * as F4 from './Flujo4'
 import * as ID from './Identidad'
 import * as PR from './Propuestas'
+import * as SG from './Seguridad'
+import { datos, useDatos, YO } from '@/lib/datos'
 import type { Comprobacion } from './estado'
 
 type Ruta = { ruta: string; nombre: string; el: ReactElement }
@@ -105,6 +107,19 @@ const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
       { ruta: '4/ficha', nombre: 'Yo › Tu ficha', el: <F4.Ficha /> },
       { ruta: '4/ajustes', nombre: 'Yo › Ajustes', el: <F4.Ajustes /> },
       { ruta: '4/organiza', nombre: 'Quien organiza', el: <F4.Organiza /> },
+      { ruta: '4/bloqueos', nombre: 'Yo › Bloqueos', el: <SG.Bloqueos /> },
+    ],
+  },
+  {
+    titulo: '5 · Seguridad',
+    rutas: [
+      { ruta: '5/bloquear', nombre: '¿Bloquear a Ana?', el: <SG.Bloquear /> },
+      { ruta: '5/bloqueada', nombre: 'Bloquear · hecho', el: <SG.Bloqueada /> },
+      { ruta: '5/algo/1', nombre: 'Algo no fue bien · ¿Qué pasó?', el: <SG.QuePaso /> },
+      { ruta: '5/algo/2', nombre: 'Algo no fue bien · Cuéntanos', el: <SG.Cuentanos /> },
+      { ruta: '5/algo/3', nombre: 'Algo no fue bien · ¿Bloquear también?', el: <SG.BloquearTambien /> },
+      { ruta: '5/algo/gracias', nombre: 'Algo no fue bien · Gracias', el: <SG.GraciasAviso /> },
+      { ruta: '5/pausa', nombre: 'Cuenta en pausa', el: <SG.CuentaEnPausa /> },
     ],
   },
 ]
@@ -133,6 +148,9 @@ function PanelDemo() {
   const { activo, abierto, abrir, cerrar } = useDemo()
   const p = usePiloto()
   const [sonido, setSonido] = useSonido()
+  const miEstado = useDatos((s) => s.personas.find((x) => x.id === YO)?.estado ?? 'activa')
+  const decisiones = useDatos((s) => s.decisiones)
+  const respuestas = datos.misAvisosCerrados().map((a) => (decisiones.find((d) => d.avisoId === a.id)?.medida === 'ninguna' ? 'Hemos revisado tu aviso. Gracias por cuidarnos.' : 'Hemos revisado tu aviso y hemos tomado medidas.'))
   const ir = (r: string) => {
     cerrar()
     navegar(`/piloto/${r}`)
@@ -151,6 +169,12 @@ function PanelDemo() {
         <Dialogo.Content className="demo-panel" aria-describedby={undefined}>
           <Dialogo.Title className="titulo" style={{ fontSize: 28 }}>Panel de demo</Dialogo.Title>
           <span className="eti eti-10 eti-3">LO QUE HACE ANA SE SIMULA AQUÍ · NADA SALE DEL MÓVIL</span>
+          {respuestas.length > 0 && (
+            <div className="modulo">
+              <span className="eti eti-10">TE HA LLEGADO · RESPUESTA DEL EQUIPO</span>
+              {respuestas.map((r, i) => <span key={i} className="texto" style={{ fontSize: 15 }}>{r}</span>)}
+            </div>
+          )}
           {contexto && (
             <div className="modulo">
               <span className="eti eti-10">CONTEXTO DE ESTA PANTALLA</span>
@@ -213,6 +237,13 @@ function PanelDemo() {
             {interruptor(p.tienePlan, 'Tienes un plan', () => p.set({ tienePlan: !p.tienePlan }))}
             {interruptor(p.cifrasEjemplo, 'Cifras de ejemplo', () => p.set({ cifrasEjemplo: !p.cifrasEjemplo }))}
           </div>
+          <span className="eti">SEGURIDAD</span>
+          <div className="demo-rejilla">
+            {interruptor(miEstado === 'pausa_preventiva', 'Cuenta en pausa', () => datos.ponerMiEstado(miEstado === 'pausa_preventiva' ? 'activa' : 'pausa_preventiva'))}
+            <Tecla onClick={() => { datos.avisar({ categoria: 'violencia', sobre: YO, bloquear: false }); ir('5/pausa') }}>Llega un aviso sobre ti</Tecla>
+            <Tecla onClick={() => ir('5/pausa')}>Tu cuenta</Tecla>
+            <Tecla onClick={() => window.open('/equipo', '_blank')}>Panel del equipo</Tecla>
+          </div>
           <span className="eti">PERFIL</span>
           <div className="demo-rejilla">
             {interruptor(p.posparto, 'Después del parto', () => p.set({ posparto: !p.posparto }))}
@@ -231,7 +262,7 @@ function PanelDemo() {
             ))}
           </details>
           <div className="demo-rejilla">
-            <Tecla onClick={() => { p.reiniciar(); try { localStorage.removeItem(CLAVE_PUNTO) } catch { /* nada */ } ir('1/cerca') }}>Reiniciar</Tecla>
+            <Tecla onClick={() => { p.reiniciar(); datos.reiniciar(); try { localStorage.removeItem(CLAVE_PUNTO) } catch { /* nada */ } ir('1/cerca') }}>Reiniciar</Tecla>
             <Tecla variante="principal" icono="check" onClick={cerrar}>Cerrar</Tecla>
           </div>
         </Dialogo.Content>
@@ -257,10 +288,23 @@ function Recordar() {
   return null
 }
 
+/**
+ * 1.3 y 11.7 de app core: en pausa preventiva, suspendida o de baja no se ven planes ni chats; solo «Tu cuenta».
+ * Con la pausa de planes en pareja se sigue usando la app (solo no se apunta a planes en pareja).
+ */
+const SIN_APP = ['pausa_preventiva', 'suspendida', 'baja']
+function EnPausa() {
+  const enPausa = useDatos((s) => SIN_APP.includes(s.personas.find((p) => p.id === YO)?.estado ?? 'activa'))
+  const { pathname } = useLocation()
+  if (!enPausa || pathname === '/piloto/5/pausa') return null
+  return <Navigate to="/piloto/5/pausa" replace />
+}
+
 export default function Piloto() {
   return (
     <>
       <Recordar />
+      <EnPausa />
       <Routes>
         <Route index element={<Navigate to={(leerPunto() ?? '/piloto/1/cerca').replace(/^\/piloto\/?$/, '/piloto/1/cerca')} replace />} />
         {FLUJOS.flatMap((f) => f.rutas).map((r) => <Route key={r.ruta} path={r.ruta} element={r.el} />)}

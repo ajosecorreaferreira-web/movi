@@ -4,6 +4,7 @@ import { Ban, ChevronLeft, Map, MapPin, Phone, Play } from 'lucide-react'
 import { AnilloCompartido, Campo, Led, Pantalla, SelloComprobada, SenalEncuentro, suena, TarjetaPlan, Tecla, TeclaSeleccion, vibrar } from '@/ds'
 import { GrabacionCorta, ProponerOtraCosa, TeProponen } from './Propuestas'
 import { usePiloto } from './estado'
+import { useSeguridad } from './seguridadPasos'
 import { MARCA } from '@/lib/marca'
 import { PATRON_SENAL, PLANES, VIBRACION_SENAL } from './datos'
 import { Cabecera, Etiqueta, Lugar, MenuPuntos, Movil, PuntoExacto, Texto, Titulo } from './ui'
@@ -93,7 +94,7 @@ export function Proximo() {
 export function Pospuesta() {
   const navegar = useNavigate()
   return (
-    <Movil cabecera={<Cabecera atras={true} titulo="VIE · 8:00 · CON ANA" menu={false} />} pie={<Tecla variante="principal" icono="check" onClick={() => navegar('/piloto/2/chat')}>Aceptar el sábado</Tecla>}>
+    <Movil cabecera={<Cabecera atras={true} titulo="VIE · 8:00 · CON ANA" />} pie={<Tecla variante="principal" icono="check" onClick={() => navegar('/piloto/2/chat')}>Aceptar el sábado</Tecla>}>
       <Etiqueta led="tiempo">POSPUESTA</Etiqueta>
       <Titulo>Os proponemos otro día</Titulo>
       <Texto>Este plan pide identidad comprobada y el viernes no llegamos a tiempo.</Texto>
@@ -579,7 +580,7 @@ export function QuePaso() {
         ))}
       </div>
       <Texto>Si prefieres no volver a quedar, dejáis de veros sin avisos. Bloquear también está a un toque.</Texto>
-      <button type="button" className="enlace" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, minHeight: 44 }} onClick={() => navegar('/piloto/1/cerca')}>
+      <button type="button" className="enlace" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, minHeight: 44 }} onClick={() => { useSeguridad.getState().empezar('ana', '/piloto/1/cerca'); navegar('/piloto/5/bloquear') }}>
         <Ban size={16} strokeWidth={1.5} aria-hidden />Bloquear a Ana
       </button>
     </Movil>
