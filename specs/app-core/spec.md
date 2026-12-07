@@ -1,7 +1,14 @@
 # app-core/spec.md — De la demo a la app con gente de verdad
 
-**Versión:** 0.5
+**Versión:** 0.6
 **Fecha:** 2026-12-03
+**Cambios 0.6 (decisiones de José sobre el PR #4, 7 dic):**
+- Nueva sección 1.6, Normas: ocho normas. La decisión del equipo elige una de ellas y se acaba el texto libre.
+- La respuesta a «No estoy de acuerdo» dice «Hemos recibido tu petición. La revisamos en 7 días como mucho.».
+- Las teclas de «¿Qué pasó?» miden 48 de alto (R11 de Instrumento).
+- En la demo: bloquear esconde a la persona en Mi gente y cancela la quedada pendiente; el plan de grupo compartido enseña su aviso; el panel permite buscar, pausar o reactivar y resolver revisiones.
+- El aviso al móvil del equipo, Puntos Movi, Organizadores y Métricas quedan para el servidor real de la fase 1 (1.5).
+
 **Ajuste del 8 dic (José):** la regla de navegación pasa a llamarse NAV, sin número. Las tarjetas de las estanterías de Entrenar pierden la onda (sección 14).
 **Ajuste del 7 dic, al construir la seguridad en demo (sin cambio de reglas):** `Decision` lleva `id`, para que `Revision.decisionId` tenga a qué apuntar. La cola del equipo pide `id`, `sobre` y `llego` en el aviso (2.1). Lo que no está en Paper y se decidió al construir, pendiente de que José lo mire, está en «Construido en demo» (1.5).
 **Ajuste del 7 dic (sin cambio de reglas):** trazabilidad con las versiones actuales; la fila Mapa de la arquitectura dice lo mismo que la sección 5; la página de Paper de Entrenar es «Piloto 0 · Entrenar».
@@ -72,7 +79,7 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 
 **Paso 0 · ¿Es urgente?** Arriba del todo, siempre: «¿Estás en peligro ahora?» con la tecla «LLAMAR AL 112» (enlace `tel:112`). Debajo, en pequeño: «La app AlertCops también avisa a la policía.» Movi no sustituye al 112: lo dice claro.
 
-**Paso 1 · ¿Qué pasó?** Teclas, una por línea:
+**Paso 1 · ¿Qué pasó?** Teclas de 48 de alto (R11 de Instrumento, v0.6), una por línea. El LED naranja del 112 y el de la categoría elegida se quedan: el del 112 es «ahora» y el de la categoría es el de una tecla enclavada (R19 de Instrumento):
 - «ME HIZO SENTIR INCOMODIDAD» (sin género: nunca «incómodo» ni «incómoda»)
 - «INSISTE O ME ESCRIBE SIN QUERER YO»
 - «COMENTARIOS O CONDUCTA SEXUAL»
@@ -97,7 +104,7 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 | No es quien dice ser · Dinero o datos | Alta | Pausa preventiva solo de los planes en pareja. | 24 h |
 | Incomodidad · Insistencia · Otra cosa | Normal | Nada automático. | 72 h |
 
-**Decisiones del equipo:** sin medidas · aviso a la persona (un mensaje con la norma que incumplió) · pausa de planes en pareja (7 o 30 días) · suspensión · baja definitiva. Toda decisión queda registrada, con su motivo, quién la tomó y cuándo.
+**Decisiones del equipo:** cada medida cita una norma de la lista (1.6), nunca un texto libre. Las medidas: sin medidas · aviso a la persona (un mensaje con la norma que incumplió) · pausa de planes en pareja (7 o 30 días) · suspensión · baja definitiva. Toda decisión queda registrada, con su motivo, quién la tomó y cuándo.
 
 **Lo que ve la persona sancionada:** el motivo con la norma que incumplió, la medida y cómo pedir que se revise («Yo › Ayuda › No estoy de acuerdo»). Nunca quién avisó. Es lo que pide la Ley de Servicios Digitales (DSA) a cualquier plataforma que aloja contenido: un canal para avisar y una explicación de cada decisión.
 
@@ -122,19 +129,55 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 - [ ] **S5 —** Cada decisión del equipo queda registrada y la persona afectada recibe el motivo y cómo pedir revisión.
 - [ ] **S6 —** El piloto no abre hasta que S1 a S5 pasan con un ensayo de punta a punta (José avisa desde una cuenta y lo revisa desde el panel).
 
-**Construido en demo (7 dic, rama `feat/seguridad-demo`).** Capa `src/lib/datos` (A4) en modo demo, guardada en el navegador. Así, un aviso enviado en el piloto llega a `/equipo` en otra pestaña: es el ensayo de S6 en demo. Ningún criterio S se marca hasta tenerlo con cuentas reales.
+**Construido en demo (7 dic, rama `feat/seguridad-demo`, v0.6).**
+- La capa `src/lib/datos` (A4) funciona en modo demo y se guarda en el navegador. Así, un aviso enviado en el piloto llega a `/equipo` en otra pestaña: es el ensayo de S6 en demo.
+- Ningún criterio S se marca hasta tenerlo con cuentas reales.
+- Pintado en Paper (v0.6):
+  - «Tu cuenta» tras una decisión: medida, «HASTA EL …», norma y motivo.
+  - La respuesta a «NO ESTOY DE ACUERDO».
+  - Yo › Ayuda › Normas.
+  - El panel, con la cola y el detalle.
+- Bloquear (1.1), en la demo:
+  - esconde a la persona en Cerca, en el mapa y en Mi gente;
+  - cancela la quedada en pareja pendiente, y la otra persona recibe el aviso neutro de plan cancelado (11.3);
+  - en el plan de grupo compartido, quien bloquea ve «Alguien que bloqueaste también va a este plan» con SALIR DEL PLAN y SEGUIR.
+  - En Mi gente, sin la quedada, sale el estado sin planes de Cerca (11.4): «ESTA SEMANA PUEDES EMPEZAR TÚ» y «PROPONER UN PLAN».
+  - En la demo, «SALIR DEL PLAN» vuelve a Cerca sin cambiar inscripciones, y los planes que se dejan de ver son los que organiza la persona bloqueada.
+  - El aviso neutro a Ana se ve en el panel de demo («LE HA LLEGADO A ANA»). El plan de grupo se prueba con «Bloquear a Lucía (plan de grupo)» del panel de demo.
+- El panel permite:
+  - buscar personas por nombre de pila o id;
+  - pausar (pausa preventiva) una cuenta activa o reactivar cualquier otra, salvo la baja. En la demo es una acción directa del equipo y no crea `Decision`; en la fase 1 real quedará registrada como toda decisión (1.3);
+  - resolver revisiones (mantener o cambiar). Cambiar devuelve la cuenta a `activa`.
+- La decisión cita una norma con una de las 8 teclas (N1 a N8, en dos columnas, 48 de alto). Con «SIN MEDIDAS» las teclas se apagan y `norma` es `null`.
+- Yo › Ayuda › Normas se abre desde Yo › Ajustes (bloque «AYUDA») y desde «Al seguir aceptas…» del registro.
 
-Lo que se decidió sin pantalla en Paper:
-- La pantalla «Tu cuenta» tras una decisión: medida, «HASTA EL …», norma y motivo.
-- La respuesta a «NO ESTOY DE ACUERDO»: «Hemos recibido tu petición.», en la misma pantalla.
-- Las filas de ejemplo, el detalle y las teclas de decisión del panel.
-- «Norma que incumplió» como texto libre, porque no hay lista de normas en ninguna spec.
-- Las vistas Personas y Revisiones, mínimas.
+**Pendiente de la fase 1 real (servidor):**
+- el aviso al móvil del equipo con cada urgente (S3);
+- Puntos Movi, Organizadores y Métricas en el panel (12.1).
 
-Lo que falta en la demo:
-- El aviso al móvil del equipo (S3).
-- Esconder a la persona bloqueada en Mi gente, cancelar la quedada y «Alguien que bloqueaste también va a este plan». Solo se esconde en Cerca y en el mapa.
-- En el panel: buscar personas, pausar o reactivar, marcar una revisión como mantenida o cambiada, y Puntos Movi, Organizadores y Métricas.
+### 1.6 Normas (v0.6)
+
+Son las normas que cita el equipo al decidir (1.3) y las que lee quien queda en pausa o recibe una medida. Cada una lleva la categoría de «¿Qué pasó?» que suele aplicarla.
+
+| Norma | Qué pide | Categoría |
+|---|---|---|
+| N1 · Respeto | Sin insultos, acoso ni discriminación. | `incomodidad` |
+| N2 · Nada sexual | Ni comentarios, ni propuestas, ni imágenes. | `sexual` |
+| N3 · Un no es un no | No insistir ni contactar fuera de Movi sin acuerdo. | `insistencia` |
+| N4 · Sin dinero ni datos | No pedir dinero, vender nada ni pedir datos personales. | `dinero_datos` |
+| N5 · Eres tú | Identidad real, una sola cuenta, 18 años o más. | `identidad` |
+| N6 · Sin violencia | Ni amenazas ni violencia, en Movi ni fuera. | `violencia` |
+| N7 · Cumplir lo quedado | Avisar si no puedes ir; los plantones repetidos cuentan. | automático (R36 de conexión) |
+| N8 · Saludos limpios | El saludo y la pista, sin contenido ofensivo. | `otra` |
+
+```ts
+type NormaId = 'N1' | 'N2' | 'N3' | 'N4' | 'N5' | 'N6' | 'N7' | 'N8'
+```
+
+- Al referirse a ellas se dice «norma N1», para no confundirlas con N1 (navegación).
+- Se enlazan en «Al seguir aceptas…» del registro y en Yo › Ayuda › Normas, que es una pantalla de solo lectura.
+- No añaden ningún paso (R0): nadie tiene que leerlas ni aceptarlas aparte.
+- En el texto, la marca sale de `MARCA`.
 
 ---
 
@@ -198,7 +241,8 @@ type Plan = {
 type Inscripcion = { planId: string; perfilId: string; estado: 'dentro' | 'salio' | 'ha_venido' | 'no_vino'; variante?: string }
 
 type Bloqueo = { de: string; a: string; fecha: string }
-type Decision = { id: string; avisoId: string; medida: 'ninguna' | 'aviso' | 'pausa_pareja_7' | 'pausa_pareja_30' | 'suspension' | 'baja'; norma: string; motivo: string; equipoId: string; fecha: string }
+type Decision = { id: string; avisoId: string; medida: 'ninguna' | 'aviso' | 'pausa_pareja_7' | 'pausa_pareja_30' | 'suspension' | 'baja'; norma: NormaId | null; // null solo con «sin medidas» (1.6)
+  motivo: string; equipoId: string; fecha: string }
 // La cola del equipo añade al `Aviso` de conexión: id, sobre (id de perfil) y llego (ISO). Nunca quién avisó (S4).
 type Revision = { decisionId: string; texto: string; estado: 'abierta' | 'mantenida' | 'cambiada' }
 type AvisoPrueba = { avisoId: string; chatId: string; copiado: string }   // tabla avisos_pruebas (1.3)
@@ -301,7 +345,7 @@ El flujo 2 cubre la pareja. En grupo cambia esto:
 - **Bloqueos:** en la cabecera de Yo, junto a «AJUSTES» (v0.5): la lista y «DESBLOQUEAR».
 - **Privacidad:** «Pausar mi perfil» (no sales en Cerca ni te proponen a nadie; tus planes siguen) y «Descargar mis datos» (un archivo por correo en 48 h).
 - **Borrar mi cuenta:** dos pasos. «¿Borrar tu cuenta?» con lo que pasa: «Se borra tu perfil, tus planes, tus chats y tus sellos. Lo hacemos en 30 días; si entras antes, la recuperas.» Teclas «BORRAR» (tinta) y «AHORA NO». Los datos de avisos de seguridad se conservan el tiempo legal (1.3).
-- **Ayuda:** preguntas frecuentes, «Algo no fue bien» y «No estoy de acuerdo con una decisión».
+- **Ayuda:** preguntas frecuentes, «Normas» (1.6, v0.6), «Algo no fue bien» y «No estoy de acuerdo con una decisión».
 
 **Mi gente:**
 - **Tus próximos planes**, primero.
@@ -342,7 +386,7 @@ El flujo 2 cubre la pareja. En grupo cambia esto:
 4. **Sin planes:** nunca vacío (R24 de conexión): «PROPONER UN PLAN» en un punto Movi, las sesiones municipales gratis y «Probar ahora · 5 min».
 5. **Ubicación denegada:** elegir barrio, sin volver a preguntar.
 6. **No hemos podido comprobarlo (Didit):** «No hemos podido comprobar tu identidad. Pasa a veces con la luz o los reflejos.» Teclas: «PROBAR OTRA VEZ» y «EN PERSONA». Sin culpa y sin contar el motivo técnico.
-7. **Cuenta en pausa o suspendida:** una sola pantalla con el motivo, la medida, hasta cuándo y «NO ESTOY DE ACUERDO» (1.3). En la pausa preventiva, antes de la decisión: «Tu cuenta está en pausa mientras revisamos un aviso. Lo resolvemos en menos de 24 horas.» y «NO ESTOY DE ACUERDO» (v0.5).
+7. **Cuenta en pausa o suspendida:** una sola pantalla con el motivo, la medida, hasta cuándo y «NO ESTOY DE ACUERDO» (1.3). En la pausa preventiva, antes de la decisión: «Tu cuenta está en pausa mientras revisamos un aviso. Lo resolvemos en menos de 24 horas.» y «NO ESTOY DE ACUERDO» (v0.5). Al pulsarla, en la misma pantalla: «Hemos recibido tu petición. La revisamos en 7 días como mucho.» (v0.6).
 8. **Avisos al móvil denegados:** en Yo › Ajustes, «Te avisamos por correo» y cómo activarlos.
 9. **Otra versión abierta:** si la app se actualiza con una sesión en marcha, la actualización espera a que termine.
 
