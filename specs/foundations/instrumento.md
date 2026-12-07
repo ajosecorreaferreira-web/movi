@@ -206,7 +206,7 @@ Los títulos y el texto se escriben como en español: mayúscula inicial, el res
 - [x] **C4 —** Ninguna pantalla tiene más de una tecla negra ni más de una pantalla OLED.
 - [x] **C4b —** Ninguna pantalla de entreno en pareja o en grupo reparte papeles («trabajas», «cuenta», «cambiáis»).
 - [x] **C5 —** Ningún texto naranja sobre aluminio.
-- [ ] **C6 —** Todo elemento interactivo mide al menos 44 × 44.
+- [x] **C6 —** Todo elemento interactivo mide al menos 44 × 44.
 - [ ] **C7 —** Las páginas antiguas de Paper («Movi» y «Descartados») no se han tocado.
 
 ---

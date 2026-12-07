@@ -204,7 +204,7 @@ export function Chat() {
           )}
           <form className="chat-entrada" onSubmit={(e: FormEvent) => { e.preventDefault(); mandar(texto) }}>
             <input aria-label="Escribe a Ana" placeholder="Escribe a Ana" value={texto} onChange={(e) => setTexto(e.target.value)} />
-            <Tecla aria-label="Grabar un audio" style={{ width: 40, height: 36, padding: 0, justifyContent: 'center' }}><Led color="gente" /></Tecla>
+            <Tecla aria-label="Grabar un audio" style={{ width: 44, height: 44, padding: 0, justifyContent: 'center' }}><Led color="gente" /></Tecla>
           </form>
         </>
       }
