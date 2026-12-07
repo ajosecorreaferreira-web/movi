@@ -345,7 +345,7 @@ type Aviso = {
 - [ ] **C2 —** «Me apunto» lleva a un registro de menos de 60 segundos: cuenta con un toque, nivel y, si el plan la pide, la comprobación. Ninguna pantalla pide el teléfono. Apuntarse a un grupo, a una clase o a una instalación municipal no comprueba la identidad ni pide el DNI; solo quien organiza una quedada de grupo de hasta 6 la comprueba, una vez (R16).
 - [ ] **C3 —** Después de cada sesión hay como mucho una pregunta de la ficha; la ficha completa también se puede hacer desde «Yo».
 - [x] **C4 —** La propuesta de primera vez muestra el saludo, el formato, el nombre y el tipo del punto Movi con los minutos andando, la hora y la ficha del entreno. El punto exacto y su foto aparecen al apuntarte, en «Estás dentro».
-- [ ] **C5 —** No existe ningún camino que proponga una primera vez de noche o fuera de un lugar seguro, ni que deje entrar sin comprobar en un plan que pide identidad comprobada.
+- [x] **C5 —** No existe ningún camino que proponga una primera vez de noche o fuera de un lugar seguro, ni que deje entrar sin comprobar en un plan que pide identidad comprobada.
 - [ ] **C13 —** «Proponer otra cosa» solo existe en pareja, una ronda por persona, y nunca dice «rechazado».
 - [x] **C14 —** «Plan hecho» llega después de «Identidad comprobada» o directo, y su anillo no se mueve más de 5 s.
 - [x] **C6 —** El chat tiene tarjeta de quedada, respuestas rápidas y audio opcional, y no existe antes de aceptar.

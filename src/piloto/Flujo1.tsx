@@ -4,6 +4,7 @@ import { Lock, Play, Plus, ShieldCheck } from 'lucide-react'
 import { Campo, FilaEjercicio, Interruptor, Led, Onda, SelectorCuando, SelloComprobada, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
 import { claveDe, enRango } from '@/ds/cuando'
 import { usePiloto, HOY } from './estado'
+import { trasApuntarseEnPareja } from './rutas'
 import { MARCA } from '@/lib/marca'
 import { EJERCICIOS_GRUPO, EJERCICIOS_PAREJA, ENTRENO_GRUPO, ENTRENO_PAREJA, PLANES } from './datos'
 import { AnilloEncendido, Cabecera, Lugar, Movil, PasosRegistro, PuntoExacto, Texto, Titulo } from './ui'
@@ -223,8 +224,7 @@ export function Nivel() {
                 suena.tecla()
                 set({ nivel: n })
                 // En grupo, «Estás dentro». En pareja, la comprobación solo si el plan la pide y aún no la tienes (conexión v0.12).
-                const { pideIdentidad, identidadComprobada } = usePiloto.getState()
-                setTimeout(() => navegar(modo === 'grupo' ? '/piloto/1/dentro' : pideIdentidad && !identidadComprobada ? '/piloto/1/sitio' : '/piloto/1/plan-hecho'), 450)
+                setTimeout(() => navegar(modo === 'grupo' ? '/piloto/1/dentro' : trasApuntarseEnPareja(usePiloto.getState())), 450)
               }}
             >
               <Led color={on ? 'gente' : 'nivel'} />

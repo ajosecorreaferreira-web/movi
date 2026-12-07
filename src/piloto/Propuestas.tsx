@@ -5,6 +5,7 @@ import { Interruptor, Led, SelectorCuando, suena, Tecla, TarjetaPlan, TeclaSelec
 import { semanaFija } from '@/ds/cuando'
 import { PLANES } from './datos'
 import { HOY, usePiloto } from './estado'
+import { trasApuntarseEnPareja } from './rutas'
 import { Cabecera, Etiqueta, Movil, Texto, Titulo } from './ui'
 
 /**
@@ -174,7 +175,7 @@ export function TeProponen({ enChat }: { enChat?: boolean }) {
         <>
           {/* Manda una respuesta amable ya escrita y no pide motivos (R33 de conexión). */}
           <Tecla onClick={() => navegar(enChat ? '/piloto/2/chat' : '/piloto/1/cerca')}>Esta vez no</Tecla>
-          <Tecla variante="principal" onClick={() => { usePiloto.getState().set({ propuesta: { cambia: 'hora', despues: 'sábado, 9:30' }, modo: 'pareja' }); navegar(enChat ? '/piloto/2/chat' : '/piloto/1/plan-hecho') }}>Aceptar</Tecla>
+          <Tecla variante="principal" onClick={() => { usePiloto.getState().set({ propuesta: { cambia: 'hora', despues: 'sábado, 9:30' }, modo: 'pareja' }); navegar(enChat ? '/piloto/2/chat' : trasApuntarseEnPareja(usePiloto.getState())) }}>Aceptar</Tecla>
         </>
       }
     >
