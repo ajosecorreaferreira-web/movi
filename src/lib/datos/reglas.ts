@@ -37,6 +37,11 @@ export function prioridadDe(c: CategoriaAviso): Prioridad {
   return 'normal'
 }
 
+/** 1.2 (v0.7): la confirmación de «Gracias por avisar» dice el plazo según la prioridad. */
+export function plazoConfirmacion(c: CategoriaAviso | null): string {
+  return c && prioridadDe(c) === 'normal' ? 'Lo revisamos en 3 días como mucho.' : 'Lo revisamos en menos de 24 horas.'
+}
+
 /** Horas para revisar (1.3): urgente 4 h (de 8:00 a 22:00; de noche, a primera hora), alta 24 h, normal 72 h. */
 export const PLAZO_HORAS: Record<Prioridad, number> = { urgente: 4, alta: 24, normal: 72 }
 

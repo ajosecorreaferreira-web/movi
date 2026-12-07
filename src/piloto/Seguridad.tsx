@@ -1,16 +1,16 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Ban, Phone } from 'lucide-react'
 import { Interruptor, Led, suena, Tecla } from '@/ds'
 import { MARCA } from '@/lib/marca'
-import { datos, MAX_CUENTANOS, NORMAS, normaEnTexto, useDatos, YO, type Medida } from '@/lib/datos'
+import { datos, MAX_CUENTANOS, NORMAS, normaEnTexto, plazoConfirmacion, useDatos, YO, type Medida } from '@/lib/datos'
 import { useNombre } from './estado'
 import { hayChat, NOMBRE, QUE_PASO, useSeguridad, volverTrasBloquear } from './seguridadPasos'
 import { Cabecera, Movil, Texto, Titulo } from './ui'
 
 /**
  * App core 1.1, 1.2, 9 y 11.7, desde Paper «App core · Seguridad». Todo pasa por la capa de datos en modo demo.
- * Sin navegación de abajo en los pasos con X (N1).
+ * Sin navegación de abajo en los pasos con X (NAV).
  */
 
 /** 01 · ¿Bloquear a Ana? */
@@ -162,12 +162,12 @@ export function BloquearTambien() {
 export function GraciasAviso() {
   const navegar = useNavigate()
   const n = useNombre()
-  const { sobre, desde } = useSeguridad()
+  const { sobre, desde, categoria } = useSeguridad()
   const bloqueada = useDatos((s) => s.bloqueos.some((b) => b.de === YO && b.a === sobre))
   return (
     <Movil cabecera={<Cabecera titulo="ALGO NO FUE BIEN" menu={false} />} pie={<Tecla variante="principal" onClick={() => navegar(bloqueada ? volverTrasBloquear(desde) : desde, { replace: true })}>Volver</Tecla>}>
       <Titulo>Gracias por avisar.</Titulo>
-      <Texto>Lo revisamos en menos de 24 horas. {n(NOMBRE[sobre])} no sabrá que has sido tú.</Texto>
+      <Texto>{plazoConfirmacion(categoria)} {n(NOMBRE[sobre])} no sabrá que has sido tú.</Texto>
     </Movil>
   )
 }
@@ -191,15 +191,17 @@ export function CuentaEnPausa() {
   const estado = useDatos((s) => s.personas.find((p) => p.id === YO)?.estado ?? 'activa')
   const decisiones = useDatos((s) => s.decisiones)
   const avisos = useDatos((s) => s.avisos)
-  const revisiones = useDatos((s) => s.revisiones)
+  useDatos((s) => s.revisiones) // vuelve a pintar al pedir o resolver una revisión
   const ultima = [...decisiones].reverse().find((d) => avisos.find((a) => a.id === d.avisoId)?.sobre === YO)
   const preventiva = estado === 'pausa_preventiva' || !ultima
-  const pedida = revisiones.some((r) => r.estado === 'abierta' && (preventiva ? r.decisionId === '' : r.decisionId === ultima?.id))
+  const clave = preventiva ? '' : ultima.id
+  const revision = datos.revisionDe(clave)
+  const puede = datos.puedePedirRevision(clave)
   const hasta = ultima && DIAS[ultima.medida] ? new Date(new Date(ultima.fecha).getTime() + DIAS[ultima.medida]! * 86400000) : null
   return (
     <Movil
       cabecera={<Cabecera titulo="TU CUENTA" menu={false} />}
-      pie={pedida ? undefined : <Tecla variante="principal" onClick={() => datos.pedirRevision('')}>No estoy de acuerdo</Tecla>}
+      pie={puede ? <Tecla variante="principal" onClick={() => datos.pedirRevision('')}>No estoy de acuerdo</Tecla> : undefined}
     >
       {preventiva ? (
         <>
@@ -217,7 +219,11 @@ export function CuentaEnPausa() {
           </div>
         </>
       )}
-      {pedida && <Texto tenue>Hemos recibido tu petición. La revisamos en 7 días como mucho.</Texto>}
+      {revision?.estado === 'abierta' && <Texto tenue>Hemos recibido tu petición. La revisamos en 7 días como mucho.</Texto>}
+      {/* 1.3 (v0.7): una revisión por decisión; mantenida, es definitiva en la app (DSA, artículos 20 y 21). */}
+      {revision?.estado === 'mantenida' && (
+        <Texto tenue>Hemos revisado tu petición. La decisión se mantiene y es definitiva en {MARCA}. Si no estás de acuerdo, puedes acudir a un órgano de resolución extrajudicial o a los tribunales.</Texto>
+      )}
     </Movil>
   )
 }
@@ -270,10 +276,12 @@ export function AvisoGrupoBloqueo({ quien }: { quien: string }) {
 
 /** 08 · Yo › Ayuda › Normas (1.6): solo lectura, sin pasos (R0). Se vuelve a donde se estaba (Ajustes o el registro). */
 export function Normas() {
+  // Desde el registro (paso con X, NAV) se abre sin la navegación de abajo.
+  const desdeRegistro = new URLSearchParams(useLocation().search).has('registro')
   return (
-    <Movil cabecera={<Cabecera atras={true} titulo="YO · AYUDA · NORMAS" menu={false} />} nav="YO">
+    <Movil cabecera={<Cabecera atras={true} titulo={desdeRegistro ? 'NORMAS' : 'YO · AYUDA · NORMAS'} menu={false} />} nav={desdeRegistro ? null : 'YO'}>
       <Titulo>Normas</Titulo>
-      <Texto tenue>Las cita el equipo al revisar un aviso.</Texto>
+      <Texto tenue>Así cuidamos {MARCA}. Si alguien no las cumple, el equipo lo revisa.</Texto>
       <ul className="modulo lista-normas">
         {NORMAS.map((n) => (
           <li key={n.id}>

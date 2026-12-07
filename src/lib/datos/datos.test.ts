@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { AHORA_DEMO, buscarPersonas, cola, datos, limite, normaEnTexto, NORMAS, plazoTexto, prioridadDe, useDatos } from './index'
+import { AHORA_DEMO, buscarPersonas, cola, datos, limite, normaEnTexto, NORMAS, plazoConfirmacion, plazoTexto, prioridadDe, useDatos } from './index'
 
 beforeEach(() => datos.reiniciar())
 
@@ -138,4 +138,21 @@ describe('v0.6: normas, bloquear y panel', () => {
     datos.pedirRevision('')
     expect(useDatos.getState().revisiones[0].decisionId).toBe('')
   })
+  it('una revisión por decisión: mantenida, no se puede pedir otra', () => {
+    const a = datos.avisar({ categoria: 'dinero_datos', sobre: 'tu', bloquear: false })
+    datos.decidir(a.id, 'pausa_pareja_30', 'N4', 'Bizum')
+    datos.pedirRevision('')
+    datos.pedirRevision('otra')
+    expect(useDatos.getState().revisiones).toHaveLength(1)
+    datos.resolverRevision(0, 'mantenida')
+    expect(datos.puedePedirRevision(datos.decisionEnRevision())).toBe(false)
+    datos.pedirRevision('otra más')
+    expect(useDatos.getState().revisiones).toHaveLength(1)
+  })
+  it('la confirmación dice el plazo según la prioridad', () => {
+    expect(plazoConfirmacion('violencia')).toBe('Lo revisamos en menos de 24 horas.')
+    expect(plazoConfirmacion('identidad')).toBe('Lo revisamos en menos de 24 horas.')
+    expect(plazoConfirmacion('incomodidad')).toBe('Lo revisamos en 3 días como mucho.')
+  })
 })
+

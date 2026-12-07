@@ -123,13 +123,25 @@ export const datosDemo = {
   },
 
   /**
-   * «No estoy de acuerdo» (1.3, 11.7): una revisión abierta de la última decisión sobre ti. En la pausa preventiva
-   * aún no hay decisión: la revisión apunta al aviso (`decisionId` vacío hasta que el equipo decida).
+   * «No estoy de acuerdo» (1.3, 11.7): una revisión de la última decisión sobre ti. En la pausa preventiva aún no hay
+   * decisión: la revisión apunta a la pausa (`decisionId` vacío). Una por decisión (v0.7): si ya hay una, no se abre otra.
    */
   pedirRevision(texto: string) {
-    // En pausa preventiva aún no hay decisión del aviso nuevo, aunque haya decisiones anteriores.
-    const ultima = datosDemo.persona(YO)?.estado === 'pausa_preventiva' ? undefined : datosDemo.misDecisiones().at(-1)
-    set({ revisiones: [...get().revisiones, { decisionId: ultima?.id ?? '', texto, estado: 'abierta' }] })
+    const id = datosDemo.decisionEnRevision()
+    if (!datosDemo.puedePedirRevision(id)) return
+    set({ revisiones: [...get().revisiones, { decisionId: id, texto, estado: 'abierta' }] })
+  },
+  /** A qué apunta «No estoy de acuerdo» ahora: la pausa preventiva (`''`) o la última decisión sobre ti. */
+  decisionEnRevision: () => (datosDemo.persona(YO)?.estado === 'pausa_preventiva' ? '' : (datosDemo.misDecisiones().at(-1)?.id ?? '')),
+  /** La última revisión pedida de esa decisión (o de la pausa preventiva, con `''`). */
+  revisionDe: (decisionId: string) => get().revisiones.filter((r) => r.decisionId === decisionId).at(-1),
+  /**
+   * Una revisión por decisión (1.3, v0.7). La pausa preventiva no es una decisión: si su revisión se cambió y llega
+   * otra pausa, se puede pedir de nuevo.
+   */
+  puedePedirRevision(decisionId: string) {
+    const r = datosDemo.revisionDe(decisionId)
+    return !r || (decisionId === '' && r.estado === 'cambiada')
   },
 
   /**

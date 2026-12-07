@@ -130,7 +130,7 @@ export function Entrenar() {
         </div>
         <span className="eti eti-10 eti-3" style={{ paddingTop: 4 }}>PARA HOY, CON TU NIVEL</span>
         <TarjetaSesion s={propuesta} onAbrir={() => navegar(`/piloto/0/sesion/${propuesta.id}`)} />
-        {/* «PROPONERLA» es la principal: en Movi entrenar es con alguien (sección 14, E3). */}
+        {/* «PROPONERLA» es la principal: aquí entrenar es con alguien (sección 14, E3). */}
         <Tecla variante="principal" onClick={() => navegar('/piloto/1/proponer-plan')}>Proponerla</Tecla>
         <Tecla onClick={() => navegar('/piloto/3/calentar')}>Empezar por mi cuenta</Tecla>
       </section>

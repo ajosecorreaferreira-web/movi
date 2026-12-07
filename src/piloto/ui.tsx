@@ -105,10 +105,11 @@ export function Cabecera({
  * El marco de una pantalla de Paper (390 × 844). La navegación de abajo sale sola según la ruta (NAV de app core):
  * `nav` solo hace falta para cambiar el destino encendido.
  */
-export function Movil({ cabecera, children, pie, nav }: { cabecera?: ReactNode; children: ReactNode; pie?: ReactNode; nav?: Destino }) {
+export function Movil({ cabecera, children, pie, nav }: { cabecera?: ReactNode; children: ReactNode; pie?: ReactNode; nav?: Destino | null }) {
   const navegar = useNavigate()
   const { pathname } = useLocation()
-  const destino = nav ?? navDe(pathname)
+  // `null` esconde la navegación aunque la ruta la tenga (Normas abierta desde el registro).
+  const destino = nav === undefined ? navDe(pathname) : nav
   return (
     <div className="piloto-fondo">
       <div className="movil">

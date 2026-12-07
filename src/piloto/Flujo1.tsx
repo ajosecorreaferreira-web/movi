@@ -239,7 +239,7 @@ export function Cuenta() {
       <Texto>Para guardar tu plan y avisarte. Sin teléfono y sin contraseñas.</Texto>
       {ios ? teclas.reverse() : teclas}
       <p className="texto" style={{ fontSize: 15 }}>
-        Al seguir aceptas la <a href="/privacidad" style={{ color: 'var(--color-tinta)' }}>política de privacidad</a>, las <a href="/aviso-legal" style={{ color: 'var(--color-tinta)' }}>condiciones</a> y las <Link to="/piloto/4/normas" style={{ color: 'var(--color-tinta)' }}>normas</Link>
+        Al seguir aceptas la <a href="/privacidad" style={{ color: 'var(--color-tinta)' }}>política de privacidad</a>, las <a href="/aviso-legal" style={{ color: 'var(--color-tinta)' }}>condiciones</a> y las <Link to="/piloto/4/normas?registro" style={{ color: 'var(--color-tinta)' }}>normas</Link>
       </p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} aria-hidden>
         <span style={{ flex: 1, height: 1, background: 'var(--color-linea)' }} />

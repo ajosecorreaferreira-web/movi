@@ -182,6 +182,8 @@
   .cifras-fila > span + span::before { content: ' · '; white-space: pre; }
 
   /* Seguridad (app core 1 y 9; Paper «App core · Seguridad»). */
+  .fila-ayuda { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 10px 0 14px; color: var(--color-tinta); text-decoration: none; }
+  .fila-ayuda:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
   .fila-interruptor { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 14px; }
   .aviso-grupo { display: flex; flex-direction: column; gap: 8px; }
   .aviso-grupo-teclas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

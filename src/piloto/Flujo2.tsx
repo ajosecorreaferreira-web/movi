@@ -68,14 +68,12 @@ export function PocoMargen() {
 /** 03 · Tu próximo plan. */
 export function Proximo() {
   const navegar = useNavigate()
-  // 1.1 de app core: si bloqueaste a Ana, la quedada se canceló y Ana ya no sale en Mi gente. Nunca vacío (11.4).
+  // 1.1 de app core: si bloqueaste a Ana, la quedada se canceló y Ana ya no sale en Mi gente. Nunca vacío (11.4, v0.7).
   const quedadas = useDatos((s) => s.quedadas)
   if (quedadas.some((q) => q.con === 'ana' && q.estado === 'cancelada')) {
     return (
-      <Movil cabecera={<div className="movil-cabecera" style={{ paddingLeft: 20 }}><span className="eti eti-11 eti-3">MI GENTE</span></div>} nav="MI GENTE" pie={<Tecla variante="principal" onClick={() => navegar('/piloto/1/proponer-plan')}>Proponer un plan</Tecla>}>
-        <Titulo>Tu próximo plan</Titulo>
-        <span className="eti">ESTA SEMANA PUEDES EMPEZAR TÚ</span>
-        <Texto>Propón un plan en un punto {MARCA} o únete a la sesión gratis del Ayuntamiento.</Texto>
+      <Movil cabecera={<div className="movil-cabecera" style={{ paddingLeft: 20 }}><span className="eti eti-11 eti-3">MI GENTE</span></div>} nav="MI GENTE" pie={<Tecla variante="principal" onClick={() => navegar('/piloto/1/cerca')}>Ver planes</Tecla>}>
+        <Texto>Aún no has repetido con nadie. Cuando alguien y tú digáis «repetiría», aparecerá aquí.</Texto>
       </Movil>
     )
   }
@@ -498,7 +496,7 @@ export function LlegaTarde() {
   )
 }
 
-/** 27b · ¿Qué hacemos? A la hora + 10 min sin respuesta. Movi pregunta a Ana en privado si está bien. */
+/** 27b · ¿Qué hacemos? A la hora + 10 min sin respuesta. la app pregunta a Ana en privado si está bien. */
 export function QueHacemos() {
   const navegar = useNavigate()
   return (

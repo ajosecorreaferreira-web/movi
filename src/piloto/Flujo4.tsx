@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ChevronRight, Lock, LockOpen, ShieldCheck } from 'lucide-react'
+import { ChevronRight, Lock, LockOpen } from 'lucide-react'
 import { AnilloSemana, Canales, Interruptor, Led, Pantalla, Pase, Sello, SelloElegible, SELLOS, suena, TarjetaPlan, Tecla, useSonido, type NombreSello } from '@/ds'
 import { lecturaSemanal } from './lecturas'
 import { usePiloto, type PreguntaFicha } from './estado'
@@ -312,8 +312,9 @@ export function Ajustes() {
       <Texto tenue>Clic de las teclas, acordes y la voz que cuenta. Nunca son la única señal. En iPhone, la app no puede vibrar; el sonido sigue.</Texto>
       {/* Yo › Ayuda › Normas (1.6 de app core). */}
       <span className="eti" style={{ paddingTop: 8 }}>AYUDA</span>
-      <Link to="/piloto/4/normas" className="enlace" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, minHeight: 44 }}>
-        <ShieldCheck size={16} strokeWidth={1.5} aria-hidden />Normas
+      <Link to="/piloto/4/normas" className="modulo fila-ayuda" onClick={() => suena.tecla()}>
+        <span style={{ fontSize: 16 }}>Normas</span>
+        <ChevronRight size={20} strokeWidth={1.5} aria-hidden />
       </Link>
     </Movil>
   )
