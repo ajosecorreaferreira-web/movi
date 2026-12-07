@@ -57,7 +57,10 @@ function TarjetaSesion({ s, onAbrir }: { s: Sesion; onAbrir: () => void }) {
   )
 }
 
-/** C · Tarjeta de sesión · estantería: muñeco, título, onda pequeña, minutos y nivel. */
+/**
+ * C · Tarjeta de sesión · estantería: muñeco, título, minutos y nivel, como la tarjeta de Cerca. Sin onda: R20 de
+ * Instrumento (nunca en la tarjeta de la lista) y R22 (una pantalla, un dibujo); la onda está en la ficha.
+ */
 function TarjetaEstante({ s, veces, onAbrir }: { s: Sesion; veces?: number; onAbrir: () => void }) {
   return (
     <button type="button" className="tarjeta-estante" onClick={() => { suena.tecla(); onAbrir() }}>
@@ -66,9 +69,9 @@ function TarjetaEstante({ s, veces, onAbrir }: { s: Sesion; veces?: number; onAb
       </span>
       <span className="tarjeta-estante-info">
         <span className="tarjeta-estante-titulo">{s.titulo}</span>
-        <OndaMini tramos={s.tramos} ancho={124} alto={18} />
         {veces !== undefined && <span className="eti eti-10">{veces} VECES</span>}
-        <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)', letterSpacing: '0.04em' }}>{s.minutos} MIN · {nivelTexto(s)}</span>
+        <span className="eti eti-10 tarjeta-dato"><span aria-hidden className="cuadro" style={{ background: 'var(--color-tiempo)' }} />{s.minutos} MIN</span>
+        <span className="eti eti-10 tarjeta-dato" style={{ color: 'var(--color-tinta-2)' }}><span aria-hidden className="cuadro redondo" style={{ background: 'var(--color-nivel)' }} />{nivelTexto(s)}</span>
       </span>
     </button>
   )

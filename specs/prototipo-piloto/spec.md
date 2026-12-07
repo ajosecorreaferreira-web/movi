@@ -2,7 +2,7 @@
 
 **Versión:** 0.5 · **Fecha:** 2026-12-07
 **Cambios 0.5 (decisiones de José sobre la auditoría, 7 dic; conexión v0.17):** sin cuenta, Cerca y los planes enseñan iniciales; con cuenta, el nombre de pila (R15 de conexión). «Proponer un plan» en grupo pide la identidad a quien organiza, una vez (C2 de conexión). La ficha completa está en Yo (C3 de conexión). «Proponer otra cosa» desaparece tras usarla (C13 de conexión). La voz cuenta con el mismo reloj que el muñeco (C3). Las fotos se guardan para usar sin conexión (C5). En `localStorage` también vive el interruptor de sonido.
-**Cambios 0.4 (app core v0.4, 3 dic):** entran en el piloto la navegación de abajo (N1 de app core), el mapa de Cerca (sección 5 de app core) y la pestaña Entrenar (sección 14 de app core). ENTRENAR lleva a la pestaña Entrenar, nunca a una sesión. En el panel de demo, las cifras de «se repiten» van marcadas como de ejemplo.
+**Cambios 0.4 (app core v0.4, 3 dic):** entran en el piloto la navegación de abajo (NAV de app core), el mapa de Cerca (sección 5 de app core) y la pestaña Entrenar (sección 14 de app core). ENTRENAR lleva a la pestaña Entrenar, nunca a una sesión. En el panel de demo, las cifras de «se repiten» van marcadas como de ejemplo.
 **Cambios 0.3, flujo 2 (2 dic, tarde):** sin avisos del sistema dibujados (el contexto va en el panel de demo, R26 de Instrumento); sello «COMPROBADA», Tarjeta de plan única y Tecla de selección en todo el piloto; pantallas nuevas «Llega tarde», «¿Qué hacemos?», «Entrenar por tu cuenta · hecho», «Te guardó tu parte» y «¿Qué pasó?». En el panel de demo, si Ana llega tarde.
 **Cambios 0.3 (revisión de José, 2 dic; conexión v0.12, Instrumento v0.17):** la confianza a elección («Solo con identidad comprobada» al crear un plan); pantallas nuevas «Proponer un plan», «Proponer otra cosa», «Te proponen otra cosa», «Esta vez no puede» y «Plan hecho»; Cerca con la semana fija y tarjetas iguales; onda sobre aluminio; un solo muñeco con «LADO · FRENTE»; «Por qué se comprueba» y Didit en cuatro pasos; «Identidad comprobada» sola. En el panel de demo, si el plan de Ana pide identidad y qué contesta Ana a tu propuesta.
 **Cambios 0.2:** fuera el selfie; comprobación de identidad simulada (conexión v0.11) y nuevas opciones del panel de demo. · **Estado:** aprobada (José, 7 dic)
@@ -27,7 +27,7 @@ Una PWA instalable que recorre las pantallas de Paper «Piloto 1» a «Piloto 4�
 | 1 · Cerca · Mapa | «LISTA · MAPA» en Cerca, el mapa de Las Rozas (con sesiones, zona tocada y sin sesiones) y la hoja de planes por cercanía | El dibujo desde datos de OpenStreetMap, el zoom con dos dedos y con «+» y «−», la elección recordada en el móvil | Tu posición (nunca se pide la ubicación real, R1) |
 | 4 · Después de entrenar | ¿Repetirías?, encajasteis y sellos, pregunta de la ficha, Hecho, sí mutuo, sellos en Yo, Yo › Tu ficha (la ficha completa), Yo › Ajustes (sonido y vibración), quien organiza | Todo el recorrido | El sí de Ana y el total del grupo |
 
-**Navegación (N1 de app core):** la barra de abajo está en todas las pantallas de primer nivel y en sus detalles. Solo se esconde de «¿Empezamos?» a «Lo que te llevas».
+**Navegación (NAV de app core):** la barra de abajo está en todas las pantallas de primer nivel y en sus detalles. Solo se esconde de «¿Empezamos?» a «Lo que te llevas».
 
 **Panel de demo:** se abre tocando tres veces el logo o con `?demo`. Desde ahí se puede:
 - saltar a cualquier flujo;
@@ -94,4 +94,4 @@ Cuentas reales, servidor, chat real, comprobación de identidad real (cámara, D
 ## Trazabilidad
 
 - **Diseño:** páginas de Paper «Piloto 0 · Entrenar», «Piloto 1 · Primera interacción», «Piloto 1 · Cerca · Mapa», «Piloto 2 · El encuentro», «Piloto 3 · Entrenar con Ana» y «Piloto 4 · Después de entrenar».
-- **Specs:** `specs/app-core/spec.md` v0.5 (N1, secciones 5 y 14), `specs/conexion/spec.md` v0.17, `specs/workout-engine.md` v1.11 y `specs/foundations/instrumento.md` v0.21.
+- **Specs:** `specs/app-core/spec.md` v0.5 (NAV, secciones 5 y 14), `specs/conexion/spec.md` v0.17, `specs/workout-engine.md` v1.11 y `specs/foundations/instrumento.md` v0.21.

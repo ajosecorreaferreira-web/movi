@@ -2,9 +2,10 @@
 
 **Versión:** 0.5
 **Fecha:** 2026-12-03
+**Ajuste del 8 dic (José):** la regla de navegación pasa a llamarse NAV, sin número. Las tarjetas de las estanterías de Entrenar pierden la onda (sección 14).
 **Ajuste del 7 dic (sin cambio de reglas):** trazabilidad con las versiones actuales; la fila Mapa de la arquitectura dice lo mismo que la sección 5; la página de Paper de Entrenar es «Piloto 0 · Entrenar».
-**Cambios 0.5 (decisiones de José antes de pintar la seguridad, 3 dic):** S4 protege quién avisó, no que hubo un aviso (la DSA pide explicar la medida); texto de la pausa preventiva (11.7). Bloqueos va en Yo, junto a Ajustes (9). Sin navegación en los pasos que se cierran con la X (N1). «Guardamos el chat…» solo si hay chat (1.2).
-**Cambios 0.4 (José, 3 dic):** la navegación de abajo no desaparece al tocar ENTRENAR: solo se esconde dentro de una sesión en marcha (N1). La pestaña Entrenar deja de llevar directo a la sesión con Ana y pasa a ser un sitio propio: lo próximo, «¿Cómo estás hoy?» y pocas estanterías de sesiones (sección 14). El mapa de Cerca entra ya en el piloto, como mapa de Instrumento dibujado de Las Rozas, sin proveedor de teselas (sección 5; D4 cambia).
+**Cambios 0.5 (decisiones de José antes de pintar la seguridad, 3 dic):** S4 protege quién avisó, no que hubo un aviso (la DSA pide explicar la medida); texto de la pausa preventiva (11.7). Bloqueos va en Yo, junto a Ajustes (9). Sin navegación en los pasos que se cierran con la X (NAV). «Guardamos el chat…» solo si hay chat (1.2).
+**Cambios 0.4 (José, 3 dic):** la navegación de abajo no desaparece al tocar ENTRENAR: solo se esconde dentro de una sesión en marcha (NAV). La pestaña Entrenar deja de llevar directo a la sesión con Ana y pasa a ser un sitio propio: lo próximo, «¿Cómo estás hoy?» y pocas estanterías de sesiones (sección 14). El mapa de Cerca entra ya en el piloto, como mapa de Instrumento dibujado de Las Rozas, sin proveedor de teselas (sección 5; D4 cambia).
 **Cambios 0.3 (contraste con las demás specs, 3 dic):** se resuelven los choques que encontró Claude Code. Bloquear ya no archiva el chat de la otra persona al momento (R18 de conexión). Solo personas adultas (cambia el motor y producto). El mapa sigue la fila Mapa de Instrumento. «Así te ven» encaja con C8 de conexión. Si quien organiza no llega, cuenta como plantón suyo (R28 de conexión). Los tipos usan los nombres que ya existen en las specs y en el código (sección 2.1). Pide cambios en conexión, producto y el motor (Trazabilidad).
 **Cambios 0.2:** menos barrera para quien organiza. Cualquiera con identidad comprobada puede organizar planes de grupo de hasta 6 personas en puntos Movi; el alta del equipo solo hace falta para clases guiadas y grupos de más de 6. Se añade R0: la seguridad no puede ser una barrera de entrada.
 **Estado:** aprobada (José, 7 dic)
@@ -18,7 +19,7 @@ El piloto enseña cómo se siente Movi. La app core lo hace funcionar con person
 
 Lo que ya está en `specs/conexion/spec.md`, `specs/foundations/producto.md` y `specs/workout-engine.md` no se repite aquí: esta spec dice **qué hace falta por debajo** y **las pantallas que faltan**.
 
-**N1 — La navegación de abajo** (CERCA · ENTRENAR · MI GENTE · YO) está en todas las pantallas de primer nivel y en sus detalles. Solo se esconde dentro de una sesión en marcha, de «¿Empezamos?» a «Lo que te llevas», para no tocarla sin querer. Ahí, la salida es «PAUSA › TERMINAR ANTES», y al salir vuelve la navegación. Tampoco hay navegación en los pasos que se cierran con la X (el registro, la comprobación de identidad, Bloquear y Algo no fue bien), v0.5. Ninguna pestaña lleva directo a una sesión en marcha.
+**NAV — La navegación de abajo** (hasta el 8 dic se llamaba N1; sin número para no confundirla con las normas) (CERCA · ENTRENAR · MI GENTE · YO) está en todas las pantallas de primer nivel y en sus detalles. Solo se esconde dentro de una sesión en marcha, de «¿Empezamos?» a «Lo que te llevas», para no tocarla sin querer. Ahí, la salida es «PAUSA › TERMINAR ANTES», y al salir vuelve la navegación. Tampoco hay navegación en los pasos que se cierran con la X (el registro, la comprobación de identidad, Bloquear y Algo no fue bien), v0.5. Ninguna pestaña lleva directo a una sesión en marcha.
 
 ---
 
@@ -385,7 +386,7 @@ Para los locales con `recepcion: true`:
    - «PROPONERLA» (tinta): la convierte en un plan para hacerla con alguien. Es la tecla principal porque en Movi entrenar es con alguien, y cada sesión propuesta da un plan más a Cerca;
    - «EMPEZAR POR MI CUENTA».
    La respuesta se recuerda solo ese día. No es un diario de ánimo.
-3. **Estanterías.** Como mucho cuatro, cada una con un máximo de 10 sesiones, en tarjetas iguales (muñeco, onda pequeña, minutos y nivel):
+3. **Estanterías.** Como mucho cuatro, cada una con un máximo de 10 sesiones, en tarjetas iguales (muñeco, minutos y nivel, como en Cerca). La onda no va en la tarjeta (R20 y R22 de Instrumento): está en la ficha de la sesión.
    - **Para ti:** según tu nivel, tu historial y lo que has repetido.
    - **Las que más se repiten en Las Rozas esta semana:** el top 10, con la cifra real («23 VECES»). Es la prueba social de Movi (R8 de producto) y premia lo que hace volver, que es nuestra estrella polar. Nada de estrellas ni medias (R20 de conexión).
    - **Para hacer con alguien:** las pensadas para pareja o grupo, con variantes para cada nivel.

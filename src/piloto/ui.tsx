@@ -94,7 +94,7 @@ export function Cabecera({
 }
 
 /**
- * El marco de una pantalla de Paper (390 × 844). La navegación de abajo sale sola según la ruta (N1 de app core):
+ * El marco de una pantalla de Paper (390 × 844). La navegación de abajo sale sola según la ruta (NAV de app core):
  * `nav` solo hace falta para cambiar el destino encendido.
  */
 export function Movil({ cabecera, children, pie, nav }: { cabecera?: ReactNode; children: ReactNode; pie?: ReactNode; nav?: Destino }) {

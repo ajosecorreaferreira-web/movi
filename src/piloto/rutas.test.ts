@@ -13,7 +13,7 @@ describe('conexión C5: nadie entra sin comprobar en un plan que pide identidad'
   })
 })
 
-describe('N1 de app core: la navegación de abajo', () => {
+describe('NAV de app core: la navegación de abajo', () => {
   it('está en las pantallas de primer nivel y en sus detalles', () => {
     expect(navDe('/piloto/1/cerca')).toBe('CERCA')
     expect(navDe('/piloto/1/plan-pareja')).toBe('CERCA')
