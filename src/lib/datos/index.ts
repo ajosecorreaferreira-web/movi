@@ -4,4 +4,6 @@
  */
 export { datosDemo as datos, useDatosDemo as useDatos, AHORA_DEMO, YO } from './demo'
 export * from './tipos'
-export { cola, limite, plazoTexto, prioridadDe, estadoTrasAviso, PLAZO_HORAS, MAX_CUENTANOS } from './reglas'
+export { cola, limite, plazoTexto, prioridadDe, estadoTrasAviso, buscarPersonas, norma, normaEnTexto, NORMAS, PLAZO_HORAS, MAX_CUENTANOS } from './reglas'
+export type { Norma } from './reglas'
+export type { QuedadaDemo } from './demo'

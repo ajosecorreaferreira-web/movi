@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Led, Tecla } from '@/ds'
 import { MARCA } from '@/lib/marca'
-import { AHORA_DEMO, YO, cola, datos, plazoTexto, useDatos, type Aviso, type CategoriaAviso, type EstadoCuenta, type Medida } from '@/lib/datos'
+import { AHORA_DEMO, NORMAS, YO, buscarPersonas, cola, datos, normaEnTexto, plazoTexto, useDatos, type Aviso, type CategoriaAviso, type EstadoCuenta, type Medida, type NormaId } from '@/lib/datos'
 import './equipo.css'
 
 /**
@@ -105,7 +105,7 @@ function Avisos({ abiertos }: { abiertos: Aviso[] }) {
   return (
     <>
       <header style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <h1 className="titulo" style={{ fontSize: 40, lineHeight: '44px' }}>Avisos</h1>
+        <h1 className="titulo equipo-titulo">Avisos</h1>
         <span className="eti eti-3">{abiertos.length} {abiertos.length === 1 ? 'ABIERTO' : 'ABIERTOS'} · POR PRIORIDAD Y ANTIGÜEDAD</span>
       </header>
       <div className="equipo-tabla" aria-label="Avisos abiertos">
@@ -144,7 +144,7 @@ function Avisos({ abiertos }: { abiertos: Aviso[] }) {
 /** Un aviso abierto: texto, chat de la quedada, historial y las teclas de decisión (1.3). */
 function Detalle({ aviso }: { aviso: Aviso }) {
   const [medida, setMedida] = useState<Medida | null>(null)
-  const [norma, setNorma] = useState('')
+  const [norma, setNorma] = useState<NormaId | null>(null)
   const [motivo, setMotivo] = useState('')
   const avisos = useDatos((s) => s.avisos)
   const decisiones = useDatos((s) => s.decisiones)
@@ -152,13 +152,14 @@ function Detalle({ aviso }: { aviso: Aviso }) {
   const historial = avisos.filter((a) => a.sobre === aviso.sobre && a.id !== aviso.id)
   const anteriores = decisiones.filter((d) => historial.some((a) => a.id === d.avisoId))
   // Sin medidas no hay norma que citar; cualquier otra medida la lleva, con su motivo (1.3).
-  const lista = medida !== null && motivo.trim() !== '' && (medida === 'ninguna' || norma.trim() !== '')
+  const sinMedidas = medida === 'ninguna'
+  const lista = medida !== null && motivo.trim() !== '' && (sinMedidas || norma !== null)
   return (
     <section className="equipo-detalle" aria-label={`Aviso sobre ${persona?.nombrePila}`}>
       <div className="equipo-columna">
         <span className="eti eti-10 eti-3">QUÉ PASÓ</span>
         <span className="eti">{CATEGORIA[aviso.categoria]}</span>
-        <p className="texto">{aviso.texto ?? 'Sin texto. Lo marcó el filtro automático del chat.'}</p>
+        <p className="texto">{aviso.texto ?? (aviso.categoria === 'filtro_automatico' ? 'Sin texto. Lo marcó el filtro automático del chat.' : 'Sin texto.')}</p>
         {aviso.planId && CHAT[aviso.planId] && (
           <>
             <span className="eti eti-10 eti-3" style={{ paddingTop: 8 }}>CHAT DE LA QUEDADA · SOLO LIGADO A ESTE AVISO</span>
@@ -175,50 +176,90 @@ function Detalle({ aviso }: { aviso: Aviso }) {
         <div className="equipo-medidas">
           {MEDIDAS.map((m) => <Tecla key={m.medida} led="apagado" enclavada={medida === m.medida} onClick={() => setMedida(m.medida)}>{m.texto}</Tecla>)}
         </div>
-        <label className="equipo-campo">
-          <span className="eti eti-10 eti-3">NORMA QUE INCUMPLIÓ</span>
-          <input value={norma} onChange={(e) => setNorma(e.target.value)} disabled={medida === 'ninguna'} />
-        </label>
+        {/* Una de las normas de 1.6; con «sin medidas» no se cita ninguna. */}
+        <span className="eti eti-10 eti-3" id="equipo-norma">NORMA QUE INCUMPLIÓ</span>
+        <div className="equipo-normas" role="group" aria-labelledby="equipo-norma">
+          {NORMAS.map((n) => (
+            <Tecla key={n.id} led="apagado" enclavada={!sinMedidas && norma === n.id} disabled={sinMedidas} title={normaEnTexto(n.id)} onClick={() => setNorma(n.id)}>
+              {`${n.id} · ${n.nombre.toUpperCase()}`}
+            </Tecla>
+          ))}
+        </div>
         <label className="equipo-campo">
           <span className="eti eti-10 eti-3">MOTIVO · LO LEE LA PERSONA, NUNCA QUIÉN AVISÓ</span>
           <textarea rows={3} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
         </label>
-        <Tecla variante="principal" icono="check" disabled={!lista} onClick={() => medida && datos.decidir(aviso.id, medida, norma.trim(), motivo.trim())}>Registrar la decisión</Tecla>
+        <Tecla variante="principal" icono="check" disabled={!lista} onClick={() => medida && datos.decidir(aviso.id, medida, sinMedidas ? null : norma, motivo.trim())}>Registrar la decisión</Tecla>
       </div>
     </section>
   )
 }
 
+/** Personas (12.1): buscar por nombre de pila o id, ver estado, avisos y decisiones; pausar o reactivar. */
 function Personas() {
-  const personas = useDatos((s) => s.personas).filter((p) => p.id !== YO)
+  const [q, setQ] = useState('')
+  const todas = useDatos((s) => s.personas)
+  const avisos = useDatos((s) => s.avisos)
+  const decisiones = useDatos((s) => s.decisiones)
+  const personas = buscarPersonas(todas.filter((p) => p.id !== YO), q)
   return (
     <>
-      <h1 className="titulo" style={{ fontSize: 40, lineHeight: '44px' }}>Personas</h1>
+      <h1 className="titulo equipo-titulo">Personas</h1>
+      <label className="equipo-campo equipo-buscar">
+        <span className="eti eti-10 eti-3">BUSCAR POR NOMBRE DE PILA O ID</span>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} />
+      </label>
       <div className="equipo-tabla" aria-label="Personas">
-        {personas.map((p) => (
-          <div key={p.id} className="equipo-fila equipo-fila-persona">
-            <span className="texto" style={{ fontSize: 15 }}>{p.nombrePila}</span>
-            <span className="eti eti-3">{p.id.toUpperCase()}</span>
-            <span className="eti">{ESTADO_CUENTA[p.estado]}</span>
-          </div>
-        ))}
+        {personas.length === 0 && <span className="texto texto-3" style={{ padding: 20 }}>Nadie con ese nombre o id.</span>}
+        {personas.map((p) => {
+          const suyos = avisos.filter((a) => a.sobre === p.id)
+          const n = decisiones.filter((d) => suyos.some((a) => a.id === d.avisoId)).length
+          // Pausar solo una cuenta activa; cualquier otro estado (pausa, sin pareja, suspendida) se reactiva. Nunca rebaja una baja.
+          const pausada = p.estado !== 'activa'
+          return (
+            <div key={p.id} className="equipo-fila equipo-fila-persona">
+              <span className="texto" style={{ fontSize: 15 }}>{p.nombrePila}</span>
+              <span className="eti eti-3">{p.id.toUpperCase()}</span>
+              <span className="eti">{ESTADO_CUENTA[p.estado]}</span>
+              <span className="eti eti-3">{suyos.length} {suyos.length === 1 ? 'AVISO' : 'AVISOS'} · {n} {n === 1 ? 'DECISIÓN' : 'DECISIONES'}</span>
+              {p.estado === 'baja' ? <span /> : (
+                <Tecla onClick={() => datos.ponerEstado(p.id, pausada ? 'activa' : 'pausa_preventiva')} aria-label={`${pausada ? 'Reactivar' : 'Pausar'} a ${p.nombrePila}`}>
+                  {pausada ? 'Reactivar' : 'Pausar'}
+                </Tecla>
+              )}
+            </div>
+          )
+        })}
       </div>
     </>
   )
 }
 
+/** Revisiones (12.1): las peticiones «No estoy de acuerdo»; el equipo mantiene o cambia la decisión. */
 function Revisiones() {
   const revisiones = useDatos((s) => s.revisiones)
+  const decisiones = useDatos((s) => s.decisiones)
   return (
     <>
-      <h1 className="titulo" style={{ fontSize: 40, lineHeight: '44px' }}>Revisiones</h1>
+      <h1 className="titulo equipo-titulo">Revisiones</h1>
       <span className="eti eti-3">LAS PETICIONES «NO ESTOY DE ACUERDO»</span>
-      {revisiones.length === 0 ? <span className="texto texto-3">Ninguna abierta.</span> : revisiones.map((r, i) => (
-        <div key={`${r.decisionId}-${i}`} className="modulo">
-          <span className="eti">{r.estado === 'abierta' ? 'ABIERTA' : r.estado === 'mantenida' ? 'MANTENIDA' : 'CAMBIADA'} · {r.decisionId ? 'SOBRE UNA DECISIÓN' : 'SOBRE UNA PAUSA PREVENTIVA'}</span>
-          {r.texto && <span className="texto">{r.texto}</span>}
-        </div>
-      ))}
+      {revisiones.length === 0 ? <span className="texto texto-3">Ninguna abierta.</span> : revisiones.map((r, i) => {
+        const d = decisiones.find((x) => x.id === r.decisionId)
+        return (
+          <div key={`${r.decisionId}-${i}`} className="modulo equipo-revision">
+            <span className="eti">{r.estado === 'abierta' ? 'ABIERTA' : r.estado === 'mantenida' ? 'MANTENIDA' : 'CAMBIADA'} · {d ? (MEDIDAS.find((m) => m.medida === d.medida)?.texto ?? '') : 'PAUSA PREVENTIVA'}</span>
+            {d?.norma && <span className="texto">{normaEnTexto(d.norma)}</span>}
+            {d && <span className="texto texto-3">{d.motivo}</span>}
+            <span className="texto">{r.texto || 'Sin texto: pulsó «No estoy de acuerdo».'}</span>
+            {r.estado === 'abierta' && (
+              <div className="equipo-revision-teclas">
+                <Tecla onClick={() => datos.resolverRevision(i, 'mantenida')}>Mantener</Tecla>
+                <Tecla onClick={() => datos.resolverRevision(i, 'cambiada')}>Cambiar</Tecla>
+              </div>
+            )}
+          </div>
+        )
+      })}
     </>
   )
 }

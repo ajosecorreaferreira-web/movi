@@ -6,6 +6,7 @@ import { GrabacionCorta, ProponerOtraCosa, TeProponen } from './Propuestas'
 import { usePiloto } from './estado'
 import { useSeguridad } from './seguridadPasos'
 import { MARCA } from '@/lib/marca'
+import { useDatos } from '@/lib/datos'
 import { PATRON_SENAL, PLANES, VIBRACION_SENAL } from './datos'
 import { Cabecera, Etiqueta, Lugar, MenuPuntos, Movil, PuntoExacto, Texto, Titulo } from './ui'
 
@@ -67,6 +68,17 @@ export function PocoMargen() {
 /** 03 · Tu próximo plan. */
 export function Proximo() {
   const navegar = useNavigate()
+  // 1.1 de app core: si bloqueaste a Ana, la quedada se canceló y Ana ya no sale en Mi gente. Nunca vacío (11.4).
+  const quedadas = useDatos((s) => s.quedadas)
+  if (quedadas.some((q) => q.con === 'ana' && q.estado === 'cancelada')) {
+    return (
+      <Movil cabecera={<div className="movil-cabecera" style={{ paddingLeft: 20 }}><span className="eti eti-11 eti-3">MI GENTE</span></div>} nav="MI GENTE" pie={<Tecla variante="principal" onClick={() => navegar('/piloto/1/proponer-plan')}>Proponer un plan</Tecla>}>
+        <Titulo>Tu próximo plan</Titulo>
+        <span className="eti">ESTA SEMANA PUEDES EMPEZAR TÚ</span>
+        <Texto>Propón un plan en un punto {MARCA} o únete a la sesión gratis del Ayuntamiento.</Texto>
+      </Movil>
+    )
+  }
   return (
     <Movil cabecera={<div className="movil-cabecera" style={{ paddingLeft: 20 }}><span className="eti eti-11 eti-3">MI GENTE</span></div>} nav="MI GENTE" pie={<Tecla variante="principal" onClick={() => navegar('/piloto/2/chat')}>Abrir el chat</Tecla>}>
       <Titulo>Tu próximo plan</Titulo>

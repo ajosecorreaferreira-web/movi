@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Lock, Play, Plus, ShieldCheck } from 'lucide-react'
 import { Campo, FilaEjercicio, Interruptor, Led, Onda, SelectorCuando, SelloComprobada, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
 import { claveDe, enRango } from '@/ds/cuando'
@@ -8,6 +8,7 @@ import { trasApuntarseEnPareja } from './rutas'
 import { MARCA } from '@/lib/marca'
 import { useDatos, YO } from '@/lib/datos'
 import { EJERCICIOS_GRUPO, EJERCICIOS_PAREJA, ENTRENO_GRUPO, ENTRENO_PAREJA, nombreVisible, PLANES, type Plan } from './datos'
+import { AvisoGrupoBloqueo } from './Seguridad'
 import { Mapa } from './mapa/Mapa'
 import { AnilloEncendido, Cabecera, Lugar, Movil, PasosRegistro, PuntoExacto, Texto, Titulo } from './ui'
 import { LogoApple, LogoGoogle } from './logos'
@@ -238,7 +239,7 @@ export function Cuenta() {
       <Texto>Para guardar tu plan y avisarte. Sin teléfono y sin contraseñas.</Texto>
       {ios ? teclas.reverse() : teclas}
       <p className="texto" style={{ fontSize: 15 }}>
-        Al seguir aceptas la <a href="/privacidad" style={{ color: 'var(--color-tinta)' }}>política de privacidad</a> y las <a href="/aviso-legal" style={{ color: 'var(--color-tinta)' }}>condiciones</a>
+        Al seguir aceptas la <a href="/privacidad" style={{ color: 'var(--color-tinta)' }}>política de privacidad</a>, las <a href="/aviso-legal" style={{ color: 'var(--color-tinta)' }}>condiciones</a> y las <Link to="/piloto/4/normas" style={{ color: 'var(--color-tinta)' }}>normas</Link>
       </p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} aria-hidden>
         <span style={{ flex: 1, height: 1, background: 'var(--color-linea)' }} />
@@ -305,6 +306,7 @@ export function Dentro() {
       cabecera={<Cabecera atras="/piloto/1/cerca" menu={false} titulo="VOLVER A CERCA" />}
       pie={<Tecla variante="principal" icono="check" onClick={calendario}>Añadir al calendario</Tecla>}
     >
+      <AvisoGrupoBloqueo quien={QUIEN_PLAN.caminata!} />
       {/* Sin «Grabar mi saludo» (aún sin pantalla en Paper), el conjunto se centra en el alto: margin-block auto no recorta si no cabe. */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBlock: 'auto' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>

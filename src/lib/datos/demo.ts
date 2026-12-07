@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { cola, estadoTrasAviso, prioridadDe } from './reglas'
-import type { Aviso, Bloqueo, CategoriaAviso, Decision, EstadoCuenta, Medida, PersonaEquipo, Revision } from './tipos'
+import type { Aviso, Bloqueo, CategoriaAviso, Decision, EstadoCuenta, Medida, NormaId, PersonaEquipo, Revision } from './tipos'
 
 /**
  * La capa de datos en modo demo (A4 de app core): todo en memoria, nada sale del móvil.
@@ -31,7 +31,12 @@ const AVISOS: Aviso[] = [
   { id: 'av-4', categoria: 'filtro_automatico', prioridad: 'normal', estado: 'abierto', sobre: 'p-512', llego: iso(25, 9, 15) },
 ]
 
+/** La quedada en pareja pendiente del piloto (Mi gente: fuerza con Ana, viernes 8:00). Solo existe en la demo. */
+export type QuedadaDemo = { id: string; con: string; estado: 'pendiente' | 'cancelada' }
+const QUEDADAS: QuedadaDemo[] = [{ id: 'q-fuerza', con: 'ana', estado: 'pendiente' }]
+
 type Estado = {
+  quedadas: QuedadaDemo[]
   personas: PersonaEquipo[]
   avisos: Aviso[]
   bloqueos: Bloqueo[]
@@ -41,12 +46,12 @@ type Estado = {
   enviados: string[]
 }
 
-const inicial = (): Estado => ({ personas: PERSONAS.map((p) => ({ ...p })), avisos: AVISOS.map((a) => ({ ...a })), bloqueos: [], decisiones: [], revisiones: [], enviados: [] })
+const inicial = (): Estado => ({ quedadas: QUEDADAS.map((q) => ({ ...q })), personas: PERSONAS.map((p) => ({ ...p })), avisos: AVISOS.map((a) => ({ ...a })), bloqueos: [], decisiones: [], revisiones: [], enviados: [] })
 
 /** Se guarda en este navegador para que lo que se avisa en el piloto llegue a /equipo en otra pestaña (S6, en demo). */
 export const CLAVE_DATOS = 'movi.datos-demo'
 export const useDatosDemo = create<Estado>()(
-  persist(() => inicial(), { name: CLAVE_DATOS, version: 2, storage: createJSONStorage(() => localStorage) }),
+  persist(() => inicial(), { name: CLAVE_DATOS, version: 3, storage: createJSONStorage(() => localStorage) }),
 )
 
 if (typeof window !== 'undefined') {
@@ -72,10 +77,16 @@ function estadoTrasDecision(actual: EstadoCuenta, medida: Medida): EstadoCuenta 
 export const datosDemo = {
   reiniciar: () => set(inicial()),
 
-  /** Bloquear (1.1): nadie se entera; se puede deshacer en Yo › Bloqueos. */
+  /**
+   * Bloquear (1.1): nadie se entera; se puede deshacer en Yo › Bloqueos. La quedada en pareja pendiente se cancela
+   * (la otra persona solo recibe el aviso neutro de plan cancelado, 11.3) y desbloquear no la devuelve.
+   */
   bloquear(a: string) {
     if (get().bloqueos.some((b) => b.de === YO && b.a === a)) return
-    set({ bloqueos: [...get().bloqueos, { de: YO, a, fecha: AHORA_DEMO.toISOString() }] })
+    set({
+      bloqueos: [...get().bloqueos, { de: YO, a, fecha: AHORA_DEMO.toISOString() }],
+      quedadas: get().quedadas.map((q) => (q.con === a && q.estado === 'pendiente' ? { ...q, estado: 'cancelada' } : q)),
+    })
   },
   desbloquear(a: string) {
     set({ bloqueos: get().bloqueos.filter((b) => !(b.de === YO && b.a === a)) })
@@ -99,9 +110,11 @@ export const datosDemo = {
   cola: () => cola(get().avisos),
 
   /** Decisión del equipo (1.3): queda registrada con motivo, quién y cuándo, y cierra el aviso. */
-  decidir(avisoId: string, medida: Medida, norma: string, motivo: string) {
+  decidir(avisoId: string, medida: Medida, norma: NormaId | null, motivo: string) {
     const aviso = get().avisos.find((a) => a.id === avisoId)
     if (!aviso) return
+    // Toda medida cita una norma de 1.6; «sin medidas» no cita ninguna.
+    if ((medida === 'ninguna') !== (norma === null)) return
     set({
       decisiones: [...get().decisiones, { id: nuevoId('de'), avisoId, medida, norma, motivo, equipoId: 'equipo-demo', fecha: AHORA_DEMO.toISOString() }],
       avisos: get().avisos.map((a) => (a.id === avisoId ? { ...a, estado: 'cerrado' } : a)),
@@ -114,9 +127,26 @@ export const datosDemo = {
    * aún no hay decisión: la revisión apunta al aviso (`decisionId` vacío hasta que el equipo decida).
    */
   pedirRevision(texto: string) {
-    const ultima = datosDemo.misDecisiones().at(-1)
+    // En pausa preventiva aún no hay decisión del aviso nuevo, aunque haya decisiones anteriores.
+    const ultima = datosDemo.persona(YO)?.estado === 'pausa_preventiva' ? undefined : datosDemo.misDecisiones().at(-1)
     set({ revisiones: [...get().revisiones, { decisionId: ultima?.id ?? '', texto, estado: 'abierta' }] })
   },
+
+  /**
+   * Panel · Revisiones (12.1): mantener la decisión o cambiarla. En la demo las revisiones las pide tu cuenta;
+   * cambiarla te devuelve a `activa`.
+   */
+  resolverRevision(indice: number, resultado: 'mantenida' | 'cambiada') {
+    const r = get().revisiones[indice]
+    if (!r || r.estado !== 'abierta') return
+    set({
+      revisiones: get().revisiones.map((x, i) => (i === indice ? { ...x, estado: resultado } : x)),
+      personas: resultado === 'cambiada' ? get().personas.map((p) => (p.id === YO ? { ...p, estado: 'activa' } : p)) : get().personas,
+    })
+  },
+
+  /** Panel · Personas (12.1): pausar (pausa preventiva) o reactivar. */
+  ponerEstado: (id: string, e: EstadoCuenta) => set({ personas: get().personas.map((p) => (p.id === id ? { ...p, estado: e } : p)) }),
 
   /** Las decisiones sobre tu cuenta, en orden: lo que ve la persona afectada (S5). */
   misDecisiones: () => get().decisiones.filter((d) => get().avisos.find((a) => a.id === d.avisoId)?.sobre === YO),
@@ -124,6 +154,6 @@ export const datosDemo = {
   misAvisosCerrados: () => get().avisos.filter((a) => a.estado === 'cerrado' && get().enviados.includes(a.id)),
 
   /** Panel de demo: poner tu cuenta en un estado. */
-  ponerMiEstado: (e: EstadoCuenta) => set({ personas: get().personas.map((p) => (p.id === YO ? { ...p, estado: e } : p)) }),
+  ponerMiEstado: (e: EstadoCuenta) => datosDemo.ponerEstado(YO, e),
   persona: (id: string) => get().personas.find((p) => p.id === id),
 }

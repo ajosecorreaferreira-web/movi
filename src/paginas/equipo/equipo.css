@@ -11,12 +11,18 @@
   .equipo-tabla { display: flex; flex-direction: column; overflow-x: auto; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
   .equipo-fila { display: grid; grid-template-columns: 130px minmax(240px, 1fr) 170px 130px 190px 180px; align-items: center; gap: 0; min-height: 64px; padding: 12px 20px; border: 0; border-top: 1px solid var(--color-linea); background: transparent; text-align: left; cursor: pointer; color: var(--color-tinta); }
   .equipo-fila[aria-pressed='true'] { background: var(--color-aluminio-pulsado); }
-  .equipo-fila-persona { grid-template-columns: 1fr 200px 240px; cursor: default; }
+  .equipo-fila-persona { grid-template-columns: 1fr 160px 220px 220px 140px; cursor: default; }
+  .equipo-buscar { max-width: 420px; }
+  .equipo-normas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .equipo-revision { display: flex; flex-direction: column; gap: 8px; }
+  .equipo-revision-teclas { display: flex; gap: 8px; }
+  .equipo-revision-teclas .tecla { width: auto; }
   .equipo-cabeza { min-height: 40px; padding-block: 0; border-top: 0; cursor: default; }
   .equipo-recorte { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 16px; }
   .equipo-detalle { display: grid; grid-template-columns: 2fr 3fr; gap: 20px; }
   .equipo-columna { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
-  .equipo-chat { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); }
+  .equipo-chat { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+  .equipo-titulo { font-size: 40px; line-height: 44px; }
   .equipo-medidas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .equipo-campo { display: flex; flex-direction: column; gap: 6px; }
   .equipo-campo input, .equipo-campo textarea { min-height: 44px; padding: 10px 12px; font-family: var(--font-display); font-size: 15px; line-height: 1.45; color: var(--color-tinta); background: var(--color-aluminio); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); resize: vertical; }

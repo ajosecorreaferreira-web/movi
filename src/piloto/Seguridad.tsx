@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { Ban, Phone } from 'lucide-react'
 import { Interruptor, Led, suena, Tecla } from '@/ds'
 import { MARCA } from '@/lib/marca'
-import { datos, MAX_CUENTANOS, useDatos, YO, type Medida } from '@/lib/datos'
+import { datos, MAX_CUENTANOS, NORMAS, normaEnTexto, useDatos, YO, type Medida } from '@/lib/datos'
 import { useNombre } from './estado'
 import { hayChat, NOMBRE, QUE_PASO, useSeguridad, volverTrasBloquear } from './seguridadPasos'
 import { Cabecera, Movil, Texto, Titulo } from './ui'
@@ -71,7 +71,7 @@ export function Bloqueada() {
 /** 02 · ¿Estás en peligro ahora? y ¿Qué pasó? (1 de 3). */
 export function QuePaso() {
   const navegar = useNavigate()
-  const { desde, set } = useSeguridad()
+  const { desde, categoria, set } = useSeguridad()
   return (
     <Movil cabecera={<Cabecera cerrar={desde} titulo="ALGO NO FUE BIEN · 1 DE 3" menu={false} />}>
       <div className="modulo" style={{ gap: 12 }}>
@@ -90,13 +90,15 @@ export function QuePaso() {
             key={q.categoria}
             type="button"
             className="tecla-motivo"
+            aria-pressed={categoria === q.categoria}
             onClick={() => {
               suena.tecla()
               set({ categoria: q.categoria })
               navegar('/piloto/5/algo/2')
             }}
           >
-            <Led tam={5} />
+            {/* R19 de Instrumento: la elegida queda enclavada, con su LED naranja (1.2). */}
+            <Led color={categoria === q.categoria ? 'gente' : 'apagado'} tam={5} />
             <span className="eti">{q.texto}</span>
           </button>
         ))}
@@ -181,9 +183,9 @@ const MEDIDA: Record<Medida, string> = {
 const DIAS: Partial<Record<Medida, number>> = { pausa_pareja_7: 7, pausa_pareja_30: 30 }
 
 /**
- * 06 · Tu cuenta (11.7). Sin atrás ni navegación. En la pausa preventiva, el texto de Paper. Tras una decisión, el
- * motivo, la norma, la medida y hasta cuándo (S5); esa variante no está en Paper. «NO ESTOY DE ACUERDO» abre una
- * revisión (1.3) y la respuesta se dice en la misma pantalla. Nunca quién avisó (S4).
+ * 06 · Tu cuenta (11.7). Sin atrás ni navegación. En la pausa preventiva, el texto de Paper (06). Tras una decisión
+ * (06b), la medida, hasta cuándo, la norma de 1.6 y el motivo (S5). «NO ESTOY DE ACUERDO» abre una revisión (1.3) y
+ * la respuesta se dice en la misma pantalla, sin tecla (06c). Nunca quién avisó (S4).
  */
 export function CuentaEnPausa() {
   const estado = useDatos((s) => s.personas.find((p) => p.id === YO)?.estado ?? 'activa')
@@ -209,13 +211,13 @@ export function CuentaEnPausa() {
           <Titulo>{MEDIDA[ultima.medida]}</Titulo>
           {hasta && <span className="eti" style={{ color: 'var(--color-tiempo)' }}>HASTA EL {fechaCorta(hasta.toISOString())}</span>}
           <div className="modulo">
-            {ultima.norma && <><span className="eti eti-10 eti-3">LA NORMA</span><Texto>{ultima.norma}</Texto></>}
+            {ultima.norma && <><span className="eti eti-10 eti-3">LA NORMA</span><Texto>{normaEnTexto(ultima.norma)}</Texto></>}
             <span className="eti eti-10 eti-3">EL MOTIVO</span>
             <Texto>{ultima.motivo}</Texto>
           </div>
         </>
       )}
-      {pedida && <Texto tenue>Hemos recibido tu petición.</Texto>}
+      {pedida && <Texto tenue>Hemos recibido tu petición. La revisamos en 7 días como mucho.</Texto>}
     </Movil>
   )
 }
@@ -241,6 +243,45 @@ export function Bloqueos() {
         )
       })}
       {bloqueos.length > 0 && <Texto tenue>Desbloquear no devuelve el chat ni la quedada.</Texto>}
+    </Movil>
+  )
+}
+
+/**
+ * 1.1: si ya estabas en un plan de grupo con alguien que bloqueaste (en la demo, la caminata de Lucía), solo tú ves
+ * este aviso. A la otra persona no le llega nada. Sin tecla negra: la de la pantalla sigue siendo la suya (R3).
+ */
+export function AvisoGrupoBloqueo({ quien }: { quien: string }) {
+  const navegar = useNavigate()
+  const bloqueos = useDatos((s) => s.bloqueos)
+  const sigue = useSeguridad((s) => s.sigueEnGrupo)
+  if (sigue || !bloqueos.some((b) => b.de === YO && b.a === quien)) return null
+  return (
+    <div className="modulo aviso-grupo" role="status">
+      <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Ban size={14} strokeWidth={1.5} aria-hidden />SOLO LO VES TÚ</span>
+      <Texto>Alguien que bloqueaste también va a este plan.</Texto>
+      <div className="aviso-grupo-teclas">
+        <Tecla onClick={() => navegar('/piloto/1/cerca')}>Salir del plan</Tecla>
+        <Tecla onClick={() => useSeguridad.getState().set({ sigueEnGrupo: true })}>Seguir</Tecla>
+      </div>
+    </div>
+  )
+}
+
+/** 08 · Yo › Ayuda › Normas (1.6): solo lectura, sin pasos (R0). Se vuelve a donde se estaba (Ajustes o el registro). */
+export function Normas() {
+  return (
+    <Movil cabecera={<Cabecera atras={true} titulo="YO · AYUDA · NORMAS" menu={false} />} nav="YO">
+      <Titulo>Normas</Titulo>
+      <Texto tenue>Las cita el equipo al revisar un aviso.</Texto>
+      <ul className="modulo lista-normas">
+        {NORMAS.map((n) => (
+          <li key={n.id}>
+            <span className="eti eti-10">{`${n.id} · ${n.nombre.toUpperCase()}`}</span>
+            <span className="texto" style={{ fontSize: 15, color: 'var(--color-tinta-2)' }}>{n.texto}</span>
+          </li>
+        ))}
+      </ul>
     </Movil>
   )
 }

@@ -15,6 +15,7 @@ import * as PR from './Propuestas'
 import * as SG from './Seguridad'
 import { datos, useDatos, YO } from '@/lib/datos'
 import type { Comprobacion } from './estado'
+import { useSeguridad } from './seguridadPasos'
 
 type Ruta = { ruta: string; nombre: string; el: ReactElement }
 
@@ -108,6 +109,7 @@ const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
       { ruta: '4/ajustes', nombre: 'Yo › Ajustes', el: <F4.Ajustes /> },
       { ruta: '4/organiza', nombre: 'Quien organiza', el: <F4.Organiza /> },
       { ruta: '4/bloqueos', nombre: 'Yo › Bloqueos', el: <SG.Bloqueos /> },
+      { ruta: '4/normas', nombre: 'Yo › Ayuda › Normas', el: <SG.Normas /> },
     ],
   },
   {
@@ -150,6 +152,8 @@ function PanelDemo() {
   const [sonido, setSonido] = useSonido()
   const miEstado = useDatos((s) => s.personas.find((x) => x.id === YO)?.estado ?? 'activa')
   const decisiones = useDatos((s) => s.decisiones)
+  const quedadas = useDatos((s) => s.quedadas)
+  const anaSinPlan = quedadas.some((q) => q.con === 'ana' && q.estado === 'cancelada')
   const respuestas = datos.misAvisosCerrados().map((a) => (decisiones.find((d) => d.avisoId === a.id)?.medida === 'ninguna' ? 'Hemos revisado tu aviso. Gracias por cuidarnos.' : 'Hemos revisado tu aviso y hemos tomado medidas.'))
   const ir = (r: string) => {
     cerrar()
@@ -173,6 +177,13 @@ function PanelDemo() {
             <div className="modulo">
               <span className="eti eti-10">TE HA LLEGADO · RESPUESTA DEL EQUIPO</span>
               {respuestas.map((r, i) => <span key={i} className="texto" style={{ fontSize: 15 }}>{r}</span>)}
+            </div>
+          )}
+          {anaSinPlan && (
+            <div className="modulo">
+              {/* 1.1 y 11.3 de app core: el aviso neutro, sin decir por qué ni por quién. */}
+              <span className="eti eti-10">LE HA LLEGADO A ANA · PLAN CANCELADO</span>
+              <span className="texto" style={{ fontSize: 15 }}>Este plan ya no sigue.</span>
             </div>
           )}
           {contexto && (
@@ -242,6 +253,7 @@ function PanelDemo() {
             {interruptor(miEstado === 'pausa_preventiva', 'Cuenta en pausa', () => datos.ponerMiEstado(miEstado === 'pausa_preventiva' ? 'activa' : 'pausa_preventiva'))}
             <Tecla onClick={() => { datos.avisar({ categoria: 'violencia', sobre: YO, bloquear: false }); ir('5/pausa') }}>Llega un aviso sobre ti</Tecla>
             <Tecla onClick={() => ir('5/pausa')}>Tu cuenta</Tecla>
+            <Tecla onClick={() => { datos.bloquear('lucia'); useSeguridad.getState().set({ sigueEnGrupo: false }); ir('1/dentro') }}>Bloquear a Lucía (plan de grupo)</Tecla>
             <Tecla onClick={() => window.open('/equipo', '_blank')}>Panel del equipo</Tecla>
           </div>
           <span className="eti">PERFIL</span>
@@ -262,7 +274,7 @@ function PanelDemo() {
             ))}
           </details>
           <div className="demo-rejilla">
-            <Tecla onClick={() => { p.reiniciar(); datos.reiniciar(); try { localStorage.removeItem(CLAVE_PUNTO) } catch { /* nada */ } ir('1/cerca') }}>Reiniciar</Tecla>
+            <Tecla onClick={() => { p.reiniciar(); datos.reiniciar(); useSeguridad.getState().set({ sigueEnGrupo: false }); try { localStorage.removeItem(CLAVE_PUNTO) } catch { /* nada */ } ir('1/cerca') }}>Reiniciar</Tecla>
             <Tecla variante="principal" icono="check" onClick={cerrar}>Cerrar</Tecla>
           </div>
         </Dialogo.Content>

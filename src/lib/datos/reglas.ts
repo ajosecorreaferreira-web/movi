@@ -1,4 +1,34 @@
-import type { Aviso, CategoriaAviso, EstadoCuenta, Prioridad } from './tipos'
+import { MARCA } from '../marca'
+import type { Aviso, CategoriaAviso, EstadoCuenta, NormaId, PersonaEquipo, Prioridad } from './tipos'
+
+export type Norma = { id: NormaId; nombre: string; texto: string; categoria: CategoriaAviso | 'automatico' }
+
+/** App core 1.6: la lista de normas que cita el equipo al decidir. N7 la aplica la cuenta de plantones (R36 de conexión). */
+export const NORMAS: Norma[] = [
+  { id: 'N1', nombre: 'Respeto', texto: 'Sin insultos, acoso ni discriminación.', categoria: 'incomodidad' },
+  { id: 'N2', nombre: 'Nada sexual', texto: 'Ni comentarios, ni propuestas, ni imágenes.', categoria: 'sexual' },
+  { id: 'N3', nombre: 'Un no es un no', texto: `No insistir ni contactar fuera de ${MARCA} sin acuerdo.`, categoria: 'insistencia' },
+  { id: 'N4', nombre: 'Sin dinero ni datos', texto: 'No pedir dinero, vender nada ni pedir datos personales.', categoria: 'dinero_datos' },
+  { id: 'N5', nombre: 'Eres tú', texto: 'Identidad real, una sola cuenta, 18 años o más.', categoria: 'identidad' },
+  { id: 'N6', nombre: 'Sin violencia', texto: `Ni amenazas ni violencia, en ${MARCA} ni fuera.`, categoria: 'violencia' },
+  { id: 'N7', nombre: 'Cumplir lo quedado', texto: 'Avisar si no puedes ir; los plantones repetidos cuentan.', categoria: 'automatico' },
+  { id: 'N8', nombre: 'Saludos limpios', texto: 'El saludo y la pista, sin contenido ofensivo.', categoria: 'otra' },
+]
+
+export const norma = (id: NormaId) => NORMAS.find((n) => n.id === id)!
+/** «N4 · Sin dinero ni datos: No pedir…» con la descripción en minúscula, como en Paper. */
+export const normaEnTexto = (id: NormaId) => {
+  const n = norma(id)
+  return `${n.id} · ${n.nombre}: ${n.texto.charAt(0).toLowerCase()}${n.texto.slice(1)}`
+}
+
+const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+/** Panel · Personas (12.1): buscar por nombre de pila o por id. */
+export function buscarPersonas(personas: PersonaEquipo[], q: string): PersonaEquipo[] {
+  const b = sinTildes(q.trim())
+  if (!b) return personas
+  return personas.filter((p) => sinTildes(p.nombrePila).includes(b) || p.id.toLowerCase().includes(b))
+}
 
 /** App core 1.3: la prioridad sale de la categoría. */
 export function prioridadDe(c: CategoriaAviso): Prioridad {

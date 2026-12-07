@@ -16,7 +16,7 @@ export function trasProponerPlan({ formato, identidadComprobada }: { formato: 'p
 const PASOS_CON_X = [/^1\/cuenta$/, /^1\/nivel$/, /^1\/por-que$/, /^1\/consentimiento$/, /^1\/didit\//, /^1\/comprobando$/]
 
 /** Yo: tus sellos, tu ficha y los ajustes. El resto del flujo 4 es de tu gente. */
-const YO = [/^4\/sellos$/, /^4\/ajustes$/, /^4\/ficha$/, /^4\/bloqueos$/]
+const YO = [/^4\/sellos$/, /^4\/ajustes$/, /^4\/ficha$/, /^4\/bloqueos$/, /^4\/normas$/]
 
 /**
  * NAV de app core: la navegación de abajo está en todas las pantallas de primer nivel y en sus detalles. Se esconde

@@ -25,7 +25,10 @@ export type EstadoCuenta = 'activa' | 'pausa_preventiva' | 'pausa_pareja' | 'sus
 export type Bloqueo = { de: string; a: string; fecha: string }
 
 export type Medida = 'ninguna' | 'aviso' | 'pausa_pareja_7' | 'pausa_pareja_30' | 'suspension' | 'baja'
-export type Decision = { id: string; avisoId: string; medida: Medida; norma: string; motivo: string; equipoId: string; fecha: string }
+/** Las normas de app core 1.6: se dice «norma N1» para no confundirla con N1 (navegación). */
+export type NormaId = 'N1' | 'N2' | 'N3' | 'N4' | 'N5' | 'N6' | 'N7' | 'N8'
+/** `norma` es `null` solo con la medida `ninguna`: sin medidas no hay norma que citar (1.3). */
+export type Decision = { id: string; avisoId: string; medida: Medida; norma: NormaId | null; motivo: string; equipoId: string; fecha: string }
 export type Revision = { decisionId: string; texto: string; estado: 'abierta' | 'mantenida' | 'cambiada' }
 
 /** Una persona, como la ve el equipo: nombre de pila y estado. Nunca imágenes (12.1). */

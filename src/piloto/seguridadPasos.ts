@@ -14,6 +14,8 @@ type Paso = {
   categoria: CategoriaAviso | null
   texto: string
   bloquear: boolean
+  /** Pulsó «SEGUIR» en el aviso del plan de grupo compartido con alguien que bloqueó (1.1). */
+  sigueEnGrupo: boolean
   set: (p: Partial<Omit<Paso, 'set' | 'empezar'>>) => void
   empezar: (sobre: PersonaPiloto, desde: string) => void
 }
@@ -24,8 +26,9 @@ export const useSeguridad = create<Paso>((set) => ({
   categoria: null,
   texto: '',
   bloquear: true,
+  sigueEnGrupo: false,
   set: (p) => set(p),
-  empezar: (sobre, desde) => set({ sobre, desde, categoria: null, texto: '', bloquear: true }),
+  empezar: (sobre, desde) => set({ sobre, desde, categoria: null, texto: '', bloquear: true, sigueEnGrupo: false }),
 }))
 
 /** Con quién es la pantalla: en el plan de grupo, quien organiza (Lucía); en todo lo demás, Ana. */
