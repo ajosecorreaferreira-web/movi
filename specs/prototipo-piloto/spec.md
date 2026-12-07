@@ -1,6 +1,7 @@
 # prototipo-piloto/spec.md — El piloto en el móvil
 
-**Versión:** 0.4 · **Fecha:** 2026-12-03
+**Versión:** 0.5 · **Fecha:** 2026-12-07
+**Cambios 0.5 (decisiones de José sobre la auditoría, 7 dic; conexión v0.17):** sin cuenta, Cerca y los planes enseñan iniciales; con cuenta, el nombre de pila (R15 de conexión). «Proponer un plan» en grupo pide la identidad a quien organiza, una vez (C2 de conexión). La ficha completa está en Yo (C3 de conexión). «Proponer otra cosa» desaparece tras usarla (C13 de conexión). La voz cuenta con el mismo reloj que el muñeco (C3). Las fotos se guardan para usar sin conexión (C5). En `localStorage` también vive el interruptor de sonido.
 **Cambios 0.4 (app core v0.4, 3 dic):** entran en el piloto la navegación de abajo (N1 de app core), el mapa de Cerca (sección 5 de app core) y la pestaña Entrenar (sección 14 de app core). ENTRENAR lleva a la pestaña Entrenar, nunca a una sesión. En el panel de demo, las cifras de «se repiten» van marcadas como de ejemplo.
 **Cambios 0.3, flujo 2 (2 dic, tarde):** sin avisos del sistema dibujados (el contexto va en el panel de demo, R26 de Instrumento); sello «COMPROBADA», Tarjeta de plan única y Tecla de selección en todo el piloto; pantallas nuevas «Llega tarde», «¿Qué hacemos?», «Entrenar por tu cuenta · hecho», «Te guardó tu parte» y «¿Qué pasó?». En el panel de demo, si Ana llega tarde.
 **Cambios 0.3 (revisión de José, 2 dic; conexión v0.12, Instrumento v0.17):** la confianza a elección («Solo con identidad comprobada» al crear un plan); pantallas nuevas «Proponer un plan», «Proponer otra cosa», «Te proponen otra cosa», «Esta vez no puede» y «Plan hecho»; Cerca con la semana fija y tarjetas iguales; onda sobre aluminio; un solo muñeco con «LADO · FRENTE»; «Por qué se comprueba» y Didit en cuatro pasos; «Identidad comprobada» sola. En el panel de demo, si el plan de Ana pide identidad y qué contesta Ana a tu propuesta.
@@ -24,7 +25,7 @@ Una PWA instalable que recorre las pantallas de Paper «Piloto 1» a «Piloto 4�
 | 3 · Entrenar con Ana | ¿Empezamos?, calentar, serie, descanso, cambio de ejercicio, tu variante, pausa, reto, estirar, Bien hecho, Lo que te llevas, terminar antes | Muñeco en bucle con poses JSON, voz que cuenta (`speechSynthesis` en es-ES) y paso solo al descanso, cuenta atrás que arranca sola, onda con aguja, medidores LED | Que Ana pulse «Empezar»; las poses de descanso y de beber («POSE PROVISIONAL») |
 | 0 · Entrenar | La pestaña Entrenar: con plan y sin plan, «¿Cómo estás hoy?», ficha de una sesión, explorar ejercicios | Las teclas, la sesión propuesta según las dos respuestas, «EMPEZAR POR MI CUENTA» lleva a la sesión | Las sesiones y las cifras de «Las que más se repiten en Las Rozas esta semana» (de ejemplo) |
 | 1 · Cerca · Mapa | «LISTA · MAPA» en Cerca, el mapa de Las Rozas (con sesiones, zona tocada y sin sesiones) y la hoja de planes por cercanía | El dibujo desde datos de OpenStreetMap, el zoom con dos dedos y con «+» y «−», la elección recordada en el móvil | Tu posición (nunca se pide la ubicación real, R1) |
-| 4 · Después de entrenar | ¿Repetirías?, encajasteis y sellos, pregunta de la ficha, Hecho, sí mutuo, sellos en Yo, Yo › Ajustes (sonido y vibración), quien organiza | Todo el recorrido | El sí de Ana y el total del grupo |
+| 4 · Después de entrenar | ¿Repetirías?, encajasteis y sellos, pregunta de la ficha, Hecho, sí mutuo, sellos en Yo, Yo › Tu ficha (la ficha completa), Yo › Ajustes (sonido y vibración), quien organiza | Todo el recorrido | El sí de Ana y el total del grupo |
 
 **Navegación (N1 de app core):** la barra de abajo está en todas las pantallas de primer nivel y en sus detalles. Solo se esconde de «¿Empezamos?» a «Lo que te llevas».
 
@@ -47,7 +48,7 @@ Las teclas que aún no tienen pantalla en Paper («Grabar mi saludo», el enlace
 
 **Números de pantalla.** Las revisiones citan las pantallas por su orden en el panel de demo (01 Cerca, 02 Plan en pareja, 03 Plan en grupo, 04 Ejercicio, 05 Cuenta, 08 Por qué se comprueba, 10–11 Consentimiento y Didit, 12 Identidad comprobada).
 
-Todo el estado vive en memoria y en `localStorage` (solo el punto en el que te quedaste y la elección «LISTA · MAPA»).
+Todo el estado vive en memoria y en `localStorage` (solo el punto en el que te quedaste, la elección «LISTA · MAPA» y el interruptor de sonido). El panel de demo abierto con `?demo` se recuerda en `sessionStorage` mientras dure la pestaña.
 
 ---
 
@@ -78,9 +79,9 @@ Todo el estado vive en memoria y en `localStorage` (solo el punto en el que te q
 
 - [ ] **C1 —** Con el panel de demo se recorren los cuatro flujos, en pareja y en grupo, en menos de 5 minutos.
 - [ ] **C2 —** Se instala como app en el Nothing Phone 1 y abre sin barra del navegador.
-- [ ] **C3 —** El muñeco se mueve a 60 fps en ese móvil, y la voz cuenta al ritmo de la repetición.
+- [ ] **C3 —** El muñeco se mueve a 60 fps en ese móvil, y la voz cuenta al ritmo de la repetición, con el mismo reloj que la animación del muñeco (v0.5).
 - [ ] **C4 —** La señal de encuentro suena y vibra.
-- [ ] **C5 —** Sin conexión sigue funcionando.
+- [ ] **C5 —** Sin conexión sigue funcionando, fotos incluidas (v0.5).
 
 ---
 
@@ -93,4 +94,4 @@ Cuentas reales, servidor, chat real, comprobación de identidad real (cámara, D
 ## Trazabilidad
 
 - **Diseño:** páginas de Paper «Piloto 0 · Entrenar», «Piloto 1 · Primera interacción», «Piloto 1 · Cerca · Mapa», «Piloto 2 · El encuentro», «Piloto 3 · Entrenar con Ana» y «Piloto 4 · Después de entrenar».
-- **Specs:** `specs/app-core/spec.md` v0.4 (N1, secciones 5 y 14), conexión v0.16, `specs/workout-engine.md` e instrumento.md v0.17.
+- **Specs:** `specs/app-core/spec.md` v0.5 (N1, secciones 5 y 14), `specs/conexion/spec.md` v0.17, `specs/workout-engine.md` v1.11 y `specs/foundations/instrumento.md` v0.21.

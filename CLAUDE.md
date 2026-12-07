@@ -16,10 +16,10 @@ La marca vive en una sola constante: `MARCA` en `src/lib/marca.ts` (hoy «Movi»
 | Pieza | Spec |
 |---|---|
 | Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.21) |
-| Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.16) |
+| Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.17) |
 | Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.11) |
 | Web de la lista de espera | `specs/web-lista/spec.md` |
-| Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.4) |
+| Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.5) |
 | Producto | `specs/foundations/producto.md` |
 | App core · v0.5 | `specs/app-core/spec.md` (v0.5) |
 

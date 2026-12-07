@@ -2,6 +2,7 @@
 
 **Versión:** 0.5
 **Fecha:** 2026-12-03
+**Ajuste del 7 dic (sin cambio de reglas):** trazabilidad con las versiones actuales; la fila Mapa de la arquitectura dice lo mismo que la sección 5; la página de Paper de Entrenar es «Piloto 0 · Entrenar».
 **Cambios 0.5 (decisiones de José antes de pintar la seguridad, 3 dic):** S4 protege quién avisó, no que hubo un aviso (la DSA pide explicar la medida); texto de la pausa preventiva (11.7). Bloqueos va en Yo, junto a Ajustes (9). Sin navegación en los pasos que se cierran con la X (N1). «Guardamos el chat…» solo si hay chat (1.2).
 **Cambios 0.4 (José, 3 dic):** la navegación de abajo no desaparece al tocar ENTRENAR: solo se esconde dentro de una sesión en marcha (N1). La pestaña Entrenar deja de llevar directo a la sesión con Ana y pasa a ser un sitio propio: lo próximo, «¿Cómo estás hoy?» y pocas estanterías de sesiones (sección 14). El mapa de Cerca entra ya en el piloto, como mapa de Instrumento dibujado de Las Rozas, sin proveedor de teselas (sección 5; D4 cambia).
 **Cambios 0.3 (contraste con las demás specs, 3 dic):** se resuelven los choques que encontró Claude Code. Bloquear ya no archiva el chat de la otra persona al momento (R18 de conexión). Solo personas adultas (cambia el motor y producto). El mapa sigue la fila Mapa de Instrumento. «Así te ven» encaja con C8 de conexión. Si quien organiza no llega, cuenta como plantón suyo (R28 de conexión). Los tipos usan los nombres que ya existen en las specs y en el código (sección 2.1). Pide cambios en conexión, producto y el motor (Trazabilidad).
@@ -130,7 +131,7 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 | Correo | **Brevo** (ya elegido para la lista) | Correos de cuenta, avisos y resúmenes. |
 | Avisos al móvil | **Web Push** con claves VAPID | En Android, siempre. En iPhone, solo si la app está añadida a la pantalla de inicio (iOS 16.4 o posterior): por eso el correo es siempre la alternativa. |
 | Identidad | **Didit** (`PROVEEDOR_IDENTIDAD`) | Sesión creada desde el servidor, resultado por webhook y borrado por API (nota técnica de conexión). |
-| Mapa | MapLibre con un estilo propio en aluminio y tinta | Sin Google Maps: estilo de Instrumento y sin seguimiento. Proveedor de teselas por decidir (D4). |
+| Mapa | En el piloto, Las Rozas dibujada una vez en SVG desde OpenStreetMap (5). Fuera de Las Rozas, MapLibre con el mismo estilo (D4) | Sin Google Maps: estilo de Instrumento, sin coste y sin seguimiento. |
 | Sin conexión | El service worker de vite-plugin-pwa | El entreno funciona sin red una vez cargado (ver 11.1). |
 
 **Reglas de la arquitectura:**
@@ -455,7 +456,7 @@ Todo lo de las fases 1 a 3 entra antes del piloto. Si no da tiempo, el piloto se
 
 ## Trazabilidad
 
-- **Specs relacionadas:** `specs/conexion/spec.md` (v0.14), `specs/foundations/producto.md`, `specs/foundations/instrumento.md`, `specs/workout-engine.md`, `specs/prototipo-piloto/spec.md`.
+- **Specs relacionadas (7 dic):** `specs/conexion/spec.md` v0.17, `specs/foundations/producto.md` v0.3, `specs/foundations/instrumento.md` v0.21, `specs/workout-engine.md` v1.11, `specs/prototipo-piloto/spec.md` v0.5.
 - **Cambios que pide en otras specs:**
   - Conexión (hechos en v0.15): `paseo` en `FichaCompanero.despues`; excepción a R25 para el texto de «Algo no fue bien».
   - Producto (hecho en v0.2): R3, los avisos de una quedada en curso no cuentan para el límite diario.
@@ -469,5 +470,5 @@ Todo lo de las fases 1 a 3 entra antes del piloto. Si no da tiempo, el piloto se
   - Producto: `Notificacion.motivo` con los motivos de la sección 10; R10 solo para mayores (Movi es para personas adultas).
   - Motor: fuera la franja `13_17`; `semanasPostparto` y `altaMedicaPostparto` pasan a `semanasPosparto` y `altaMedicaPosparto`.
 - **Lo que esta spec da por hecho y se construye en sus fases:** la capa `src/lib/datos/` (A4), `api/identidad/*`, Supabase, MapLibre y Web Push (se añaden al stack de CLAUDE.md al empezar cada fase), la tabla `avisos_pruebas`, el rol `equipo` y las rutas `/equipo`, `/local` y `/local/recepcion`. El «panel admin desktop» de la descripción del proyecto es la sección 12. La prueba de que el entreno funciona sin red es AC7.
-- **Diseño (Paper, por pintar):** «Piloto 1 · Cerca · Mapa» (con sesiones, zona tocada y sin sesiones), «App core · Entrenar» (con plan y sin plan, ¿Cómo estás hoy?, ficha de sesión, explorar ejercicios), «App core · Seguridad» (Bloquear, Algo no fue bien en 4 pasos, confirmación, cuenta en pausa), «App core · Yo» (Así te ven, Ajustes, Privacidad, Borrar mi cuenta), «App core · Mi gente», «App core · Quien organiza», «App core · Estados» (incluye «Plan cancelado» y «Cuenta en pausa»), «Panel · Equipo» y «Panel · Recepción».
+- **Diseño (Paper, por pintar):** «Piloto 1 · Cerca · Mapa» (con sesiones, zona tocada y sin sesiones), «Piloto 0 · Entrenar» (con plan y sin plan, ¿Cómo estás hoy?, ficha de sesión, explorar ejercicios), «App core · Seguridad» (Bloquear, Algo no fue bien en 4 pasos, confirmación, cuenta en pausa), «App core · Yo» (Así te ven, Ajustes, Privacidad, Borrar mi cuenta), «App core · Mi gente», «App core · Quien organiza», «App core · Estados» (incluye «Plan cancelado» y «Cuenta en pausa»), «Panel · Equipo» y «Panel · Recepción».
 - **Fuentes:** Gomez-Uribe y Hunt (2015), «The Netflix Recommender System», ACM TMIS · Chernev, Böckenholt y Goodman (2015), metaanálisis de la sobrecarga de elección, Journal of Consumer Psychology · OpenStreetMap (datos del mapa, licencia ODbL) · Ley de Servicios Digitales (Reglamento UE 2022/2065): mecanismo de aviso y explicación de decisiones · AEPD: alternativa sin biometría · Web Push en iOS 16.4+ para apps añadidas a la pantalla de inicio · Didit: retención mínima de 1 mes y borrado por API.
