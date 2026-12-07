@@ -1,6 +1,7 @@
 # prototipo-piloto/spec.md — El piloto en el móvil
 
 **Versión:** 0.5 · **Fecha:** 2026-12-07
+**Ajuste del 8 dic (app core v0.7):** entran en el piloto la seguridad de app core en demo (sección 1 y Yo › Ayuda › Normas en `4/normas`, 1.6), el bloque AYUDA de Yo › Ajustes (9) y Mi gente sin planes (11.4). Las tarjetas de las estanterías de Entrenar van sin onda (sección 14; R20 y R22 de Instrumento).
 **Cambios 0.5 (decisiones de José sobre la auditoría, 7 dic; conexión v0.17):** sin cuenta, Cerca y los planes enseñan iniciales; con cuenta, el nombre de pila (R15 de conexión). «Proponer un plan» en grupo pide la identidad a quien organiza, una vez (C2 de conexión). La ficha completa está en Yo (C3 de conexión). «Proponer otra cosa» desaparece tras usarla (C13 de conexión). La voz cuenta con el mismo reloj que el muñeco (C3). Las fotos se guardan para usar sin conexión (C5). En `localStorage` también vive el interruptor de sonido.
 **Cambios 0.4 (app core v0.4, 3 dic):** entran en el piloto la navegación de abajo (NAV de app core), el mapa de Cerca (sección 5 de app core) y la pestaña Entrenar (sección 14 de app core). ENTRENAR lleva a la pestaña Entrenar, nunca a una sesión. En el panel de demo, las cifras de «se repiten» van marcadas como de ejemplo.
 **Cambios 0.3, flujo 2 (2 dic, tarde):** sin avisos del sistema dibujados (el contexto va en el panel de demo, R26 de Instrumento); sello «COMPROBADA», Tarjeta de plan única y Tecla de selección en todo el piloto; pantallas nuevas «Llega tarde», «¿Qué hacemos?», «Entrenar por tu cuenta · hecho», «Te guardó tu parte» y «¿Qué pasó?». En el panel de demo, si Ana llega tarde.
@@ -94,4 +95,4 @@ Cuentas reales, servidor, chat real, comprobación de identidad real (cámara, D
 ## Trazabilidad
 
 - **Diseño:** páginas de Paper «Piloto 0 · Entrenar», «Piloto 1 · Primera interacción», «Piloto 1 · Cerca · Mapa», «Piloto 2 · El encuentro», «Piloto 3 · Entrenar con Ana» y «Piloto 4 · Después de entrenar».
-- **Specs:** `specs/app-core/spec.md` v0.5 (NAV, secciones 5 y 14), `specs/conexion/spec.md` v0.17, `specs/workout-engine.md` v1.11 y `specs/foundations/instrumento.md` v0.21.
+- **Specs:** `specs/app-core/spec.md` v0.7 (NAV, secciones 1, 5, 9, 11 y 14), `specs/conexion/spec.md` v0.17, `specs/workout-engine.md` v1.11 y `specs/foundations/instrumento.md` v0.22.

@@ -1,7 +1,14 @@
 # app-core/spec.md — De la demo a la app con gente de verdad
 
-**Versión:** 0.6
-**Fecha:** 2026-12-03
+**Versión:** 0.7
+**Fecha:** 2026-12-08
+**Cambios 0.7 (decisiones de José sobre el PR #4, 8 dic):**
+- Normas (1.6): la frase de entrada es «Así cuidamos Movi. Si alguien no las cumple, el equipo lo revisa.».
+- El bloque AYUDA de Yo › Ajustes, con «Normas», se queda y está en Paper.
+- Mi gente sin planes: «Aún no has repetido con nadie…» con la tecla VER PLANES (11.4).
+- Revisiones (1.3): una por decisión. Si se mantiene, es definitiva en Movi y se dice adónde acudir (DSA, artículos 20 y 21).
+- La confirmación de «Algo no fue bien» depende de la prioridad (1.2): urgente y alta, 24 horas; normal, 3 días.
+
 **Cambios 0.6 (decisiones de José sobre el PR #4, 7 dic):**
 - Nueva sección 1.6, Normas: ocho normas. La decisión del equipo elige una de ellas y se acaba el texto libre.
 - La respuesta a «No estoy de acuerdo» dice «Hemos recibido tu petición. La revisamos en 7 días como mucho.».
@@ -16,7 +23,7 @@
 **Cambios 0.4 (José, 3 dic):** la navegación de abajo no desaparece al tocar ENTRENAR: solo se esconde dentro de una sesión en marcha (NAV). La pestaña Entrenar deja de llevar directo a la sesión con Ana y pasa a ser un sitio propio: lo próximo, «¿Cómo estás hoy?» y pocas estanterías de sesiones (sección 14). El mapa de Cerca entra ya en el piloto, como mapa de Instrumento dibujado de Las Rozas, sin proveedor de teselas (sección 5; D4 cambia).
 **Cambios 0.3 (contraste con las demás specs, 3 dic):** se resuelven los choques que encontró Claude Code. Bloquear ya no archiva el chat de la otra persona al momento (R18 de conexión). Solo personas adultas (cambia el motor y producto). El mapa sigue la fila Mapa de Instrumento. «Así te ven» encaja con C8 de conexión. Si quien organiza no llega, cuenta como plantón suyo (R28 de conexión). Los tipos usan los nombres que ya existen en las specs y en el código (sección 2.1). Pide cambios en conexión, producto y el motor (Trazabilidad).
 **Cambios 0.2:** menos barrera para quien organiza. Cualquiera con identidad comprobada puede organizar planes de grupo de hasta 6 personas en puntos Movi; el alta del equipo solo hace falta para clases guiadas y grupos de más de 6. Se añade R0: la seguridad no puede ser una barrera de entrada.
-**Estado:** aprobada (José, 7 dic)
+**Estado:** aprobada (José, 8 dic)
 **Origen:** «Recorrido de Movi» (30 nov 2026), con sus 10 huecos para la app real, y la revisión de José de los cuatro flujos (2 dic 2026). Escrita en Cowork.
 
 ---
@@ -94,7 +101,7 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 
 **Paso 3 · ¿Bloquear también?** Interruptor encendido por defecto.
 
-**Confirmación:** «Gracias por avisar. Lo revisamos en menos de 24 horas. Ana no sabrá que has sido tú.» Cuando el equipo cierra el aviso, llega una respuesta general: «Hemos revisado tu aviso y hemos tomado medidas.» o «Hemos revisado tu aviso. Gracias por cuidarnos.» Nunca se cuenta qué sanción hubo.
+**Confirmación (v0.7):** «Gracias por avisar.» y el plazo según la prioridad (1.3): urgente y alta, «Lo revisamos en menos de 24 horas.»; normal, «Lo revisamos en 3 días como mucho.». Después, «Ana no sabrá que has sido tú.» Cuando el equipo cierra el aviso, llega una respuesta general: «Hemos revisado tu aviso y hemos tomado medidas.» o «Hemos revisado tu aviso. Gracias por cuidarnos.» Nunca se cuenta qué sanción hubo.
 
 ### 1.3 Lo que hace el equipo
 
@@ -107,6 +114,12 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 **Decisiones del equipo:** cada medida cita una norma de la lista (1.6), nunca un texto libre. Las medidas: sin medidas · aviso a la persona (un mensaje con la norma que incumplió) · pausa de planes en pareja (7 o 30 días) · suspensión · baja definitiva. Toda decisión queda registrada, con su motivo, quién la tomó y cuándo.
 
 **Lo que ve la persona sancionada:** el motivo con la norma que incumplió, la medida y cómo pedir que se revise («Yo › Ayuda › No estoy de acuerdo»). Nunca quién avisó. Es lo que pide la Ley de Servicios Digitales (DSA) a cualquier plataforma que aloja contenido: un canal para avisar y una explicación de cada decisión.
+
+**Revisión (v0.7):** una por decisión (y una por pausa preventiva). La resuelve el equipo en 7 días como mucho (11.7):
+- **Cambiada:** la medida se retira y la cuenta vuelve a `activa`.
+- **Mantenida:** la persona ve «Hemos revisado tu petición. La decisión se mantiene y es definitiva en Movi. Si no estás de acuerdo, puedes acudir a un órgano de resolución extrajudicial o a los tribunales.» y ya no puede pedir otra revisión de esa decisión.
+
+Es el sistema interno de reclamaciones de la DSA (artículo 20), y la salida a un órgano de resolución extrajudicial certificado (artículo 21) o a los tribunales.
 
 **Policía:** si hay delito o peligro, el equipo conserva las pruebas y colabora con la policía cuando la pide por la vía legal. Movi no entrega datos por una petición informal.
 
@@ -137,17 +150,21 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
   - La respuesta a «NO ESTOY DE ACUERDO».
   - Yo › Ayuda › Normas.
   - El panel, con la cola y el detalle.
+- Pintado en Paper (v0.7):
+  - el bloque AYUDA de Yo › Ajustes (Piloto 4);
+  - 06d · Revisión mantenida y 09 · Mi gente · Sin planes (App core · Seguridad).
 - Bloquear (1.1), en la demo:
   - esconde a la persona en Cerca, en el mapa y en Mi gente;
   - cancela la quedada en pareja pendiente, y la otra persona recibe el aviso neutro de plan cancelado (11.3);
   - en el plan de grupo compartido, quien bloquea ve «Alguien que bloqueaste también va a este plan» con SALIR DEL PLAN y SEGUIR.
-  - En Mi gente, sin la quedada, sale el estado sin planes de Cerca (11.4): «ESTA SEMANA PUEDES EMPEZAR TÚ» y «PROPONER UN PLAN».
+  - En Mi gente, sin la quedada, sale el estado sin planes de Mi gente (11.4, v0.7).
   - En la demo, «SALIR DEL PLAN» vuelve a Cerca sin cambiar inscripciones, y los planes que se dejan de ver son los que organiza la persona bloqueada.
   - El aviso neutro a Ana se ve en el panel de demo («LE HA LLEGADO A ANA»). El plan de grupo se prueba con «Bloquear a Lucía (plan de grupo)» del panel de demo.
 - El panel permite:
   - buscar personas por nombre de pila o id;
   - pausar (pausa preventiva) una cuenta activa o reactivar cualquier otra, salvo la baja. En la demo es una acción directa del equipo y no crea `Decision`; en la fase 1 real quedará registrada como toda decisión (1.3);
   - resolver revisiones (mantener o cambiar). Cambiar devuelve la cuenta a `activa`.
+  - Límite de la demo: la revisión de una pausa preventiva se guarda con `decisionId` vacío. Si se mantuvo, una pausa preventiva posterior no deja pedir otra; con cuentas reales se ligará al aviso.
 - La decisión cita una norma con una de las 8 teclas (N1 a N8, en dos columnas, 48 de alto). Con «SIN MEDIDAS» las teclas se apagan y `norma` es `null`.
 - Yo › Ayuda › Normas se abre desde Yo › Ajustes (bloque «AYUDA») y desde «Al seguir aceptas…» del registro.
 
@@ -174,7 +191,9 @@ Son las normas que cita el equipo al decidir (1.3) y las que lee quien queda en 
 type NormaId = 'N1' | 'N2' | 'N3' | 'N4' | 'N5' | 'N6' | 'N7' | 'N8'
 ```
 
-- Al referirse a ellas se dice «norma N1», para no confundirlas con N1 (navegación).
+- La regla de navegación se llama NAV (desde el 8 dic), así que N1 a N8 son siempre normas.
+- Desde el registro, Normas se abre sin la navegación de abajo y con «Atrás», como los demás pasos con X (NAV); desde Yo › Ajustes, con la navegación (v0.7).
+- Frase de entrada de Yo › Ayuda › Normas (v0.7): «Así cuidamos Movi. Si alguien no las cumple, el equipo lo revisa.».
 - Se enlazan en «Al seguir aceptas…» del registro y en Yo › Ayuda › Normas, que es una pantalla de solo lectura.
 - No añaden ningún paso (R0): nadie tiene que leerlas ni aceptarlas aparte.
 - En el texto, la marca sale de `MARCA`.
@@ -383,10 +402,10 @@ El flujo 2 cubre la pareja. En grupo cambia esto:
 1. **Sin conexión:** una franja arriba, «SIN CONEXIÓN · LO GUARDAMOS Y LO MANDAMOS AL VOLVER». Cerca muestra lo último que se cargó con su hora. El entreno funciona entero sin red una vez abierto. Las respuestas y valoraciones se guardan y se mandan al volver.
 2. **Plan lleno:** al abrirlo, «Este plan está completo.» y otros planes de esa hora y zona. Si estabas dentro, nada cambia.
 3. **Plan cancelado:** «Este plan ya no sigue.» y, si existe, otro cerca a esa hora con «ME APUNTO». Sin decir por qué ni por quién.
-4. **Sin planes:** nunca vacío (R24 de conexión): «PROPONER UN PLAN» en un punto Movi, las sesiones municipales gratis y «Probar ahora · 5 min».
+4. **Sin planes:** nunca vacío (R24 de conexión). En Mi gente, sin nadie con quien hayas repetido (v0.7): «Aún no has repetido con nadie. Cuando alguien y tú digáis «repetiría», aparecerá aquí.» con la tecla «VER PLANES», que lleva a Cerca. En Cerca: «PROPONER UN PLAN» en un punto Movi, las sesiones municipales gratis y «Probar ahora · 5 min».
 5. **Ubicación denegada:** elegir barrio, sin volver a preguntar.
 6. **No hemos podido comprobarlo (Didit):** «No hemos podido comprobar tu identidad. Pasa a veces con la luz o los reflejos.» Teclas: «PROBAR OTRA VEZ» y «EN PERSONA». Sin culpa y sin contar el motivo técnico.
-7. **Cuenta en pausa o suspendida:** una sola pantalla con el motivo, la medida, hasta cuándo y «NO ESTOY DE ACUERDO» (1.3). En la pausa preventiva, antes de la decisión: «Tu cuenta está en pausa mientras revisamos un aviso. Lo resolvemos en menos de 24 horas.» y «NO ESTOY DE ACUERDO» (v0.5). Al pulsarla, en la misma pantalla: «Hemos recibido tu petición. La revisamos en 7 días como mucho.» (v0.6).
+7. **Cuenta en pausa o suspendida:** una sola pantalla con el motivo, la medida, hasta cuándo y «NO ESTOY DE ACUERDO» (1.3). En la pausa preventiva, antes de la decisión: «Tu cuenta está en pausa mientras revisamos un aviso. Lo resolvemos en menos de 24 horas.» y «NO ESTOY DE ACUERDO» (v0.5). Al pulsarla, en la misma pantalla: «Hemos recibido tu petición. La revisamos en 7 días como mucho.» (v0.6). Si se mantiene, el texto de 1.3 y sin la tecla: no se puede pedir otra (v0.7).
 8. **Avisos al móvil denegados:** en Yo › Ajustes, «Te avisamos por correo» y cómo activarlos.
 9. **Otra versión abierta:** si la app se actualiza con una sesión en marcha, la actualización espera a que termine.
 
@@ -517,7 +536,7 @@ Todo lo de las fases 1 a 3 entra antes del piloto. Si no da tiempo, el piloto se
 
 ## Trazabilidad
 
-- **Specs relacionadas (7 dic):** `specs/conexion/spec.md` v0.17, `specs/foundations/producto.md` v0.3, `specs/foundations/instrumento.md` v0.21, `specs/workout-engine.md` v1.11, `specs/prototipo-piloto/spec.md` v0.5.
+- **Specs relacionadas (7 dic):** `specs/conexion/spec.md` v0.17, `specs/foundations/producto.md` v0.3, `specs/foundations/instrumento.md` v0.22, `specs/workout-engine.md` v1.11, `specs/prototipo-piloto/spec.md` v0.5.
 - **Cambios que pide en otras specs:**
   - Conexión (hechos en v0.15): `paseo` en `FichaCompanero.despues`; excepción a R25 para el texto de «Algo no fue bien».
   - Producto (hecho en v0.2): R3, los avisos de una quedada en curso no cuentan para el límite diario.
