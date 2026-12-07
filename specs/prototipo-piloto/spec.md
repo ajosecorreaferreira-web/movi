@@ -81,7 +81,7 @@ Todo el estado vive en memoria y en `localStorage` (solo el punto en el que te q
 - [ ] **C2 —** Se instala como app en el Nothing Phone 1 y abre sin barra del navegador.
 - [ ] **C3 —** El muñeco se mueve a 60 fps en ese móvil, y la voz cuenta al ritmo de la repetición, con el mismo reloj que la animación del muñeco (v0.5).
 - [ ] **C4 —** La señal de encuentro suena y vibra.
-- [ ] **C5 —** Sin conexión sigue funcionando, fotos incluidas (v0.5).
+- [x] **C5 —** Sin conexión sigue funcionando, fotos incluidas (v0.5).
 
 ---
 

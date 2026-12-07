@@ -343,11 +343,11 @@ type Aviso = {
 ## Criterios de aceptación
 
 - [x] **C1 —** Se puede llegar a «Cerca» y ver sesiones sin crear cuenta.
-- [ ] **C2 —** «Me apunto» lleva a un registro de menos de 60 segundos: cuenta con un toque, nivel y, si el plan en pareja la pide, la comprobación. Ninguna pantalla pide el teléfono. Apuntarse a un grupo, a una clase o a una instalación municipal no comprueba la identidad ni pide el DNI. La identidad solo se pide a quien organiza una quedada de grupo de hasta 6, una vez (R16). Las clases y las instalaciones municipales no las abre una persona: las publican los locales y el equipo (`specs/app-core/spec.md`, 12), así que en el piloto no se abren (v0.17).
-- [ ] **C3 —** Después de cada sesión hay como mucho una pregunta de la ficha; la ficha completa también se puede hacer desde «Yo».
+- [x] **C2 —** «Me apunto» lleva a un registro de menos de 60 segundos: cuenta con un toque, nivel y, si el plan en pareja la pide, la comprobación. Ninguna pantalla pide el teléfono. Apuntarse a un grupo, a una clase o a una instalación municipal no comprueba la identidad ni pide el DNI. La identidad solo se pide a quien organiza una quedada de grupo de hasta 6, una vez (R16). Las clases y las instalaciones municipales no las abre una persona: las publican los locales y el equipo (`specs/app-core/spec.md`, 12), así que en el piloto no se abren (v0.17).
+- [x] **C3 —** Después de cada sesión hay como mucho una pregunta de la ficha; la ficha completa también se puede hacer desde «Yo».
 - [x] **C4 —** La propuesta de primera vez muestra el saludo, el formato, el nombre y el tipo del punto Movi con los minutos andando, la hora y la ficha del entreno. El punto exacto y su foto aparecen al apuntarte, en «Estás dentro».
 - [x] **C5 —** No existe ningún camino que proponga una primera vez de noche o fuera de un lugar seguro, ni que deje entrar sin comprobar en un plan que pide identidad comprobada.
-- [ ] **C13 —** «Proponer otra cosa» solo existe en pareja, una ronda por persona, y nunca dice «rechazado».
+- [x] **C13 —** «Proponer otra cosa» solo existe en pareja, una ronda por persona, y nunca dice «rechazado».
 - [x] **C14 —** «Plan hecho» llega después de «Identidad comprobada» o directo, y su anillo no se mueve más de 5 s.
 - [x] **C6 —** El chat tiene tarjeta de quedada, respuestas rápidas y audio opcional, y no existe antes de aceptar.
 - [x] **C7 —** Después de entrenar: tres respuestas privadas (la única pantalla obligatoria), la compatibilidad opcional con cinco teclas y los sellos, en menos de 20 s. Nunca se revela nada de la otra persona; el chat no se archiva por las respuestas.
