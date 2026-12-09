@@ -15,11 +15,18 @@ export function modoDatos(env: Record<string, string | undefined> = import.meta.
   return env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY ? 'real' : 'demo'
 }
 
+/**
+ * La URL del proyecto tal como la espera supabase-js: sin «/rest/v1» ni barra final. Si la variable de Vercel trae
+ * «/rest/v1», el cliente pide «…/rest/v1/auth/v1/otp» y el enlace mágico da 404 (9 dic).
+ */
+export const urlSupabase = (url: string): string =>
+  url.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '').replace(/\/+$/, '')
+
 let promesa: Promise<SupabaseClient> | null = null
 /** El cliente se carga solo la primera vez que hace falta: la demo no descarga Supabase. */
 export function cliente(): Promise<SupabaseClient> {
   promesa ??= import('@supabase/supabase-js').then(({ createClient }) =>
-    createClient(import.meta.env.VITE_SUPABASE_URL!, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY!, {
+    createClient(urlSupabase(import.meta.env.VITE_SUPABASE_URL!), import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY!, {
       auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true },
     }),
   )
