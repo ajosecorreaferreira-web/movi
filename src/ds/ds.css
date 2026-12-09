@@ -156,6 +156,17 @@
   .franja span.borde { box-shadow: 0 0 6px var(--color-tiempo); }
   .franja-horas { display: flex; justify-content: space-between; padding: 0 6px; }
   .selector-atajos { display: flex; gap: 4px; }
+  /* Selector a todo el ancho (v0.23, la web): resumen a la derecha, días en 7 columnas, 12 pasos con la escala alineada. */
+  .selector-ancho { gap: 12px; container-type: inline-size; }
+  .selector-ancho .selector-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  .selector-ancho .selector-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  /* 44 × 44 (R13): si no caben 7 teclas de 44 con su hueco (332 px), los días van en 4 + 3. */
+  @container (max-width: 331px) { .selector-ancho .selector-dias { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .selector-ancho .selector-atajos { display: grid; grid-template-columns: 1fr 1fr; }
+  .selector-ancho .franja-horas { position: relative; display: block; height: 12px; padding: 0; margin-inline: 6px; }
+  .selector-ancho .franja-horas span { position: absolute; top: 0; transform: translateX(-50%); }
+  .selector-ancho .franja-horas span:first-child { transform: none; }
+  .selector-ancho .franja-horas span:last-child { transform: translateX(-100%); }
 
   /* ── Tarjeta de plan ── */
   .tarjeta-plan { display: flex; width: 100%; text-align: left; padding: 0; overflow: clip; cursor: pointer; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); }
@@ -202,4 +213,12 @@
   .reputacion .cifras { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--color-linea); border-bottom: 1px solid var(--color-linea); }
   .reputacion .cifras > div { flex: 1 1 0; display: flex; flex-direction: column; gap: 4px; }
   .reputacion .cifra { font-size: 40px; line-height: 40px; }
+
+  /* ── C · Móvil (v0.23): marco uniforme de 8 px en tinta, cámara en una franja libre de 44 px; se escala entero ── */
+  .movil-ds { position: relative; width: 100%; aspect-ratio: 406 / 860; }
+  .movil-ds-marco { position: absolute; top: 0; left: 0; padding: 8px; background: var(--color-tinta); border-radius: var(--radio-modulo); transform-origin: 0 0; }
+  .movil-ds-pantalla { position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; flex-direction: column; padding-top: 44px; background: var(--color-aluminio); border-radius: var(--radio-tecla); color: var(--color-tinta); }
+  .movil-ds-camara { position: absolute; top: 16px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--color-tinta); }
+  .movil-ds-contenido { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 0; }
+  .movil-ds-contenido > .navegacion { margin: auto -16px 0; }
 }
