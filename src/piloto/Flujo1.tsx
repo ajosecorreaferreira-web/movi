@@ -274,7 +274,8 @@ function useSesionReal(): boolean {
 export function ComoTeLlamamos() {
   const navegar = useNavigate()
   const real = useSesionReal()
-  const [nombre, setNombre] = useState(() => usePiloto.getState().nombrePila)
+  // En `real`, vacío (Apple y el enlace mágico) o el de Google; el «Alex» de la tienda es solo de la demo (2.3).
+  const [nombre, setNombre] = useState(() => (real ? '' : usePiloto.getState().nombrePila))
   const [error, setError] = useState<ErrorNombre | null>(null)
   const [noGuardado, setNoGuardado] = useState(false)
   const [enviando, setEnviando] = useState(false)
@@ -285,7 +286,7 @@ export function ComoTeLlamamos() {
       if (!(await datosReales.cuenta())) return
       if (await datosReales.miPerfil()) return void (vivo && navegar('/piloto/1/nivel', { replace: true }))
       const deGoogle = await datosReales.nombreDeLaCuenta()
-      if (vivo && deGoogle) setNombre((n) => n || deGoogle)
+      if (vivo && deGoogle) setNombre((n) => n || deGoogle) // no pisa lo que ya se haya escrito
     })().catch(() => {})
     return () => { vivo = false }
   }, [real, navegar])
@@ -406,6 +407,23 @@ export function Nivel() {
   const navegar = useNavigate()
   const { nivel, set, modo } = usePiloto()
   const real = useSesionReal()
+  const [noGuardado, setNoGuardado] = useState(false)
+  const elegir = async (n: string, id: NivelId) => {
+    suena.tecla()
+    set({ nivel: n })
+    setNoGuardado(false)
+    // En `real`, el perfil nació sin nivel en «¿Cómo te llamamos?»: aquí se guarda; si no se guarda, no se avanza (2.3).
+    if (real) {
+      try {
+        await datosReales.cambiarNivel(id)
+      } catch {
+        setNoGuardado(true)
+        return
+      }
+    }
+    // En grupo, «Estás dentro». En pareja, la comprobación solo si el plan la pide y aún no la tienes (conexión v0.12).
+    setTimeout(() => navegar(modo === 'grupo' ? '/piloto/1/dentro' : trasApuntarseEnPareja(usePiloto.getState())), 450)
+  }
   return (
     <Movil cabecera={<Cabecera atras={true} menu={false} titulo={<PasosRegistro actual={2} />} />}>
       <span className="eti eti-10 eti-3">2 DE 2 · NIVEL</span>
@@ -421,14 +439,7 @@ export function Nivel() {
               role="radio"
               aria-checked={on}
               className={`tecla tecla-nivel ${on ? 'enclavada' : ''}`}
-              onClick={() => {
-                suena.tecla()
-                set({ nivel: n })
-                // En `real`, el perfil nació sin nivel en «¿Cómo te llamamos?»: aquí se guarda (app core 2.3).
-                if (real) void datosReales.cambiarNivel(id).catch(() => {})
-                // En grupo, «Estás dentro». En pareja, la comprobación solo si el plan la pide y aún no la tienes (conexión v0.12).
-                setTimeout(() => navegar(modo === 'grupo' ? '/piloto/1/dentro' : trasApuntarseEnPareja(usePiloto.getState())), 450)
-              }}
+              onClick={() => void elegir(n, id)}
             >
               <Led color={on ? 'gente' : 'nivel'} />
               {n}
@@ -436,6 +447,9 @@ export function Nivel() {
             </button>
           )
         })}
+      </div>
+      <div role="alert" className={noGuardado ? 'campo-error' : undefined}>
+        {noGuardado && <><AlertCircle size={16} strokeWidth={1.5} aria-hidden />{NO_GUARDADO}</>}
       </div>
     </Movil>
   )

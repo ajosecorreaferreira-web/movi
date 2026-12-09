@@ -134,7 +134,8 @@ export const datosReales = {
   /** Yo › Tu ficha (2.3). */
   async cambiarNombre(nombrePila: NombrePila) {
     const id = await datosReales.cuenta()
-    o(await (await cliente()).from('perfiles').update({ nombre_pila: limpiarNombre(nombrePila) }).eq('id', id!))
+    if (!id) throw new Error('Sin sesión')
+    o(await (await cliente()).from('perfiles').update({ nombre_pila: limpiarNombre(nombrePila) }).eq('id', id))
   },
   async cambiarNivel(nivel: Nivel) {
     const id = await datosReales.cuenta()

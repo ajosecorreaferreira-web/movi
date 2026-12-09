@@ -63,7 +63,10 @@ describe('D7 y D8: el perfil nace con nombre de pila y 18 años', () => {
     ).rejects.toThrow(/check/)
   })
   it('sin nivel no se crea un plan ni se apunta (R16 de conexión)', async () => {
+    // Una cuenta recién creada, aún sin nivel (el disparador no deja vaciarlo después).
+    await db.exec('alter table public.perfiles disable trigger perfil_antes')
     await db.query('update public.perfiles set nivel = null where id = $1', [ANA])
+    await db.exec('alter table public.perfiles enable trigger perfil_antes')
     await expect(
       como(db, ANA, (tx) => tx.query("insert into public.planes (formato, creado_por, inicio, minutos, entreno_id, plazas, nivel) values ('grupo_pequeno', $1, $2, 45, 'caminata', 6, 'activo')", [ANA, MANANA])),
     ).rejects.toThrow(/row-level security/)
@@ -88,7 +91,7 @@ describe('D11: qué es conocerse', () => {
     expect(await conocen(ANA, BEA)).toBe(false)
     expect(await conocen(BEA, CRIS)).toBe(false)
   })
-  it('una sesión con asistencia registrada sí: las dos vinieron, o una vino al plan que la otra organiza', async () => {
+  it('una sesión con asistencia registrada sí: las dos cuentas vinieron, o una vino al plan que la otra organiza', async () => {
     const p = await plan(ANA)
     await dentro(p, BEA, 'ha_venido')
     await dentro(p, CRIS, 'ha_venido')
@@ -101,7 +104,7 @@ describe('D11: qué es conocerse', () => {
     await dentro(p, CRIS, 'no_vino')
     expect(await conocen(BEA, CRIS)).toBe(false)
   })
-  it('crear cada una su plan no es conocerse', async () => {
+  it('que cada cuenta cree su plan no es conocerse', async () => {
     await plan(ANA)
     await plan(BEA)
     expect(await conocen(ANA, BEA)).toBe(false)
@@ -157,9 +160,14 @@ describe('D9: la pausa solo entre quien se conoce, 5 al día y los avisos falsos
     await expect(db.query('update public.avisos set numero = 1 where de = $1', [CRIS])).rejects.toThrow(/avisos_limite_diario/)
     await expect(db.query('update public.avisos set numero = 6 where de = $1 and numero = 2', [CRIS])).rejects.toThrow(/check/)
   })
-  it('al contar se bloquea la fila del perfil de quien avisa', async () => {
-    const def = (await db.query<{ d: string }>("select pg_get_functiondef('public.aviso_antes'::regproc) as d")).rows[0].d
-    expect(def).toMatch(/from public\.perfiles where id = new\.de for update/)
+  it('dos personas que se avisan a la vez no se bloquean entre sí: el candado es de aviso, no de fila', async () => {
+    // PGlite no puede abrir dos conexiones: esto comprueba que, mientras se cuenta, hay un candado de aviso y ninguna
+    // fila de perfiles queda bloqueada (con `for update`, A sobre B y B sobre A a la vez se interbloquearían).
+    const candados = await como(db, CRIS, async (tx) => {
+      await tx.query("insert into public.avisos (sobre, categoria) values ($1, 'otra')", [BEA])
+      return (await tx.query<{ n: number }>("select count(*)::int as n from pg_locks where locktype = 'advisory' and pid = pg_backend_pid()")).rows[0].n
+    })
+    expect(candados).toBe(1)
   })
   it('desde el cliente no se crea un aviso de avisos falsos', async () => {
     await expect(como(db, ANA, (tx) => tx.query("insert into public.avisos (sobre, categoria) values ($1, 'avisos_falsos')", [BEA]))).rejects.toThrow(/row-level security/)
@@ -182,9 +190,15 @@ describe('D9: la pausa solo entre quien se conoce, 5 al día y los avisos falsos
     expect((await automaticos()).rows).toEqual([{ de: null, prioridad: 'normal', texto: 'Avisos falsos repetidos (N1).' }])
     await falso()
     expect((await automaticos()).rows).toHaveLength(1)
-    // El equipo lo ve en su cola sobre Cris, sin saber qué avisos fueron.
-    const cola = await filas(db, EQUIPO, "select sobre, categoria from public.cola_equipo where categoria = 'avisos_falsos'")
-    expect(cola).toEqual([{ sobre: CRIS, categoria: 'avisos_falsos' }])
+    // No sale en la cola al momento (S4): llega entre 24 y 72 h después.
+    const tarde = Number((await db.query<{ h: string }>("select extract(epoch from llego - now()) / 3600 as h from public.avisos where categoria = 'avisos_falsos'")).rows[0].h)
+    expect(tarde).toBeGreaterThanOrEqual(23.9)
+    expect(tarde).toBeLessThanOrEqual(72.1)
+    const enCola = () => filas(db, EQUIPO, "select sobre, categoria from public.cola_equipo where categoria = 'avisos_falsos'")
+    expect(await enCola()).toEqual([])
+    // Cuando llega, el equipo lo ve sobre Cris, sin saber qué avisos fueron.
+    await db.query("update public.avisos set llego = now() - interval '1 minute' where categoria = 'avisos_falsos'")
+    expect(await enCola()).toEqual([{ sobre: CRIS, categoria: 'avisos_falsos' }])
   })
   it('el aviso automático no gasta el límite del equipo ni lleva su id', async () => {
     for (let i = 0; i < 5; i++) await db.query("insert into public.avisos (de, sobre, categoria, prioridad) values ($1, $2, 'otra', 'normal')", [EQUIPO, BEA])
@@ -213,6 +227,17 @@ describe('D10: perfiles_visibles, nunca un listado de todas las cuentas', () => 
     await db.query('insert into public.bloqueos (de, a) values ($1, $2)', [BEA, CRIS]) // el plan deja de verse para Bea
     expect(await filas(db, BEA, 'select id from public.planes where id = $1', [p])).toEqual([])
     expect(await ve(BEA)).toEqual([ANA, BEA])
+  })
+  it('quien pausó su perfil o está en pausa preventiva, no; quien sale en un plan que no ves, tampoco', async () => {
+    const p = await plan(BEA)
+    await dentro(p, CRIS)
+    await db.query('update public.perfiles set visible = false where id = $1', [BEA])
+    await db.query("update public.perfiles set estado = 'pausa_preventiva' where id = $1", [CRIS])
+    expect(await ve(ANA)).toEqual([ANA])
+    // Un plan que Ana no ve (lo crea alguien que la bloqueó): quien está dentro no aparece.
+    await db.query("update public.perfiles set visible = true, estado = 'activa' where id in ($1, $2)", [BEA, CRIS])
+    await db.query('insert into public.bloqueos (de, a) values ($1, $2)', [BEA, ANA])
+    expect(await ve(ANA)).toEqual([ANA])
   })
   it('con bloqueo, no; sin sesión, nada', async () => {
     const p = await plan(BEA)

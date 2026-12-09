@@ -1,6 +1,6 @@
 /**
  * Tipos de seguridad, copiados de las specs (A4 de app core: una sola capa, `demo` y `real`).
- * `Aviso`: conexión v0.17 (con las categorías de app core 1.2). `Bloqueo`, `Decision`, `Revision` y
+ * `Aviso`: conexión v0.18 (con las categorías de app core 1.2). `Bloqueo`, `Decision`, `Revision` y
  * `Perfil.estado`: app core 2.1.
  */
 export type CategoriaAviso = 'incomodidad' | 'insistencia' | 'sexual' | 'dinero_datos' | 'identidad' | 'violencia' | 'otra' | 'filtro_automatico' | 'avisos_falsos'

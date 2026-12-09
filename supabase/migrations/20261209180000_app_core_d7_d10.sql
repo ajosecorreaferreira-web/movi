@@ -6,6 +6,11 @@
 
 -- Sin perfiles todavía en producción (2.2: ninguna pantalla los creaba), así que no hay filas que arreglar.
 alter table public.perfiles drop constraint if exists perfiles_nombre_pila_check;
+-- Por si alguna cuenta llegó a crear su perfil antes de esta migración: que el cambio no falle (la persona lo
+-- corrige en Yo › Tu ficha).
+update public.perfiles set nombre_pila = 'Sin nombre'
+where nombre_pila is null or char_length(nombre_pila) > 20
+   or nombre_pila !~ '^[A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+([ ''’-][A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+)*$';
 alter table public.perfiles alter column nombre_pila set not null;
 alter table public.perfiles add constraint perfiles_nombre_pila_check check (
   char_length(nombre_pila) between 1 and 20
@@ -13,6 +18,15 @@ alter table public.perfiles add constraint perfiles_nombre_pila_check check (
 );
 -- Entre «¿Cómo te llamamos?» y el nivel, el nivel está vacío (2.3).
 alter table public.perfiles alter column nivel drop not null;
+
+-- Una vez elegido, el nivel se cambia pero no se vacía.
+create function public.perfil_antes() returns trigger
+language plpgsql as $$
+begin
+  new.nivel := coalesce(new.nivel, old.nivel);
+  return new;
+end $$;
+create trigger perfil_antes before update on public.perfiles for each row execute function public.perfil_antes();
 
 -- Sin nivel no se queda (R16 de conexión): ni crear un plan ni apuntarse.
 create or replace function public.puedo_quedar(formato text) returns boolean
@@ -107,8 +121,11 @@ begin
     new.de := auth.uid();
   end if;
   if new.de is not null then
-    -- Se bloquea la fila del perfil de quien avisa: dos avisos suyos a la vez cuentan uno detrás de otro.
-    perform 1 from public.perfiles where id = new.de for update;
+    -- Un candado por persona, solo para contar: dos avisos suyos a la vez cuentan uno detrás de otro. Es un candado
+    -- de aviso (advisory), no de fila: no choca con la pausa que aviso_despues pone en el perfil de la otra persona
+    -- (dos personas que se avisan a la vez no se bloquean entre sí). Si aun así dos contaran igual, el índice único
+    -- avisos_limite_diario rechaza el segundo.
+    perform pg_advisory_xact_lock(hashtextextended('avisos:' || new.de::text, 0));
     new.dia := (now() at time zone 'Europe/Madrid')::date;
     select count(*) + 1 into new.numero from public.avisos where de = new.de and dia = new.dia;
     if new.numero > 5 then
@@ -122,10 +139,19 @@ begin
   if new.prioridad = 'urgente' and not public.se_conocen(new.de, new.sobre) then
     new.prioridad := 'alta';
   end if;
-  new.llego := now();
+  -- El aviso automático de avisos falsos no aparece al momento: si saliera en la cola justo al marcar un aviso como
+  -- falso, el equipo sabría quién lo escribió (S4). Llega entre 24 y 72 horas después, a una hora al azar.
+  new.llego := case when new.categoria = 'avisos_falsos' then now() + interval '24 hours' + random() * interval '48 hours' else now() end;
   new.estado := 'abierto';
   return new;
 end $$;
+
+-- La cola del equipo, sin lo que aún no ha llegado (los automáticos de avisos falsos, S4).
+create or replace view public.cola_equipo with (security_barrier) as
+  select a.id, a.categoria, a.texto, a.prioridad, a.estado, a.plan_id, a.sobre, a.llego,
+         (select count(distinct x.de) from public.avisos x where x.sobre = a.sobre and x.estado <> 'cerrado')::int as personas_distintas
+  from public.avisos a
+  where public.es_equipo() and a.llego <= now();
 
 -- La medida automática (1.3), solo si quien avisa se conoce con la persona (F6, D11): ni pausa preventiva ni pausa
 -- de pareja por el aviso de un desconocido. Los automáticos (sin `de`) son de prioridad normal: no tienen medida.

@@ -135,6 +135,23 @@ describe('S4: lo que la persona denunciada puede saber', () => {
   })
 })
 
+describe('F4: las funciones que se ejecutan con sesión, ni una más', () => {
+  it('la lista exacta', async () => {
+    const r = await db.query<{ f: string }>(
+      `select p.proname as f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute') order by 1`,
+    )
+    expect(r.rows.map((x) => x.f)).toEqual([
+      'bloqueo_con', 'bloqueo_en_plan', 'es_equipo', 'estoy_en_plan', 'identidad_comprobada', 'ids_avisos_sobre_mi',
+      'mi_estado', 'nos_conocemos', 'plan_visible', 'puedo_quedar', 'puedo_ver_planes', 'salir_del_plan', 'sobre_de_aviso',
+    ])
+  })
+  it('el nivel, una vez elegido, no se vacía', async () => {
+    await como(db, ANA, (tx) => tx.query('update public.perfiles set nivel = null where id = $1', [ANA]), true)
+    expect((await db.query<{ nivel: string }>('select nivel from public.perfiles where id = $1', [ANA])).rows[0].nivel).toBe('activo')
+  })
+})
+
 describe('F2: el cliente no cambia estados ni lo que pone la base de datos', () => {
   it('nadie cambia el estado de su cuenta', async () => {
     await expect(como(db, ANA, (tx) => tx.query("update public.perfiles set estado = 'activa' where id = $1", [ANA]))).rejects.toThrow(/permission denied/)

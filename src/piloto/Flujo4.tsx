@@ -319,7 +319,8 @@ function NombreEnFicha() {
     setNombre(limpio)
     if (limpio === guardado) return
     usePiloto.getState().set({ nombrePila: limpio })
-    if (real) void datosReales.cambiarNombre(limpio).catch(() => usePiloto.getState().set({ nombrePila: guardado }))
+    // Si no se guarda, vuelve el nombre anterior, en el campo y en la tienda.
+    if (real) void datosReales.cambiarNombre(limpio).catch(() => { usePiloto.getState().set({ nombrePila: guardado }); setNombre(guardado) })
   }
   return (
     <Campo
