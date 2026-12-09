@@ -1,4 +1,4 @@
-/* Web de la lista de espera (specs/web-lista/spec.md v0.2). Solo tokens de Instrumento. */
+/* Web de la lista de espera (specs/web-lista/spec.md v0.3). Solo tokens de Instrumento. */
 @layer components {
   .web { min-height: 100vh; background: var(--color-aluminio); color: var(--color-tinta); }
   .web a { color: var(--color-tinta); }
@@ -9,12 +9,20 @@
   .web-ancho { max-width: 1200px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 48px); }
   .web-cabecera { border-bottom: 1px solid var(--color-linea); }
   .web-cabecera .web-ancho { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .web-marca { text-decoration: none; font-weight: 300; font-size: 28px; letter-spacing: -0.02em; }
+  .web-marca { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; font-weight: 300; font-size: 28px; letter-spacing: -0.02em; }
   .web-nav { display: flex; align-items: center; gap: clamp(12px, 2.4vw, 28px); font-size: 16px; }
   .web-nav a { text-decoration: none; min-height: 44px; display: flex; align-items: center; }
   .web-nav .solo-ancho { display: none; }
   @media (min-width: 760px) { .web-nav .solo-ancho { display: flex; } }
   .web-tecla-mini { width: auto; height: 44px; padding: 0 14px; font-size: 11px; }
+
+  /* La cabecera encima de la foto de portada (v0.3): degradado suave de tinta y letra clara; foco en luz (R25). */
+  .web-con-foto { position: relative; }
+  .web-cabecera.sobre-foto { position: absolute; inset: 0 0 auto; z-index: 3; border-bottom: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--color-tinta) 55%, transparent), transparent); }
+  .web-cabecera.sobre-foto .web-ancho { min-height: 80px; }
+  .web .sobre-foto a:not(.tecla) { color: var(--color-pantalla-texto); }
+  .web .sobre-foto a:focus-visible { outline-color: var(--color-pantalla-texto); }
+  .web .sobre-foto .web-tecla-mini { color: var(--color-tinta); }
 
   .web-seccion { border-top: 1px solid var(--color-linea); }
   .web-seccion > .web-ancho { padding-block: clamp(56px, 7vw, 112px); display: flex; flex-direction: column; gap: 40px; }
@@ -26,67 +34,96 @@
   .web-nota { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--color-tinta-3); max-width: 34em; }
   .web-enlace { min-height: 44px; display: inline-flex; align-items: center; font-size: 18px; }
 
-  /* 1 · Portada */
-  .web-portada { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: clamp(40px, 6vw, 72px); align-items: center; padding-block: clamp(40px, 7vw, 88px) clamp(48px, 6vw, 96px); }
-  .web-correo { display: flex; gap: 10px; flex-wrap: wrap; max-width: 560px; }
+  /* 1 · Portada: la foto a sangre con degradado de tinta a la izquierda y abajo; el móvil monta sobre el borde */
+  .web-portada { --sobresale: 300px; position: relative; isolation: isolate; }
+  .web-portada-fondo { position: absolute; inset: 0 0 var(--sobresale); z-index: -1; overflow: hidden; background: var(--color-pantalla); }
+  .web-portada-fondo picture, .web-portada-foto { display: block; width: 100%; height: 100%; }
+  .web-portada-foto { object-fit: cover; object-position: 50% 40%; }
+  .web-portada-fondo::after { content: ''; position: absolute; inset: 0; background:
+      linear-gradient(90deg, color-mix(in srgb, var(--color-tinta) 80%, transparent) 0%, color-mix(in srgb, var(--color-tinta) 40%, transparent) 45%, transparent 70%),
+      linear-gradient(0deg, color-mix(in srgb, var(--color-tinta) 75%, transparent) 0%, transparent 45%); }
+  @media (max-width: 959px) {
+    .web-portada-fondo::after { background: linear-gradient(180deg, color-mix(in srgb, var(--color-tinta) 70%, transparent) 0%, color-mix(in srgb, var(--color-tinta) 55%, transparent) 50%, color-mix(in srgb, var(--color-tinta) 80%, transparent) 100%); }
+  }
+  .web-portada-rejilla { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 40px; padding-top: 112px; }
+  .web-portada-texto { width: 100%; display: flex; flex-direction: column; gap: 22px; color: var(--color-pantalla-texto); }
+  .web-portada-texto .eti { color: var(--color-pantalla-texto); }
+  .web-portada-texto .web-p { color: var(--color-pantalla-texto-2); }
+  .web-portada .web-h1 { color: var(--color-pantalla-texto); }
+  .web-portada-texto .web-aviso-ia { color: var(--color-pantalla-texto-2); }
+  .web-portada-movil { width: min(260px, 68vw); margin-inline: auto; }
+  .web-panel-correo { display: flex; flex-direction: column; gap: 12px; max-width: 560px; padding: 14px; background: var(--color-aluminio-claro); border-radius: var(--radio-modulo); color: var(--color-tinta); }
+  .web-correo { display: flex; gap: 10px; flex-wrap: wrap; }
   .web-correo .tecla-principal { width: auto; flex: 0 0 auto; padding: 0 20px; }
-  .web-input { flex: 1 1 240px; min-width: 0; height: 58px; padding: 0 16px; font: inherit; font-size: 16px; color: var(--color-tinta); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); }
+  .web-input { flex: 1 1 220px; min-width: 0; height: 58px; padding: 0 16px; font: inherit; font-size: 16px; color: var(--color-tinta); background: var(--color-aluminio); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); }
   .web-input:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
   @media (max-width: 520px) { .web-correo .tecla-principal { width: 100%; } }
-
-  /* El móvil: aluminio dentro de un marco de tinta (no es una pantalla OLED). */
-  .web-movil { justify-self: center; width: min(100%, 410px); padding: 10px; background: var(--color-tinta); border-radius: var(--radio-modulo); }
-  .web-movil-pantalla { height: 600px; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 20px 16px 0; background: var(--color-aluminio); border-radius: var(--radio-tecla); }
-  @media (max-width: 760px) { .web-movil-pantalla { height: 420px; } }
+  @media (min-width: 960px) {
+    .web-portada { --sobresale: 200px; }
+    .web-portada-rejilla { grid-template-columns: minmax(0, 1fr) auto; align-items: end; justify-items: stretch; gap: 72px; padding-top: 152px; }
+    .web-portada-texto { align-self: start; padding-bottom: calc(var(--sobresale) + 72px); }
+    .web-portada-movil { width: min(330px, 27vw); margin-inline: 0; }
+  }
 
   /* 2 · El porqué */
   .web-cita { max-width: 22em; }
   .web-fuente { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; max-width: 1080px; }
 
-  /* 3 · Cómo funciona: un móvil fijo y tres pasos del mismo tamaño */
+  /* 3 · Cómo funciona: tres C · Móvil en fila; carrusel con scroll-snap en el móvil */
   .web-encabezado-fila { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   .web-encabezado-fila .tecla { width: auto; height: 44px; }
-  .web-como { display: grid; grid-template-columns: minmax(0, 410px) minmax(0, 1fr); gap: clamp(32px, 7vw, 96px); align-items: start; }
-  .web-movil-fijo { position: sticky; top: 96px; }
-  .web-pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-  .web-pasos li { min-height: 60vh; display: flex; flex-direction: column; justify-content: center; gap: 12px; border-top: 1px solid var(--color-linea); color: var(--color-tinta-3); }
-  .web-pasos li .web-h3, .web-pasos li .web-p { color: var(--color-tinta-3); transition: color var(--duracion-interruptor) ease-out; }
-  .web-pasos li.activo { border-top-color: var(--color-tinta); color: var(--color-tinta); }
-  .web-pasos li.activo .web-h3 { color: var(--color-tinta); }
-  .web-pasos li.activo .web-p { color: var(--color-tinta-2); }
-  @media (max-width: 760px) {
-    .web-como { grid-template-columns: 1fr; gap: 24px; }
-    .web-movil-fijo { top: 8px; z-index: 2; }
-    .web-movil-fijo .web-movil-pantalla { height: 330px; }
-    .web-pasos li { min-height: 45vh; }
+  .web-carrusel { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
+  .web-carrusel:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 8px; }
+  .web-pasos li { display: flex; flex-direction: column; gap: 24px; }
+  .web-pasos .movil-ds { max-width: 270px; }
+  .web-paso-texto { display: flex; flex-direction: column; gap: 10px; }
+  .web-paso-texto .web-h3 { white-space: nowrap; }
+  .web-movil-pie { margin-top: auto; padding-bottom: 28px; display: flex; flex-direction: column; gap: 8px; }
+  .web-luces { display: none; justify-content: center; gap: 10px; padding-top: 20px; }
+  @media (max-width: 759px) {
+    .web-carrusel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * clamp(16px, 4vw, 48px)); padding-inline: clamp(16px, 4vw, 48px); scroll-padding-inline: clamp(16px, 4vw, 48px); gap: 16px; }
+    .web-carrusel::-webkit-scrollbar { display: none; }
+    .web-carrusel > li { flex: 0 0 82%; scroll-snap-align: start; }
+    .web-luces { display: flex; }
   }
-  .web-movil .tecla-nivel { justify-content: flex-start; height: 52px; gap: 12px; text-transform: none; letter-spacing: 0; font-family: var(--font-display); font-size: 16px; font-weight: 400; }
 
-  /* 4 · Para quién */
-  .web-polaroids { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 32px; }
-  .polaroid { margin: 0; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); box-shadow: var(--sombra-tecla); padding: 14px 14px 0; }
+  /* 4 · Para quién: polaroids giradas que se enderezan al pasar el ratón */
+  .web-polaroids { padding-block: 12px; }
+  .web-polaroids > li { display: flex; }
+  .web-polaroids .polaroid { flex: 1; }
+  .polaroid { margin: 0; display: flex; flex-direction: column; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); box-shadow: var(--sombra-tecla); padding: 14px 14px 0; transform: rotate(var(--giro, 0deg)); transition: transform var(--duracion-interruptor) var(--muelle); }
+  .polaroid:hover { transform: none; }
   .polaroid .marco { position: relative; aspect-ratio: 1; overflow: clip; background: var(--color-pantalla); }
   .polaroid img { position: absolute; display: block; height: auto; max-width: none; filter: grayscale(1) brightness(0.25) contrast(1.4); transition: filter 1.6s ease-out; }
-  .web-polaroids.revelado img { filter: none; }
-  .polaroid figcaption { min-height: 96px; display: flex; align-items: center; font-size: 19px; line-height: 1.35; }
-  @media (prefers-reduced-motion: reduce) { .polaroid img { filter: none; transition: none; } }
+  .web-polaroids.revelado img, .web-sitio-polaroid img { filter: none; }
+  .polaroid figcaption { display: flex; flex-direction: column; gap: 10px; padding: 18px 4px 22px; }
+  .polaroid-escena { font-weight: 300; font-size: clamp(19px, 1.7vw, 22px); line-height: 1.3; letter-spacing: -0.01em; min-height: 2.6em; text-wrap: balance; }
+  @media (prefers-reduced-motion: reduce) { .polaroid, .polaroid img { transition: none; } .polaroid img { filter: none; } }
 
-  /* 5 · Así quedamos: cuatro módulos iguales */
+  /* 5 · Así te cuidamos: cuatro módulos iguales */
   .web-confianza { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
   .web-confianza li { display: flex; flex-direction: column; gap: 14px; padding: 22px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
   .web-confianza .web-h3 { font-size: 24px; line-height: 1.2; font-weight: 400; letter-spacing: 0; }
 
-  /* 6 · Tu sitio */
+  /* 6 · Tu sitio: un módulo a todo el ancho de su columna; la polaroid, solo en escritorio */
   .web-seccion > .web-ancho.web-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 48px; align-items: start; }
-  .web-formulario { display: flex; flex-direction: column; gap: 24px; border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); padding: clamp(16px, 3vw, 28px); background: var(--color-aluminio-claro); }
+  .web-sitio-texto { display: flex; flex-direction: column; gap: 48px; }
+  .web-sitio-polaroid { width: min(100%, 320px); --giro: -1.5deg; }
+  .web-sitio-polaroid figcaption { padding-block: 14px 16px; }
+  @media (max-width: 959px) { .web-sitio-polaroid { display: none; } }
+  .web-formulario { width: 100%; display: flex; flex-direction: column; gap: 24px; border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); padding: clamp(12px, 3vw, 28px); background: var(--color-aluminio-claro); }
   .web-formulario .campo input { background: var(--color-aluminio); }
+  .web-formulario .tecla-principal { width: 100%; }
   .web-campos { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
   @media (max-width: 520px) { .web-campos { grid-template-columns: 1fr; } }
-  .web-teclas { display: flex; flex-wrap: wrap; gap: 8px; }
-  .web-teclas .tecla { width: auto; height: 44px; }
-  .web-consentimiento { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; font-size: 14.5px; line-height: 1.45; }
-  .web-consentimiento input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--color-tinta); flex-shrink: 0; }
+  .web-teclas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .web-teclas .tecla { width: 100%; height: 48px; padding-inline: 8px; }
+  @media (max-width: 520px) { .web-teclas { grid-template-columns: 1fr; } }
+  .web-consentimiento { display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer; font-size: 14.5px; line-height: 1.45; }
+  .web-consentimiento input { width: 22px; height: 22px; margin: 0; accent-color: var(--color-tinta); flex-shrink: 0; }
   .web-trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .web-hecho { align-items: center; text-align: center; gap: 18px; padding-block: 40px; }
+  .web-hecho .web-p { max-width: 26em; }
 
   /* 7 · Quién lo hace */
   .web-seccion > .web-ancho.web-quien { flex-direction: row; align-items: center; gap: clamp(16px, 3vw, 32px); }
@@ -98,7 +135,7 @@
   .web-ancho.web-gracias { max-width: 640px; padding-block: clamp(40px, 7vw, 96px) 80px; display: flex; flex-direction: column; gap: 22px; }
   .web-gracias .tecla-principal { width: 100%; }
   .web-demo { align-self: flex-start; border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); padding: 6px 10px; }
-  .web-modulo { display: flex; flex-direction: column; gap: 14px; padding: clamp(14px, 2.4vw, 20px); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
+  .web-modulo { display: flex; flex-direction: column; gap: 14px; padding: clamp(12px, 2.4vw, 20px); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
   .web-raya { width: 100%; height: 1px; margin: 8px 0; border: 0; background: var(--color-linea); }
 
   /* /por-que: frases cortas y mucho aire */

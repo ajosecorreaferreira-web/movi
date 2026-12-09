@@ -2,7 +2,7 @@
 // scripts/token-audit.js — auditoría de tokens de Instrumento (specs/foundations/instrumento.md).
 // Errores (bloquean con --ci):
 //   R1  colores literales (hex, rgb, hsl, oklch) fuera de src/index.css
-//   —   radios que no sean --radio-tecla, --radio-modulo o 50%
+//   —   radios que no sean --radio-tecla, --radio-modulo o 50% (y los de C · Móvil, excepción de Instrumento v0.24)
 //   R13 emoji en el código de interfaz
 //   R17 el tiempo sobre pantalla negra usa --color-tiempo-pantalla, nunca --color-tiempo (v0.21)
 //   —   tokens obligatorios definidos en src/index.css con su valor
@@ -20,7 +20,7 @@ const ci = process.argv.includes('--ci')
 const REGLAS = [
   { re: /#[0-9a-fA-F]{3,8}\b(?![-\w])/g, que: 'Color hex literal', regla: 'R1 de Instrumento: usa var(--color-…)' },
   { re: /\b(?:rgba?|hsla?|oklch)\s*\(/g, que: 'Color literal', regla: 'R1 de Instrumento: usa var(--color-…)' },
-  { re: /border-?[rR]adius\s*:\s*['"]?\s*(?!var\(--radio-(?:tecla|modulo)\)|50%|0\b|inherit)[^\s;,'"}][^;,'"}\n]*/g, que: 'Radio fuera de la escala', regla: 'Solo --radio-tecla (6) y --radio-modulo (10)' },
+  { re: /border-?[rR]adius\s*:\s*['"]?\s*(?!var\(--radio-(?:tecla|modulo|movil|movil-pantalla)\)|50%|0\b|inherit)[^\s;,'"}][^;,'"}\n]*/g, que: 'Radio fuera de la escala', regla: 'Solo --radio-tecla (6) y --radio-modulo (10)' },
   { re: /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, que: 'Emoji', regla: 'R13 de Instrumento: iconos Lucide con etiqueta' },
 ]
 

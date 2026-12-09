@@ -32,7 +32,7 @@ export default function Gracias() {
   const nuevo = q.get('nuevo') === '1'
   const confirmado = q.get('confirmado') === '1'
   const alta = useMemo(() => leer<Alta>(CLAVE_ALTA), [])
-  const codigo = /^[0-9a-z]{8}$/.test(q.get('codigo') ?? '') ? q.get('codigo')! : alta?.codigo ?? ''
+  const codigo = /^[0-9a-f]{8}$/.test(q.get('codigo') ?? '') ? q.get('codigo')! : alta?.codigo ?? ''
   const dias = useMemo(() => diasSemana(), [])
   const [eleccion, setEleccion] = useState<Eleccion | null>(() => leer<Eleccion>(CLAVE_ELECCION))
   const [cuando, setCuando] = useState<Cuando>({ dias: [], rango: null })
@@ -84,7 +84,7 @@ export default function Gracias() {
         {preguntarDias && (
           <div className="web-modulo">
             <span className="eti eti-10">¿QUÉ DÍAS TE VIENEN BIEN? · 10 SEGUNDOS · OPCIONAL</span>
-            <SelectorCuando dias={dias} valor={cuando} onCambio={setCuando} horaMax={HORA_MAX} />
+            <SelectorCuando dias={dias} valor={cuando} onCambio={setCuando} horaMax={HORA_MAX} ancho />
             {error && <p role="alert" className="campo-error" style={{ margin: 0 }}>{error}</p>}
             <Tecla onClick={guardarDias} disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</Tecla>
           </div>
