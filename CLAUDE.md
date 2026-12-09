@@ -15,19 +15,19 @@ La marca es «Movi» (José, 9 dic) y vive en una sola constante: `MARCA` en `sr
   - `datos` es la demo: Zustand persistido en el navegador, clave `movi.datos-demo`. Mueve el piloto y `/equipo`.
   - `datosReales` usa Supabase: proyecto `movi.deporte`, en Zúrich. Hoy la usan el registro (enlace mágico, «¿Cómo te llamamos?» y el nivel) y el nombre en Yo › Tu ficha (app core 2.3).
   - `modoDatos()` da `real` cuando existen las dos `VITE_SUPABASE_*`.
-- Fase 1 real de app core en la rama `feat/app-core-fase1` (spec 2.2):
+- Fase 1 real de app core en `main` (PR #5, spec 2.2); D7–D12 en `feat/app-core-d7-d10` (PR #7):
   - migraciones con RLS en `supabase/migrations/`;
   - tests de RLS con PGlite en `tests/rls/`;
   - AC3 con `npm run audit:claves`.
-- Web v0.3 aparcada en `feat/web-v03`: un commit wip, con Paper a 390 a medias.
+- Web v0.4 en `main` (PR #6). Script `npm run audit:ancho`: sin desplazamiento lateral a 360 px.
 - `POST /api/apuntarse` y `POST /api/preferencias` (funciones de Vercel en `api/`): sin `BREVO_API_KEY` responden en modo demo. Guía en `docs/brevo.md`.
 
 | Pieza | Spec |
 |---|---|
-| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.22) |
+| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.24) |
 | Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.18) |
 | Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.11) |
-| Web de la lista de espera | `specs/web-lista/spec.md` (v0.2, borrador) |
+| Web de la lista de espera | `specs/web-lista/spec.md` (v0.4) |
 | Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.6) |
 | Producto | `specs/foundations/producto.md` (v0.3) |
 | App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.10) |
@@ -52,10 +52,10 @@ Fuente de verdad: `specs/foundations/instrumento.md` → copiados en `src/index.
 |---|---|
 | Aluminio | `--color-aluminio` #EEEEEC (fondo) · `-claro` #F7F7F5 (teclas, módulos) · `-pulsado` #E4E4E0 · `--color-linea` #CFCFCB · `--color-pista` #D6D6D2 |
 | Tinta | `--color-tinta` #111 · `-2` #3A3A3A · `-3` #5A5A5A |
-| Pantalla OLED | `--color-pantalla` #0F0E12 · `-texto` #F2F2F0 · `-texto-2` · `-texto-3` · `-apagado` · `--color-luz-apagada-pantalla` |
+| Pantalla OLED | `--color-pantalla` #0F0E12 · `-texto` #F2F2F0 · `-texto-2` · `-texto-3` · `-apagado` · `--color-luz-apagada-pantalla` · `--color-filo-movil` (solo C · Móvil) |
 | Funciones | `--color-tiempo` #2B4FD8 (azul = tiempo) · `--color-tiempo-pantalla` #6F8BFF (tiempo sobre pantalla negra) · `--color-lugar` #E0A21C (ocre = lugar) · `--color-nivel` #9A9A96 (gris = nivel) · `--color-gente` #FF5B1A (naranja = personas y «ahora») |
 | Estado | `--color-error` #B42318 |
-| Forma | `--radio-tecla` 6px · `--radio-modulo` 10px (no hay otros) · `--sombra-tecla` · `--sombra-tecla-principal` · `--brillo-led` |
+| Forma | `--radio-tecla` 6px · `--radio-modulo` 10px (no hay otros, salvo `--radio-movil` y `--radio-movil-pantalla`, solo de C · Móvil) · `--sombra-tecla` · `--sombra-tecla-principal` · `--brillo-led` · `--sombra-movil` |
 | Movimiento | `--muelle` · `--duracion-tecla` 60ms · `--duracion-rueda` 160ms · `--duracion-interruptor` 180ms |
 
 Tipografía: títulos en Archivo 250 (≥ 28 px), cifras en Archivo 200–300, texto en Archivo 400 (14,5–16 px, interlineado 1,45), etiquetas en Martian Mono 500 en mayúsculas (10–13 px, espaciado 0,06–0,1 em).
@@ -73,6 +73,13 @@ Nombre o «tú y Ana»: nada de «las dos», «juntas», «cada una», «¿Lista
 SDD (Spec-Driven Development) con el plugin `sdd`: `/sdd:spec`, `/sdd:paper`, `/sdd:build`, `/sdd:audit`, `/sdd:ship`.
 **Las specs viven en `specs/`**, no en `docs/specs/` (`specs/decisions/specs-location.md`). **Nada se construye sin spec.**
 Mismo texto que en Paper: si algo no cuadra, se apunta; no se improvisa.
+
+Uso ligero (José, 9 dic):
+- `/sdd:audit` solo al cerrar cada PR y solo con las specs que toca esa PR; nunca una pasada por cada spec del repo.
+- Arreglos pequeños (textos, tamaños, un componente): sin agentes, directo y con tests.
+- Nada de agentes en paralelo salvo que José lo pida.
+- Como mucho 3 capturas por entrega; Paper solo cuando cambie el diseño.
+- Informes de 10 líneas como máximo.
 
 ## Estructura
 ```

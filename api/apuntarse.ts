@@ -19,7 +19,7 @@ type Cuerpo = {
   formato?: string
   /** LUN … DOM (opcional). */
   dias?: string[]
-  /** Franja [desde, hasta] entre 7 y 18 (opcional). */
+  /** Franja [desde, hasta] de 7 a 19, «de desde hasta hasta» (opcional). */
   rango?: [number, number]
   ref?: string
   consentimiento?: boolean
@@ -61,6 +61,12 @@ export async function POST(peticion: Request): Promise<Response> {
 
   const clave = process.env.BREVO_API_KEY
   if (!clave) return json({ ok: true, demo: true, codigo })
+  const lista = Number(process.env.BREVO_LISTA_ID)
+  const plantilla = Number(process.env.BREVO_PLANTILLA_ID)
+  if (!(Number.isInteger(lista) && lista > 0 && Number.isInteger(plantilla) && plantilla > 0)) {
+    console.error('apuntarse: faltan BREVO_LISTA_ID o BREVO_PLANTILLA_ID')
+    return json({ ok: false, error: 'No hemos podido guardarlo. Prueba otra vez en un rato.' }, 500)
+  }
 
   const respuesta = await fetch('https://api.brevo.com/v3/contacts/doubleOptinConfirmation', {
     method: 'POST',
@@ -68,8 +74,8 @@ export async function POST(peticion: Request): Promise<Response> {
     body: JSON.stringify({
       email,
       attributes: { CP: cp, FORMATO: formato, DIAS: dias, FRANJA: franja, REF: ref },
-      includeListIds: [Number(process.env.BREVO_LISTA_ID)],
-      templateId: Number(process.env.BREVO_PLANTILLA_ID),
+      includeListIds: [lista],
+      templateId: plantilla,
       // El enlace del correo lleva siempre al dominio (D1 de app core), también desde una preview.
       redirectionUrl: `https://${DOMINIO}/gracias?codigo=${codigo}&confirmado=1`,
     }),

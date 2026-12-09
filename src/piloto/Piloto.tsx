@@ -135,7 +135,7 @@ const CONTEXTO: Record<string, string> = {
   '2/comprobada': 'Te llega un aviso: «Tu identidad está comprobada.» Al tocarlo, se abre esta pantalla.',
   '2/dia-antes': 'Jueves, 20:00. Te llega un recordatorio: «El viernes a las 8:00 con Ana, junto al cartel de las máquinas.»',
   '2/llega-tarde': 'Ana ha mandado «Llego tarde · 10 min» desde el chat.',
-  '2/que-hacemos': 'Son las 8:10 y Ana no ha contestado al aviso. Movi le pregunta en privado si está bien.',
+  '2/que-hacemos': `Son las 8:10 y Ana no ha contestado al aviso. ${MARCA} le pregunta en privado si está bien.`,
   '2/te-guardo': 'Esto lo recibe la otra persona: «Ana entrenó hoy en la Dehesa y te guardó tu parte.»',
   '2/que-paso': 'Al día siguiente, en privado. Nada de esto se ve en público.',
   '1/te-proponen': 'Te llega un aviso: «Ana te propone otra hora.»',

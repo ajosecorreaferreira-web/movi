@@ -34,14 +34,14 @@ export type PlanResumen = {
  * de contenido y siempre del mismo alto (Instrumento v0.18).
  * Duración, distancia, descripción, material, onda y saludos van al detalle.
  * Si no encaja: texto en tinta 3, figura apagada y «FUERA DE TU HORARIO» en lugar del nivel. Nunca opacidad.
- * `animada`: el muñeco en bucle (portada de la web). En la lista de la app, siempre quieto (R21).
+ * `animada`: el muñeco hace una repetición y se para (portada de la web; R23 de Instrumento). En la lista de la app, siempre quieto (R21).
  */
 export function TarjetaPlan({ plan, onAbrir, animada }: { plan: PlanResumen; onAbrir?: () => void; animada?: boolean }) {
   const cuadro = (color: string) => <span aria-hidden style={{ width: 7, height: 7, flexShrink: 0, background: plan.fuera ? 'var(--color-linea)' : color }} />
   return (
     <button type="button" className={`tarjeta-plan ${plan.fuera ? 'fuera' : ''}`} onClick={() => { suena.tecla(); onAbrir?.() }}>
       <div className="tarjeta-plan-figura">
-        <FiguraLuces pose={plan.pose} modo={animada ? 'bucle' : 'quieta'} ancho={112} alto={120} encuadre={encuadrarTarjeta(plan.pose, 112, 120)} apagada={plan.fuera} etiqueta={`Ejercicio principal de ${plan.titulo}`} />
+        <FiguraLuces pose={plan.pose} modo={animada ? 'una_repeticion' : 'quieta'} ancho={112} alto={120} encuadre={encuadrarTarjeta(plan.pose, 112, 120)} apagada={plan.fuera} etiqueta={`Ejercicio principal de ${plan.titulo}`} />
       </div>
       <div className="tarjeta-plan-info">
         <h3>{plan.titulo}</h3>
