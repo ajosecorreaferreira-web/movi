@@ -28,8 +28,8 @@ export type Medida = 'ninguna' | 'aviso' | 'pausa_pareja_7' | 'pausa_pareja_30' 
 /** Las normas de app core 1.6. La navegación es NAV, sin número. */
 export type NormaId = 'N1' | 'N2' | 'N3' | 'N4' | 'N5' | 'N6' | 'N7' | 'N8'
 /** `norma` es `null` solo con la medida `ninguna`: sin medidas no hay norma que citar (1.3). */
-/** `avisoFalso`: el aviso no tenía base; solo con `ninguna` (2.3, D9). Dos de la misma persona abren `avisos_falsos`. */
-export type Decision = { id: string; avisoId: string; medida: Medida; norma: NormaId | null; motivo: string; equipoId: string; fecha: string; avisoFalso: boolean }
+/** `infundado`: el equipo cerró el aviso sin base; solo con `ninguna` (2.3, D13). Tres de la misma persona en 30 días abren `avisos_falsos`. */
+export type Decision = { id: string; avisoId: string; medida: Medida; norma: NormaId | null; motivo: string; equipoId: string; fecha: string; infundado: boolean }
 export type Revision = { decisionId: string; texto: string; estado: 'abierta' | 'mantenida' | 'cambiada' }
 
 /** Una persona, como la ve el equipo: nombre de pila y estado. Nunca imágenes (12.1). */

@@ -72,8 +72,8 @@ export const aAviso = (f: FilaAviso): Aviso => ({
   id: f.id, categoria: f.categoria, texto: opcional(f.texto), prioridad: f.prioridad, estado: f.estado, planId: opcional(f.plan_id), sobre: f.sobre, llego: f.llego,
 })
 
-export type FilaDecision = { id: string; aviso_id: string; medida: Medida; norma: NormaId | null; motivo: string; equipo_id: string; fecha: string; aviso_falso: boolean }
-export const aDecision = (f: FilaDecision): Decision => ({ id: f.id, avisoId: f.aviso_id, medida: f.medida, norma: f.norma, motivo: f.motivo, equipoId: f.equipo_id, fecha: f.fecha, avisoFalso: f.aviso_falso })
+export type FilaDecision = { id: string; aviso_id: string; medida: Medida; norma: NormaId | null; motivo: string; equipo_id: string; fecha: string; infundado: boolean }
+export const aDecision = (f: FilaDecision): Decision => ({ id: f.id, avisoId: f.aviso_id, medida: f.medida, norma: f.norma, motivo: f.motivo, equipoId: f.equipo_id, fecha: f.fecha, infundado: f.infundado })
 
 /** Un error de Supabase pasa a excepción: la pantalla decide qué texto enseña. */
 function o<T>(r: { data: T | null; error: { message: string } | null }): T {
@@ -206,10 +206,10 @@ export const datosReales = {
     return cola((o(await (await cliente()).from('cola_equipo').select('id, categoria, texto, prioridad, estado, plan_id, sobre, llego').neq('estado', 'cerrado')) as FilaAviso[]).map(aAviso))
   },
   /** La decisión cierra el aviso y cambia el estado de la cuenta en la base de datos (1.3). */
-  async decidir(avisoId: string, medida: Medida, norma: NormaId | null, motivo: string, avisoFalso = false) {
+  async decidir(avisoId: string, medida: Medida, norma: NormaId | null, motivo: string, infundado = false) {
     if ((medida === 'ninguna') !== (norma === null)) throw new Error('Toda medida cita una norma; «sin medidas», ninguna (1.6).')
-    if (avisoFalso && medida !== 'ninguna') throw new Error('Un aviso falso se cierra sin medidas (2.3).')
-    o(await (await cliente()).from('decisiones').insert({ aviso_id: avisoId, medida, norma, motivo, aviso_falso: avisoFalso }))
+    if (infundado && medida !== 'ninguna') throw new Error('Un aviso infundado se cierra sin medidas (2.3).')
+    o(await (await cliente()).from('decisiones').insert({ aviso_id: avisoId, medida, norma, motivo, infundado }))
   },
   async revisiones(): Promise<RevisionReal[]> {
     const filas = o(await (await cliente()).from('revisiones').select('id, decision_id, aviso_id, perfil_id, texto, estado')) as { id: string; decision_id: string | null; aviso_id: string | null; perfil_id: string; texto: string; estado: Revision['estado'] }[]

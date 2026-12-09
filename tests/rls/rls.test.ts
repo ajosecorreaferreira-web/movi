@@ -31,9 +31,11 @@ async function plan(creadoPor: string, formato = 'grupo_pequeno', extra = ''): P
 }
 
 /** Ana y Bea se conocen (2.3, D11): una quedada en pareja aceptada. Sin eso, un aviso no pausa (D9). */
+/** Ana y Bea se conocen: una sesión compartida con la asistencia registrada (D11 y D14). */
 async function conocerse() {
   const p = await plan(ANA, 'pareja')
   await db.query("insert into public.inscripciones (plan_id, perfil_id) values ($1, $2) on conflict do nothing", [p, BEA])
+  await db.query("update public.inscripciones set estado = 'ha_venido' where plan_id = $1 and perfil_id = $2", [p, BEA])
 }
 
 beforeAll(async () => {

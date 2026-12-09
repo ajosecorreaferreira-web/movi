@@ -116,7 +116,7 @@ export const datosDemo = {
     // Toda medida cita una norma de 1.6; «sin medidas» no cita ninguna.
     if ((medida === 'ninguna') !== (norma === null)) return
     set({
-      decisiones: [...get().decisiones, { id: nuevoId('de'), avisoId, medida, norma, motivo, equipoId: 'equipo-demo', fecha: AHORA_DEMO.toISOString(), avisoFalso: false }],
+      decisiones: [...get().decisiones, { id: nuevoId('de'), avisoId, medida, norma, motivo, equipoId: 'equipo-demo', fecha: AHORA_DEMO.toISOString(), infundado: false }],
       avisos: get().avisos.map((a) => (a.id === avisoId ? { ...a, estado: 'cerrado' } : a)),
       personas: get().personas.map((p) => (p.id === aviso.sobre ? { ...p, estado: estadoTrasDecision(p.estado, medida) } : p)),
     })

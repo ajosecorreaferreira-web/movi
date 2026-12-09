@@ -24,6 +24,6 @@ describe('app core 2.1: de la base de datos a los tipos de la spec', () => {
     expect(p.soloIdentidadComprobada).toBe(true)
   })
   it('decisión: los mismos campos que la demo', () => {
-    expect(Object.keys(aDecision({ id: 'd', aviso_id: 'a', medida: 'aviso', norma: 'N2', motivo: 'm', equipo_id: 'e', fecha: 'f', aviso_falso: false })).sort()).toEqual(['avisoFalso', 'avisoId', 'equipoId', 'fecha', 'id', 'medida', 'motivo', 'norma'])
+    expect(Object.keys(aDecision({ id: 'd', aviso_id: 'a', medida: 'aviso', norma: 'N2', motivo: 'm', equipo_id: 'e', fecha: 'f', infundado: false })).sort()).toEqual(['avisoId', 'equipoId', 'fecha', 'id', 'infundado', 'medida', 'motivo', 'norma'])
   })
 })
