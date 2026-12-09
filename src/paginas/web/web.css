@@ -51,7 +51,7 @@
   .web-portada-texto .web-p { color: var(--color-pantalla-texto-2); }
   .web-portada .web-h1 { color: var(--color-pantalla-texto); }
   .web-portada-texto .web-aviso-ia { color: var(--color-pantalla-texto-2); }
-  .web-portada-movil { width: min(100%, 300px); }
+  .web-portada-movil { width: min(260px, 68vw); margin-inline: auto; }
   .web-panel-correo { display: flex; flex-direction: column; gap: 12px; max-width: 560px; padding: 14px; background: var(--color-aluminio-claro); border-radius: var(--radio-modulo); color: var(--color-tinta); }
   .web-correo { display: flex; gap: 10px; flex-wrap: wrap; }
   .web-correo .tecla-principal { width: auto; flex: 0 0 auto; padding: 0 20px; }
@@ -60,9 +60,9 @@
   @media (max-width: 520px) { .web-correo .tecla-principal { width: 100%; } }
   @media (min-width: 960px) {
     .web-portada { --sobresale: 200px; }
-    .web-portada-rejilla { grid-template-columns: minmax(0, 1fr) 340px; align-items: end; justify-items: stretch; gap: 72px; padding-top: 152px; }
+    .web-portada-rejilla { grid-template-columns: minmax(0, 1fr) auto; align-items: end; justify-items: stretch; gap: 72px; padding-top: 152px; }
     .web-portada-texto { align-self: start; padding-bottom: calc(var(--sobresale) + 72px); }
-    .web-portada-movil { width: 100%; }
+    .web-portada-movil { width: min(330px, 27vw); margin-inline: 0; }
   }
 
   /* 2 · El porqué */
@@ -75,9 +75,11 @@
   .web-carrusel { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
   .web-carrusel:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 8px; }
   .web-pasos li { display: flex; flex-direction: column; gap: 24px; }
-  .web-pasos .movil-ds { max-width: 340px; }
+  .web-pasos .movil-ds { max-width: 270px; }
   .web-paso-texto { display: flex; flex-direction: column; gap: 10px; }
-  .web-movil-pie { margin-top: auto; padding-bottom: 20px; }
+  .web-paso-texto .web-h3 { white-space: nowrap; }
+  .web-movil-pie { margin-top: auto; padding-bottom: 28px; display: flex; flex-direction: column; gap: 8px; }
+  .web-movil-pie-doble { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .web-luces { display: none; justify-content: center; gap: 10px; padding-top: 20px; }
   @media (max-width: 759px) {
     .web-carrusel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(-1 * clamp(16px, 4vw, 48px)); padding-inline: clamp(16px, 4vw, 48px); scroll-padding-inline: clamp(16px, 4vw, 48px); gap: 16px; }
@@ -88,16 +90,18 @@
 
   /* 4 · Para quién: polaroids giradas que se enderezan al pasar el ratón */
   .web-polaroids { padding-block: 12px; }
+  .web-polaroids > li { display: flex; }
+  .web-polaroids .polaroid { flex: 1; }
   .polaroid { margin: 0; display: flex; flex-direction: column; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); box-shadow: var(--sombra-tecla); padding: 14px 14px 0; transform: rotate(var(--giro, 0deg)); transition: transform var(--duracion-interruptor) var(--muelle); }
   .polaroid:hover { transform: none; }
   .polaroid .marco { position: relative; aspect-ratio: 1; overflow: clip; background: var(--color-pantalla); }
   .polaroid img { position: absolute; display: block; height: auto; max-width: none; filter: grayscale(1) brightness(0.25) contrast(1.4); transition: filter 1.6s ease-out; }
   .web-polaroids.revelado img, .web-sitio-polaroid img { filter: none; }
   .polaroid figcaption { display: flex; flex-direction: column; gap: 10px; padding: 18px 4px 22px; }
-  .polaroid-escena { font-weight: 300; font-size: clamp(19px, 1.7vw, 22px); line-height: 1.3; letter-spacing: -0.01em; }
+  .polaroid-escena { font-weight: 300; font-size: clamp(19px, 1.7vw, 22px); line-height: 1.3; letter-spacing: -0.01em; min-height: 2.6em; text-wrap: balance; }
   @media (prefers-reduced-motion: reduce) { .polaroid, .polaroid img { transition: none; } .polaroid img { filter: none; } }
 
-  /* 5 · Así quedamos: cuatro módulos iguales */
+  /* 5 · Así te cuidamos: cuatro módulos iguales */
   .web-confianza { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
   .web-confianza li { display: flex; flex-direction: column; gap: 14px; padding: 22px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
   .web-confianza .web-h3 { font-size: 24px; line-height: 1.2; font-weight: 400; letter-spacing: 0; }

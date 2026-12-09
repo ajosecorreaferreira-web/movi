@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Check, Gift, RotateCcw, Sun } from 'lucide-react'
-import { Campo, decir, FiguraLuces, Interruptor, Led, Movil, Navegacion, POSES, SelectorCuando, sonidoLocal, suena, TarjetaPlan, Tecla, type Cuando } from '@/ds'
+import { Check, Gift, Lock, Play, RotateCcw, Sun } from 'lucide-react'
+import { Campo, decir, FiguraLuces, FilaEjercicio, Interruptor, Led, Movil, Navegacion, Onda, POSES, SelectorCuando, SelloComprobada, sonidoLocal, suena, TarjetaPlan, Tecla, type Cuando } from '@/ds'
 import { diasSemana } from '@/ds/cuando'
 import { encuadrar } from '@/ds/figura'
 import { MARCA } from '@/lib/marca'
 import { EMAIL, FORMATOS, HORA_MAX } from '@/lib/alta'
-import { nombreVisible, PLANES, type Plan } from '@/piloto/datos'
+import { EJERCICIOS_PAREJA, ENTRENO_PAREJA, nombreVisible, PLANES, type Plan } from '@/piloto/datos'
 import { AnilloFinal, CabeceraWeb, PieWeb } from './comun'
 import { CLAVE_ALTA, CLAVE_ELECCION, guardar, type Eleccion } from './almacen'
 
 const lado = POSES.sentadilla_lado
-const ENCUADRE_SERIE = encuadrar(lado, 150, 180)
+const ENCUADRE_SERIE = encuadrar(lado, 170, 300)
 
 function leerRef(): string {
   try {
@@ -41,10 +41,13 @@ async function apuntarse(datos: { email: string; cp?: string; formato?: string; 
   }
 }
 
+const HOY_WEB = new Date()
+const SIN_FILTRO: Cuando = { dias: [], rango: null }
+
 /** En la web no hay cuenta: las personas, por su inicial (R15 de conexión). */
 const SIN_CUENTA: Plan[] = PLANES.map((p) => ({ ...p, quien: nombreVisible(p.quien, false) }))
 
-/** Cerca dentro de un C · Móvil: componentes reales, nunca capturas (R9 de la web), como en Paper («C · Móvil»). */
+/** Cerca entera dentro de un C · Móvil: tres tarjetas y la navegación; componentes reales, nunca capturas (R9 de la web). */
 function PantallaCerca({ planes = SIN_CUENTA, animada = false }: { planes?: Plan[]; animada?: boolean }) {
   return (
     <>
@@ -56,6 +59,7 @@ function PantallaCerca({ planes = SIN_CUENTA, animada = false }: { planes?: Plan
         <span className="titulo" style={{ fontSize: 34, lineHeight: '34px' }}>Cerca de ti</span>
         <Interruptor compacto etiqueta="Ver como" opciones={['Lista', 'Mapa']} valor="Lista" onCambio={() => undefined} />
       </div>
+      <SelectorCuando hoy={HOY_WEB} valor={SIN_FILTRO} onCambio={() => undefined} planes={planes.length} horaMax={18} plegado />
       {planes.map((p) => <TarjetaPlan key={p.id} plan={p} animada={animada} />)}
       <Navegacion activo="CERCA" onCambio={() => undefined} />
     </>
@@ -124,42 +128,76 @@ function Portada() {
 }
 
 const PASOS = [
-  { titulo: 'Ves planes cerca', texto: 'Hoy, mañana o esta semana, a unos minutos andando. Sin registrarte.', etiqueta: 'La app: Cerca de ti, con los planes de hoy y de mañana' },
-  { titulo: 'Te apuntas en un toque', texto: 'Tu cuenta y tu nivel de hoy. Nada más.', etiqueta: 'La app: un plan en pareja con la tecla Me apunto' },
+  { titulo: 'Ves planes cerca', texto: 'Hoy, mañana o esta semana, a unos minutos andando. Sin registrarte.', etiqueta: 'La app: Cerca de ti, con tres planes a unos minutos andando' },
+  { titulo: 'Te apuntas', texto: 'En un toque: tu cuenta y tu nivel de hoy. Nada más.', etiqueta: 'La app: un plan en pareja con su saludo, el entreno y la tecla Me apunto' },
   { titulo: 'Entrenáis a la vez', texto: 'Mismo ritmo, cada cual a su nivel. El muñeco os marca el ejercicio y la voz os lleva la cuenta.', etiqueta: 'La app: la serie en pareja, con los dos muñecos a la vez' },
 ]
 
 const PAREJA = SIN_CUENTA.find((p) => p.id === 'fuerza')!
 
-/** Lo que enseña cada C · Móvil de «Cómo funciona»: una sola pantalla negra y una sola tecla en tinta por móvil. */
+/** Lo que enseña cada C · Móvil de «Cómo funciona»: la pantalla del piloto entera, sin huecos; una tecla en tinta por móvil. */
 function PantallaPaso({ paso }: { paso: number }) {
-  if (paso === 0) return <PantallaCerca planes={SIN_CUENTA.slice(0, 2)} />
+  if (paso === 0) return <PantallaCerca />
   if (paso === 1)
     return (
       <>
-        <span className="eti eti-10 eti-3">PLAN EN PAREJA</span>
-        <span className="titulo" style={{ fontSize: 31, lineHeight: '33px' }}>{PAREJA.titulo}</span>
-        <TarjetaPlan plan={PAREJA} />
-        <p className="texto">Una sesión de fuerza en las máquinas del parque. Cada cual a su nivel, a la vez.</p>
+        <span className="titulo" style={{ fontSize: 31, lineHeight: '33px', paddingTop: 8 }}>{PAREJA.titulo}</span>
+        <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span aria-hidden style={{ width: 7, height: 7, background: 'var(--color-lugar)', flexShrink: 0 }} />DEHESA · GIMNASIO AL AIRE LIBRE · 6 MIN
+        </span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, color: 'var(--color-tinta-2)' }}>
+          <Lock size={14} strokeWidth={1.5} aria-hidden /> El punto exacto lo ves al apuntarte
+        </span>
+        <div className="modulo quien-va">
+          <div className="modulo-fila" style={{ alignItems: 'flex-start', gap: 12 }}>
+            <span className="inicial inicial-fila">A</span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span className="eti">A.</span><SelloComprobada /></span>
+              <span style={{ fontSize: 16 }}>Alondra charlatana · café después</span>
+            </div>
+          </div>
+          <div className="saludo-fila">
+            <span className="play"><Play size={14} strokeWidth={1.5} fill="currentColor" aria-hidden /></span>
+            <span className="eti eti-10">SU SALUDO</span>
+            <span className="linea" aria-hidden><span style={{ width: 0 }} /></span>
+            <span className="eti eti-10 eti-3">0:14</span>
+          </div>
+        </div>
+        <Onda tramos={ENTRENO_PAREJA} modo="plan" inicio="8:00" />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {EJERCICIOS_PAREJA.map((e) => <FilaEjercicio key={e.nombre} nombre={e.nombre} dosis={e.dosis} pose={e.pose} />)}
+        </div>
         <div className="web-movil-pie">
+          <Tecla>Proponer otra cosa</Tecla>
           <Tecla variante="principal">Me apunto</Tecla>
         </div>
       </>
     )
   return (
     <>
-      <span className="eti eti-10 eti-3">EN PAREJA · FUERZA</span>
+      <span className="eti eti-10 eti-3" style={{ minHeight: 28, display: 'flex', alignItems: 'center' }}>TÚ + ANA · A LA VEZ</span>
+      <Onda tramos={ENTRENO_PAREJA} modo="durante" minuto={12} />
       <span className="titulo" style={{ fontSize: 31, lineHeight: '33px' }}>Sentadilla con peso</span>
-      <div className="pantalla sobre-pantalla">
-        <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-3)' }}>02 / 10 · SERIE 2 DE 3 · VOZ 3 S</span>
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <FiguraLuces pose={lado} modo="una_repeticion" ancho={150} alto={180} encuadre={ENCUADRE_SERIE} etiqueta="Tú, sentadilla con peso" />
-          <FiguraLuces pose={lado} modo="una_repeticion" ancho={150} alto={180} encuadre={ENCUADRE_SERIE} silla profundidad={0.55} etiqueta="Ana, a la silla" />
+      <section className="pantalla sobre-pantalla pantalla-entreno">
+        <span style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+          <span className="cifra" style={{ fontSize: 56, lineHeight: '52px', color: 'var(--color-pantalla-texto)' }}>02</span>
+          <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-3)', paddingBottom: 4 }}>/ 10 · SERIE 2 DE 3</span>
+        </span>
+        <div className="pantalla-entreno-figura">
+          {[['TÚ · CON PESO', false], ['ANA · A LA SILLA', true]].map(([n, silla]) => (
+            <span key={String(n)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 1 }}>
+              <FiguraLuces pose={lado} modo="una_repeticion" ancho={170} alto={300} encuadre={ENCUADRE_SERIE} silla={!!silla} profundidad={silla ? 0.55 : undefined} etiqueta={String(n)} />
+              <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>{n}</span>
+            </span>
+          ))}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-around' }}>
-          <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>TÚ · CON PESO</span>
-          <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>ANA · A LA SILLA</span>
+        <div className="pantalla-entreno-abajo">
+          <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-pantalla-texto)' }}><Led color="gente" tam={7} />ANA · A LA SILLA · A LA VEZ</span>
         </div>
+      </section>
+      <div className="web-movil-pie web-movil-pie-doble">
+        <Tecla>Pausa</Tecla>
+        <Tecla variante="principal" icono="check"><span style={{ whiteSpace: 'nowrap' }}>Serie hecha</span></Tecla>
       </div>
     </>
   )
@@ -270,9 +308,9 @@ function Polaroids() {
   // Mismo recorte cuadrado y la gente a la misma escala, más cerca de las personas que del paisaje (revisión del 2 dic).
   // Recorte: [x, y, lado] en fracciones del ancho de la foto, y la proporción ancho / alto de la foto.
   const fotos = [
-    ['12-carrito', '/fotos/12-carrito-movil-900.webp', 'CON CARRITO · PINAR', 'Tienes un bebé de cuatro meses y ganas de hablar con alguien adulto', 'Dos personas caminan a buen ritmo por el parque, una empujando un carrito', [0.08, 0.2, 0.9], '900 / 1125', -2.5],
-    ['p3-perros', '/fotos/p3-perros-1200.webp', 'CON PERRO · DEHESA', 'Has llegado al barrio hace poco', 'Dos personas agachadas junto a sus perros en un camino del pinar, riéndose', [0.172, 0.109, 0.656], '1 / 1', 1.8],
-    ['p2-banco', '/fotos/p2-banco-1200.webp', 'VOLVER A MOVERSE', 'Te gustaba moverte y lo dejaste', 'Dos personas mayores se ríen en un banco del parque', [0, 0, 1], '1 / 1', -1.2],
+    ['12-carrito', '/fotos/12-carrito-movil-900.webp', 'CON CARRITO · PINAR', 'Tienes un bebé y ganas de hablar con alguien adulto.', 'Dos personas caminan a buen ritmo por el parque, una empujando un carrito', [0.08, 0.2, 0.9], '900 / 1125', -2.5],
+    ['p3-perros', '/fotos/p3-perros-1200.webp', 'CON PERRO · DEHESA', 'Has llegado al barrio y aún no conoces a nadie.', 'Dos personas agachadas junto a sus perros en un camino del pinar, riéndose', [0.172, 0.109, 0.656], '1 / 1', 1.8],
+    ['p2-banco', '/fotos/p2-banco-1200.webp', 'VOLVER A MOVERSE', 'Te gustaba moverte y lo dejaste hace tiempo.', 'Dos personas mayores se ríen en un banco del parque', [0, 0, 1], '1 / 1', -1.2],
   ] as const
   return (
     <div>
@@ -302,9 +340,9 @@ function Polaroids() {
 }
 
 const CONFIANZA = [
-  [Sun, 'De día, en tu parque', 'La primera vez es siempre de día y en un sitio con gente.'],
-  [Check, 'Con alguien que organiza o comprobado', 'En grupo hay alguien que lo lleva. A solas, si quien propone lo pide, con identidad comprobada.'],
-  [RotateCcw, 'Tú decides con quién repites', 'Si las dos personas queréis, os proponemos otra vez. Si no, nadie se entera.'],
+  [Sun, 'De día y con gente', 'La primera vez, siempre de día y en un sitio con gente alrededor.'],
+  [Check, 'Sabes con quién quedas', 'En grupo, alguien lo organiza. A solas, puedes pedir que la otra persona compruebe su identidad.'],
+  [RotateCcw, 'Repites si quieres', 'Solo si tú y la otra persona decís que sí, os proponemos repetir. Si no, nadie se entera.'],
   [Gift, 'Gratis en el piloto', 'Sin tarjeta y sin instalar nada. Solo tu correo.'],
 ] as const
 
@@ -442,11 +480,11 @@ export default function Web() {
           </div>
         </section>
 
-        <section aria-label="Así quedamos" className="web-seccion">
+        <section aria-label="Así te cuidamos" className="web-seccion">
           <div className="web-ancho">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <span className="eti eti-11 eti-3">CON CALMA</span>
-              <h2 className="web-h2">Así quedamos.</h2>
+              <span className="eti eti-11 eti-3">SEGURIDAD</span>
+              <h2 className="web-h2">Así te cuidamos.</h2>
             </div>
             <ul className="web-confianza">
               {CONFIANZA.map(([Icono, t, x]) => (

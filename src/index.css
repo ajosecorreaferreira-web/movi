@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Tailwind no lee los documentos (agentes y archivo): ahí hay clases de ejemplo que no existen. */
+@source not "../.claude";
+@source not "../docs";
 
 /* ============================================================
    Instrumento — tokens del sistema de diseño de Movi.
@@ -24,6 +27,7 @@
   --color-pantalla-texto-3: #9A9A9A;
   --color-pantalla-apagado: #5A5A5E;
   --color-luz-apagada-pantalla: #2E2E32;
+  --color-filo-movil: #050407; /* filo interior del bisel de C · Móvil (Instrumento v0.24) */
 
   /* Funciones */
   --color-tiempo: #2B4FD8;
@@ -49,6 +53,7 @@
   --sombra-tecla-principal: 0 3px 0 var(--color-tinta-3);
   --brillo-led: 0 0 6px var(--color-gente);
   --sombra-capuchon: inset 0 -3px 0 rgb(0 0 0 / 0.25);
+  --sombra-movil: 0 24px 48px -16px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.12); /* solo C · Móvil */
 
   /* Movimiento */
   --muelle: cubic-bezier(.34, 1.56, .64, 1);

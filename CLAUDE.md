@@ -19,15 +19,15 @@ La marca es «Movi» (José, 9 dic) y vive en una sola constante: `MARCA` en `sr
   - migraciones con RLS en `supabase/migrations/`;
   - tests de RLS con PGlite en `tests/rls/`;
   - AC3 con `npm run audit:claves`.
-- Web v0.3 en `feat/web-v03`, encima de `feat/app-core-fase1`. Script `npm run audit:ancho`: sin desplazamiento lateral a 360 px.
+- Web v0.4 en `feat/web-v03`, encima de `feat/app-core-fase1`. Script `npm run audit:ancho`: sin desplazamiento lateral a 360 px.
 - `POST /api/apuntarse` y `POST /api/preferencias` (funciones de Vercel en `api/`): sin `BREVO_API_KEY` responden en modo demo. Guía en `docs/brevo.md`.
 
 | Pieza | Spec |
 |---|---|
-| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.23) |
+| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.24) |
 | Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.17) |
 | Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.11) |
-| Web de la lista de espera | `specs/web-lista/spec.md` (v0.3) |
+| Web de la lista de espera | `specs/web-lista/spec.md` (v0.4) |
 | Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.5) |
 | Producto | `specs/foundations/producto.md` (v0.3) |
 | App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.8) |
@@ -52,10 +52,10 @@ Fuente de verdad: `specs/foundations/instrumento.md` → copiados en `src/index.
 |---|---|
 | Aluminio | `--color-aluminio` #EEEEEC (fondo) · `-claro` #F7F7F5 (teclas, módulos) · `-pulsado` #E4E4E0 · `--color-linea` #CFCFCB · `--color-pista` #D6D6D2 |
 | Tinta | `--color-tinta` #111 · `-2` #3A3A3A · `-3` #5A5A5A |
-| Pantalla OLED | `--color-pantalla` #0F0E12 · `-texto` #F2F2F0 · `-texto-2` · `-texto-3` · `-apagado` · `--color-luz-apagada-pantalla` |
+| Pantalla OLED | `--color-pantalla` #0F0E12 · `-texto` #F2F2F0 · `-texto-2` · `-texto-3` · `-apagado` · `--color-luz-apagada-pantalla` · `--color-filo-movil` (solo C · Móvil) |
 | Funciones | `--color-tiempo` #2B4FD8 (azul = tiempo) · `--color-tiempo-pantalla` #6F8BFF (tiempo sobre pantalla negra) · `--color-lugar` #E0A21C (ocre = lugar) · `--color-nivel` #9A9A96 (gris = nivel) · `--color-gente` #FF5B1A (naranja = personas y «ahora») |
 | Estado | `--color-error` #B42318 |
-| Forma | `--radio-tecla` 6px · `--radio-modulo` 10px (no hay otros) · `--sombra-tecla` · `--sombra-tecla-principal` · `--brillo-led` |
+| Forma | `--radio-tecla` 6px · `--radio-modulo` 10px (no hay otros, salvo `--radio-movil` y `--radio-movil-pantalla`, solo de C · Móvil) · `--sombra-tecla` · `--sombra-tecla-principal` · `--brillo-led` · `--sombra-movil` |
 | Movimiento | `--muelle` · `--duracion-tecla` 60ms · `--duracion-rueda` 160ms · `--duracion-interruptor` 180ms |
 
 Tipografía: títulos en Archivo 250 (≥ 28 px), cifras en Archivo 200–300, texto en Archivo 400 (14,5–16 px, interlineado 1,45), etiquetas en Martian Mono 500 en mayúsculas (10–13 px, espaciado 0,06–0,1 em).

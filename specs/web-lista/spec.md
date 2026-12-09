@@ -1,6 +1,12 @@
 # web-lista/spec.md — La web de la lista de espera
 
-**Versión:** 0.3 · **Fecha:** 2026-12-09 · **Estado:** aprobada para construir (José, 3 y 9 dic)
+**Versión:** 0.4 · **Fecha:** 2026-12-09 · **Estado:** aprobada para construir (José, 3 y 9 dic)
+**Cambios 0.4 (revisión de José de la preview de la PR #6, 9 dic):**
+- `C · Móvil` con el dibujo de Instrumento v0.24. Ancho W: en la portada, min(330 px, 27vw) en escritorio y min(260 px, 68vw) en el móvil; en Cómo funciona, 270 px como mucho.
+- Dentro de cada móvil, la pantalla del piloto entera, sin huecos.
+- Tres pasos: títulos en una línea; el 02 es «Te apuntas».
+- Para quién: escenas de dos líneas, con las tres tarjetas del mismo alto.
+- «Así quedamos» pasa a «SEGURIDAD · Así te cuidamos.», con textos nuevos.
 **Cambios 0.3 (José, 3 y 9 dic):**
 - Portada con la foto 08-grupo a sangre, el correo en un panel claro y el `C · Móvil` nuevo de Instrumento (v0.23), con Cerca dentro.
 - Cómo funciona: tres `C · Móvil` en fila (carrusel en el móvil). Fuera el móvil fijo con scroll.
@@ -34,27 +40,31 @@ La marca es «Movi» (José, 9 dic). Todo el texto usa la constante `MARCA`. El 
    - «Ves quién entrena cerca, te apuntas y quedáis de día para entrenar a la vez.»
    - El correo en un panel de `--color-aluminio-claro` con radio 10 (`--radio-modulo`): la etiqueta visible «TU CORREO» (R13 de Instrumento), el campo y **GUARDAR MI SITIO**, la única tecla en tinta de la portada (R3 de Instrumento). Guarda el sitio al momento (alta con doble confirmación) y lleva a `/gracias`, como en la 0.2.
    - En el panel, debajo: «Gratis y sin instalar nada. Al guardar, aceptas que te escribamos solo para el piloto. Política de privacidad.» (consentimiento por acción clara; sin casillas marcadas).
-   - Un `C · Móvil` (Instrumento v0.23) con Cerca dentro, hecho con componentes reales (título, tarjetas de plan y navegación), nunca capturas. En escritorio, a la derecha, montando sobre el borde de abajo de la foto. En el móvil, centrado bajo el texto.
+   - Un `C · Móvil` (Instrumento v0.24) con Cerca dentro, entera: título, tres tarjetas de plan y la navegación abajo. Hecho con componentes reales, nunca capturas. En escritorio, a la derecha, montando sobre el borde de abajo de la foto. En el móvil, centrado bajo el texto.
    - Sobre la foto, en mono: «FOTOGRAFÍA GENERADA CON IA, SOLO ILUSTRATIVA» (R4).
 2. **El porqué.**
    - «Una de cada cinco personas en España se siente sola sin quererlo. No falta gente: faltan excusas para encontrarse. El deporte es la excusa.»
    - Enlace «Por qué existe {MARCA} →» a `/por-que`.
    - Fuente en pequeño: Barómetro de la soledad no deseada 2024 (Fundación ONCE y Fundación AXA).
-3. **Cómo funciona.** «CÓMO FUNCIONA · Tres pasos.» con la tecla de sonido al lado del título, apagada de inicio. Debajo, tres `C · Móvil` en fila, cada uno con su número, su título y su texto debajo:
-   - 01 · «Ves planes cerca»: «Hoy, mañana o esta semana, a unos minutos andando. Sin registrarte.» Dentro, Cerca.
-   - 02 · «Te apuntas en un toque»: «Tu cuenta y tu nivel de hoy. Nada más.» Dentro, el plan en pareja «Fuerza en las máquinas» con la tecla **ME APUNTO** (la única en tinta de ese móvil).
-   - 03 · «Entrenáis a la vez»: «Mismo ritmo, cada cual a su nivel. El muñeco os marca el ejercicio y la voz os lleva la cuenta.» Dentro, la serie en pareja con los dos muñecos en una sola pantalla negra.
+3. **Cómo funciona.** «CÓMO FUNCIONA · Tres pasos.» con la tecla de sonido al lado del título, apagada de inicio. Debajo, tres `C · Móvil` en fila (270 px de ancho como mucho), cada uno con su número, su título en una línea y su texto debajo. Cada pantalla va entera, sin huecos:
+   - 01 · «Ves planes cerca»: «Hoy, mañana o esta semana, a unos minutos andando. Sin registrarte.» Dentro, Cerca con tres tarjetas y la navegación.
+   - 02 · «Te apuntas»: «En un toque: tu cuenta y tu nivel de hoy. Nada más.» Dentro, el plan en pareja «Fuerza en las máquinas»: el saludo, la onda, los ejercicios y la tecla **ME APUNTO** (la única en tinta de ese móvil).
+   - 03 · «Entrenáis a la vez»: «Mismo ritmo, cada cual a su nivel. El muñeco os marca el ejercicio y la voz os lleva la cuenta.» Dentro, la serie en pareja con los dos muñecos en una sola pantalla negra que ocupa todo el alto.
    - En el móvil, carrusel con `scroll-snap` (un `C · Móvil` por vista) y tres luces debajo que dicen cuál se ve (la que se ve, en `--color-gente`).
    - El sonido solo vive aquí (el Web Audio de Instrumento, el mismo de la app). Con el sonido activado, suena el móvil que se mira: en escritorio, al pasar el ratón o el foco; en el móvil, al llegar a él en el carrusel. 01, el clic del selector; 02, el clic de ME APUNTO y el acorde de «Estás dentro»; 03, la voz que cuenta («uno, dos») y el acorde del final.
    - Fuera el móvil fijo (sticky) que cambiaba con el scroll.
-4. **Para quién.** «PARA QUIÉN · Quizá te suena.» y tres polaroids: marco de `--color-aluminio-claro`, foto cuadrada, giradas −2,5°, 1,8° y −1,2°. Al pasar el ratón se enderezan; con movimiento reducido, sin transición. Debajo de cada foto, el pie en mono y la escena en Archivo 300:
-   - 12-carrito (recorte cuadrado): «CON CARRITO · PINAR» · «Tienes un bebé de cuatro meses y ganas de hablar con alguien adulto».
-   - p3-perros: «CON PERRO · DEHESA» · «Has llegado al barrio hace poco».
-   - p2-banco: «VOLVER A MOVERSE» · «Te gustaba moverte y lo dejaste».
+4. **Para quién.** «PARA QUIÉN · Quizá te suena.» y tres polaroids: marco de `--color-aluminio-claro`, foto cuadrada, giradas −2,5°, 1,8° y −1,2°. Al pasar el ratón se enderezan; con movimiento reducido, sin transición. Debajo de cada foto, el pie en mono y la escena en Archivo 300, en dos líneas; las tres tarjetas, del mismo alto:
+   - 12-carrito (recorte cuadrado): «CON CARRITO · PINAR» · «Tienes un bebé y ganas de hablar con alguien adulto.»
+   - p3-perros: «CON PERRO · DEHESA» · «Has llegado al barrio y aún no conoces a nadie.»
+   - p2-banco: «VOLVER A MOVERSE» · «Te gustaba moverte y lo dejaste hace tiempo.»
    - Debajo de las tres: «FOTOGRAFÍAS GENERADAS CON IA, SOLO ILUSTRATIVAS» (R4).
    - En el móvil, carrusel con `scroll-snap`.
    - Fuera p4-familia de la web: sale una niña, y {MARCA} es solo para personas adultas.
-5. **Confianza, en positivo.** «CON CALMA · Así quedamos.» Cuatro módulos iguales: «De día, en tu parque» · «Con alguien que organiza o comprobado» (texto: «En grupo hay alguien que lo lleva. A solas, si quien propone lo pide, con identidad comprobada.») · «Tú decides con quién repites» · «Gratis en el piloto». Sustituye a «Así cuidamos la primera vez».
+5. **Seguridad, en positivo.** «SEGURIDAD · Así te cuidamos.» (antes «CON CALMA · Así quedamos.»). Cuatro módulos iguales:
+   - «De día y con gente»: «La primera vez, siempre de día y en un sitio con gente alrededor.»
+   - «Sabes con quién quedas»: «En grupo, alguien lo organiza. A solas, puedes pedir que la otra persona compruebe su identidad.»
+   - «Repites si quieres»: «Solo si tú y la otra persona decís que sí, os proponemos repetir. Si no, nadie se entera.»
+   - «Gratis en el piloto»: sin cambios.
 6. **Tu sitio.** Dos columnas. A la izquierda, «TU SITIO · ¿Qué días y a qué hora te viene bien?» y su texto; debajo, solo en escritorio, la polaroid p1-selfie con el pie «DESPUÉS DE ENTRENAR». A la derecha, un módulo de `--color-aluminio-claro` (radio 10) a todo el ancho de su columna, sin ningún móvil, con:
    - «¿CUÁNDO TE VIENE BIEN? · HASTA LA PUESTA DE SOL» a la izquierda y el resumen en vivo en `--color-tiempo` a la derecha («VIE, SÁB · 7–10 H»).
    - Los días LUN … DOM en 7 columnas iguales (`C · Tecla de selección`). En un móvil de 360 no caben siete teclas de 44, y van en 4 + 3 (R6).
@@ -67,7 +77,7 @@ La marca es «Movi» (José, 9 dic). Todo el texto usa la constante `MARCA`. El 
 7. **Quién lo hace.** «Hecho en Las Rozas por José.», una foto real pequeña de José ([PENDIENTE JOSÉ]) y enlace al porqué.
 8. **Pie:** Privacidad, Aviso legal, «Contacto: hola@movideporte.es» (enlace `mailto:`, construido con `DOMINIO`) y «Fotografías generadas con IA, solo ilustrativas.».
 
-Así quedamos, Quién lo hace y el pie no cambian en la 0.3, salvo el contacto.
+Quién lo hace y el pie no cambian en la 0.4.
 
 Fuera: la sección «Escúchalo», el móvil fijo de «Cómo funciona» y la foto p4-familia.
 
@@ -187,5 +197,6 @@ La app, las cuentas, los pagos, otros idiomas y el blog.
 - José, 9 dic: marca Movi, dominio movideporte.es (y .com que redirige), contacto hola@movideporte.es; encargados Brevo, Supabase (Suiza, adecuación) y Didit (UE, más adelante).
 
 - **Diseño:** `design/web/referencia/web-lista.dc.html`, `design/web/fotos/` y Paper «Web · Lista de espera». Composición de la 0.3: `design/web/referencia/landing-movi.html` (Cowork; no estaba en el repo el 9 dic).
+- **0.4:** revisión de José de la preview de la PR #6 (9 dic). `design/web/referencia/landing-movi.html`, citada para las proporciones del móvil, no está en el repo: las medidas son las de José, en Instrumento v0.24.
 - **0.3:** decisiones de José del 3 y del 9 dic (portada a sangre, C · Móvil, polaroids, Tu sitio en un módulo, fuera p4-familia, DOMINIO).
-- **Specs:** `specs/foundations/instrumento.md` (v0.23), `docs/voice.md` y `specs/conexion/spec.md` (seguridad).
+- **Specs:** `specs/foundations/instrumento.md` (v0.24), `docs/voice.md` y `specs/conexion/spec.md` (seguridad).

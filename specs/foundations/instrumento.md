@@ -1,6 +1,9 @@
 # instrumento.md — El sistema visual de Movi
 
-**Versión:** 0.23
+**Versión:** 0.24
+**Cambios 0.24 (revisión de José de la PR #6, 9 dic):**
+- `C · Móvil` se dibuja como un teléfono: medidas en proporción a su ancho W, con sus propios radios (excepción a Radios, solo para este componente) y los tokens nuevos `--color-filo-movil` (filo interior) y `--sombra-movil`.
+- Dentro, cada pantalla va entera, sin huecos.
 **Cambios 0.23 (José, 9 dic; web de la lista v0.3):**
 - Componente nuevo `C · Móvil`: el marco del teléfono para enseñar la app fuera de la app (la web).
 - `C · Selector de cuándo` estrena la variante a todo el ancho (la web): resumen a la derecha, días en 7 columnas, secuenciador de 12 pasos con la escala alineada y dos atajos.
@@ -77,6 +80,7 @@ Fuente de verdad. Cuando se migre el código, esto sustituye a la paleta de `src
   --color-pantalla-texto-3:  #9A9A9A;
   --color-pantalla-apagado:  #5A5A5E;  /* barras inactivas del perfil (decorativo) */
   --color-luz-apagada-pantalla: #2E2E32;
+  --color-filo-movil:        #050407;  /* filo interior del bisel de C · Móvil, v0.24; ningún otro uso */
 
   /* Funciones: un color = una función */
   --color-tiempo:  #2B4FD8;  /* texto encima: blanco (6,5:1) */
@@ -97,6 +101,7 @@ Fuente de verdad. Cuando se migre el código, esto sustituye a la paleta de `src
   --sombra-tecla-principal:  0 3px 0 var(--color-tinta-3);
   --brillo-led:              0 0 6px var(--color-gente);
   --sombra-capuchon:         inset 0 -3px 0 rgb(0 0 0 / 0.25);  /* volumen del capuchón de la rueda */
+  --sombra-movil:            0 24px 48px -16px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.12);  /* solo C · Móvil, v0.24 */
 
   /* Tipografía */
   --font-display: 'Archivo', system-ui, sans-serif;     /* 200–400 */
@@ -113,6 +118,8 @@ Fuente de verdad. Cuando se migre el código, esto sustituye a la paleta de `src
 ### Radios
 
 Solo existen dos: `--radio-tecla` (6 px) y `--radio-modulo` (10 px). Un contenedor con padding 4 alrededor de una tecla de radio 6 lleva radio 10, para que las esquinas sean concéntricas (6 + 4 = 10). Así van, por ejemplo, la pista del interruptor, la pantalla pequeña de la rueda y la navegación. No hay radio 8 ni 12. Las luces y los LED circulares usan `50%`: es una forma, no un radio de la escala.
+
+**Excepción (v0.24), solo para `C · Móvil`:** el dibujo del teléfono no es una pieza de la interfaz y lleva sus propios radios, en proporción a su ancho: `--radio-movil` (0,15 W, fuera) y `--radio-movil-pantalla` (0,12 W, la pantalla), definidos en el propio componente. Ningún otro componente puede usarlos; `audit:tokens` solo los admite por su nombre.
 
 ### Escala tipográfica
 
@@ -160,7 +167,7 @@ Los títulos y el texto se escriben como en español: mayúscula inicial, el res
 | Chat | `CM · Chat` | Chat ligado a una quedada aceptada: burbujas de texto y de audio, respuestas rápidas en teclas, tarjeta de quedada (día, hora y punto Movi) y aviso si alguien intenta compartir el teléfono | burbuja de texto · burbuja de audio · respuesta rápida · tarjeta de quedada (propuesta, aceptada, otra hora) · aviso al compartir el teléfono |
 | Señal de encuentro | `C · Señal de encuentro` | Para reconocerse sin haberse visto la cara. Cuando las dos personas pulsan «Estoy aquí», los dos móviles encienden el mismo patrón en el anillo de 40 luces, suena el mismo acorde y vibran con el mismo ritmo (`navigator.vibrate` con el patrón de la quedada; también con movimiento reducido; donde no se puede vibrar, R10). Debajo, la pista opcional que deja cada una («Llevo un carrito azul») | esperando a la otra persona · las dos aquí (patrón compartido) · con pista |
 | Navegación | `CM · Navegación` | 4 destinos (Cerca · Entrenar · Mi gente · Yo), etiqueta mono siempre visible, LED naranja en el activo | 4 activos |
-| Móvil | `C · Móvil` | El teléfono para enseñar la app fuera de ella (v0.23). Pantalla de 390 × 844 en `--color-aluminio` dentro de un marco fino y uniforme de 8 px en `--color-tinta`, del mismo grosor en los cuatro lados (como un Nothing); radio 10 fuera y 6 dentro. Arriba, una franja de 44 px libre con la cámara centrada (un punto de 12 px en `--color-tinta`): nunca barra de estado dibujada (R13). Dentro, solo componentes reales de la app, nunca capturas; es una ilustración: nada se pulsa y lleva una etiqueta para el lector de pantalla. Se escala entero, nunca se recorta de lado | una pantalla · escalado |
+| Móvil | `C · Móvil` | El teléfono para enseñar la app fuera de ella (v0.23; dibujo de la v0.24). Todo en proporción a su ancho W: radio exterior 0,15 W (excepción a Radios); bisel de 0,032 W en `--color-pantalla`, igual en los cuatro lados; pantalla de 390 × 844 en `--color-aluminio`, recortada con radio 0,12 W; filo exterior de 1 px en `--color-tinta-3` y filo interior de 1,5 px en `--color-filo-movil` (#050407, más oscuro que el bisel); cámara redonda de 0,034 W en `--color-luz-apagada-pantalla`, centrada a 0,06 W del borde de arriba; botón lateral a la derecha, de 3 px × 9 % del alto, en `--color-tinta-3`; una franja de 0,09 W arriba de la pantalla, libre para la cámara: nunca barra de estado dibujada (R13); sombra suave (`--sombra-movil`). El ancho lo pone quien lo usa (la web: `specs/web-lista/spec.md`). Dentro, la pantalla real de la app entera, sin huecos. Dentro, solo componentes reales de la app, nunca capturas; es una ilustración: nada se pulsa y lleva una etiqueta para el lector de pantalla. Se escala entero, nunca se recorta de lado | una pantalla · escalado |
 
 ---
 
@@ -234,6 +241,7 @@ Los títulos y el texto se escriben como en español: mayúscula inicial, el res
 
 - Exploración y referencia visual: lienzo «Movi · Tres direcciones» en claude.ai, página **Sistema elegido**. Copia de las tres pantallas de referencia en `design/instrumento/referencia/`. **Donde las referencias choquen con esta spec, gana la spec.**
 - Cambios de la 0.10 (2026-11-26): decisión de José, la onda para la sesión y el muñeco para cada ejercicio. Referencias: `design/instrumento/referencia/onda-o-puntos.html` (columna «Versión onda» y tarjeta del ejercicio) y `perfil-exploracion.html` (opción 01). La partitura de la 0.9 desaparece de la interfaz; el tipo `Tramo` se queda en `specs/workout-engine.md` v1.5 y alimenta la onda. Colores de la referencia llevados a tokens: zona principal y fundido `#1D1C22` → `--color-luz-apagada-pantalla`; lo hecho `#55555A` y `#7A3518` → `--color-pantalla-apagado`.
+- Cambios de la 0.24 (2026-12-09): revisión de José de la preview de la PR #6. El dibujo de `C · Móvil` en proporción a W, con la excepción de radios y los tokens `--color-filo-movil` y `--sombra-movil`.
 - Cambios de la 0.23 (2026-12-09): `C · Móvil` y la variante a todo el ancho del Selector de cuándo, salidos de la web de la lista v0.3 (`specs/web-lista/spec.md`).
 - Cambios de la 0.22 (2026-12-07): ajustes de José. La entrada de la onda (R20) y la regla de tarjeta o fila (Tarjeta de plan y Tarjeta de ejercicio).
 - Cambios de la 0.9 (2026-11-26): partitura en `C · Tarjeta de plan` (ver `Bloque` en `specs/workout-engine.md` v1.4), vista principal en `C · Figura de luces`, mapa fuera de Cerca. Las filas de «El entreno» llevan mini figura donde hay pose y, si no, su bloque de la partitura.
