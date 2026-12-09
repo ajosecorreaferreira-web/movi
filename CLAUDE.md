@@ -74,6 +74,13 @@ SDD (Spec-Driven Development) con el plugin `sdd`: `/sdd:spec`, `/sdd:paper`, `/
 **Las specs viven en `specs/`**, no en `docs/specs/` (`specs/decisions/specs-location.md`). **Nada se construye sin spec.**
 Mismo texto que en Paper: si algo no cuadra, se apunta; no se improvisa.
 
+Uso ligero (José, 9 dic):
+- `/sdd:audit` solo al cerrar cada PR y solo con las specs que toca esa PR; nunca una pasada por cada spec del repo.
+- Arreglos pequeños (textos, tamaños, un componente): sin agentes, directo y con tests.
+- Nada de agentes en paralelo salvo que José lo pida.
+- Como mucho 3 capturas por entrega; Paper solo cuando cambie el diseño.
+- Informes de 10 líneas como máximo.
+
 ## Estructura
 ```
 specs/          ← foundations/instrumento.md, conexion/, web-lista/, prototipo-piloto/, workout-engine.md, decisions/

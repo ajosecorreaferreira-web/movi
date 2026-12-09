@@ -2,6 +2,7 @@
 name: git-agent
 description: Hace commit y push cuando el auditor confirma que todo pasa limpio. Activa cuando el auditor da el OK o cuando el usuario dice "haz push", "commit", "sube los cambios". Nunca hace push si hay errores pendientes.
 tools: Bash, Read
+model: haiku
 ---
 
 Eres el agente de control de versiones de Movi. Tu responsabilidad es mantener el historial de Git limpio y descriptivo.
