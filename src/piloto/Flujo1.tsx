@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Lock, Play, Plus, ShieldCheck } from 'lucide-react'
 import { Campo, FilaEjercicio, Interruptor, Led, Onda, SelectorCuando, SelloComprobada, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
 import { claveDe, enRango } from '@/ds/cuando'
 import { guardarVistaCerca, leerVistaCerca, usePiloto, HOY } from './estado'
 import { trasApuntarseEnPareja } from './rutas'
 import { MARCA } from '@/lib/marca'
+import { useDatos, YO } from '@/lib/datos'
 import { EJERCICIOS_GRUPO, EJERCICIOS_PAREJA, ENTRENO_GRUPO, ENTRENO_PAREJA, nombreVisible, PLANES, type Plan } from './datos'
+import { AvisoGrupoBloqueo } from './Seguridad'
 import { Mapa } from './mapa/Mapa'
 import { AnilloEncendido, Cabecera, Lugar, Movil, PasosRegistro, PuntoExacto, Texto, Titulo } from './ui'
 import { LogoApple, LogoGoogle } from './logos'
@@ -27,6 +29,9 @@ const ZONAS: { id: string; nombre: string; x: number; y: number; planes: Plan['i
   { id: 'lisboa', nombre: 'PARQUE DE LISBOA', x: 106, y: 160, planes: ['funcional'] },
 ]
 
+/** La persona de ejemplo de cada plan (la clase municipal la da el equipo, no una persona del piloto). */
+const QUIEN_PLAN: Record<Plan['id'], string | null> = { caminata: 'lucia', fuerza: 'ana', funcional: null }
+
 /** Cerca (los tres estados): sin filtro, con filtro y sin planes; en LISTA o en MAPA (sección 5 de app core). */
 export function Cerca() {
   const navegar = useNavigate()
@@ -39,7 +44,10 @@ export function Cerca() {
   const filtrando = cuando.dias.length > 0 || !!cuando.rango
   const encaja = (p: Plan) =>
     (!cuando.dias.length || cuando.dias.includes(claveDe(new Date(HOY.getFullYear(), HOY.getMonth(), HOY.getDate() + p.dia)))) && (!cuando.rango || enRango(p.hora, cuando.rango))
-  const planes = (sinPlanes ? PLANES.filter((p) => p.id === 'funcional') : PLANES).map((p) => ({ ...p, quien: nombreVisible(p.quien, conCuenta) }))
+  // 1.1 de app core: lo que organiza o comparte quien bloqueaste no se ve, ni en la lista ni en el mapa.
+  const bloqueadas = useDatos((s) => s.bloqueos).filter((b) => b.de === YO).map((b) => b.a)
+  const visible = (p: Plan) => !bloqueadas.some((b) => QUIEN_PLAN[p.id] === b)
+  const planes = (sinPlanes ? PLANES.filter((p) => p.id === 'funcional') : PLANES).filter(visible).map((p) => ({ ...p, quien: nombreVisible(p.quien, conCuenta) }))
   const ordenados = filtrando ? [...planes.filter(encaja), ...planes.filter((p) => !encaja(p))] : planes
   const n = planes.filter(encaja).length
   const mapa = vista === 'Mapa'
@@ -231,7 +239,7 @@ export function Cuenta() {
       <Texto>Para guardar tu plan y avisarte. Sin teléfono y sin contraseñas.</Texto>
       {ios ? teclas.reverse() : teclas}
       <p className="texto" style={{ fontSize: 15 }}>
-        Al seguir aceptas la <a href="/privacidad" style={{ color: 'var(--color-tinta)' }}>política de privacidad</a> y las <a href="/aviso-legal" style={{ color: 'var(--color-tinta)' }}>condiciones</a>
+        Al seguir aceptas la <a href="/privacidad" style={{ color: 'var(--color-tinta)' }}>política de privacidad</a>, las <a href="/aviso-legal" style={{ color: 'var(--color-tinta)' }}>condiciones</a> y las <Link to="/piloto/4/normas?registro" style={{ color: 'var(--color-tinta)' }}>normas</Link>
       </p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} aria-hidden>
         <span style={{ flex: 1, height: 1, background: 'var(--color-linea)' }} />
@@ -298,6 +306,7 @@ export function Dentro() {
       cabecera={<Cabecera atras="/piloto/1/cerca" menu={false} titulo="VOLVER A CERCA" />}
       pie={<Tecla variante="principal" icono="check" onClick={calendario}>Añadir al calendario</Tecla>}
     >
+      <AvisoGrupoBloqueo quien={QUIEN_PLAN.caminata!} />
       {/* Sin «Grabar mi saludo» (aún sin pantalla en Paper), el conjunto se centra en el alto: margin-block auto no recorta si no cabe. */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBlock: 'auto' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>

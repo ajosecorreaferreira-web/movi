@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ChevronRight, Lock, LockOpen } from 'lucide-react'
 import { AnilloSemana, Canales, Interruptor, Led, Pantalla, Pase, Sello, SelloElegible, SELLOS, suena, TarjetaPlan, Tecla, useSonido, type NombreSello } from '@/ds'
 import { lecturaSemanal } from './lecturas'
@@ -36,7 +36,7 @@ export function Repetirias() {
   const navegar = useNavigate()
   const [r, setR] = useState<string>()
   return (
-    <Movil cabecera={<Cabecera titulo="8:32 · CON ANA" />} pie={<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}><span className="eti eti-10 eti-3">1 TOQUE · LO DEMÁS ES OPCIONAL</span>{/* «Algo no fue bien» vuelve cuando tenga pantalla en Paper (spec del piloto 0.2). */}</div>}>
+    <Movil cabecera={<Cabecera titulo="8:32 · CON ANA" />} pie={<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}><span className="eti eti-10 eti-3">1 TOQUE · LO DEMÁS ES OPCIONAL</span></div>}>
       <Privado>PRIVADO · ANA NO LO VE</Privado>
       <Titulo>¿Repetirías con Ana?</Titulo>
       <Texto>Si Ana y tú decís «Repetiría», os proponemos otra vez. Si no, nadie se entera.</Texto>
@@ -214,7 +214,7 @@ export function Sellos() {
   const navegar = useNavigate()
   return (
     <Movil
-      cabecera={<Cabecera titulo="YO · SELLOS" derecha={<button type="button" className="tecla-cabecera" onClick={() => navegar('/piloto/4/ajustes')}>AJUSTES</button>} />}
+      cabecera={<Cabecera titulo="YO · SELLOS" menu={false} izquierda={<button type="button" className="tecla-cabecera" onClick={() => { suena.tecla(); navegar('/piloto/4/bloqueos') }}>BLOQUEOS</button>} derecha={<button type="button" className="tecla-cabecera" onClick={() => { suena.tecla(); navegar('/piloto/4/ajustes') }}>AJUSTES</button>} />}
       nav="YO"
       pie={<Tecla variante="principal" onClick={() => navegar('/piloto/4/organiza')}>Ver mi perfil</Tecla>}
     >
@@ -301,7 +301,7 @@ export function Ficha() {
 export function Ajustes() {
   const [sonido, setSonido] = useSonido()
   return (
-    <Movil cabecera={<Cabecera atras="/piloto/4/sellos" titulo="YO · AJUSTES" />} nav="YO">
+    <Movil cabecera={<Cabecera atras="/piloto/4/sellos" titulo="YO · AJUSTES" menu={false} />} nav="YO">
       <Titulo>Ajustes</Titulo>
       <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 10px 10px 14px' }}>
         <span className="eti">SONIDO Y VIBRACIÓN</span>
@@ -310,6 +310,12 @@ export function Ajustes() {
         </div>
       </div>
       <Texto tenue>Clic de las teclas, acordes y la voz que cuenta. Nunca son la única señal. En iPhone, la app no puede vibrar; el sonido sigue.</Texto>
+      {/* Yo › Ayuda › Normas (1.6 de app core). */}
+      <span className="eti" style={{ paddingTop: 8 }}>AYUDA</span>
+      <Link to="/piloto/4/normas" className="modulo fila-ayuda" onClick={() => suena.tecla()}>
+        <span style={{ fontSize: 16 }}>Normas</span>
+        <ChevronRight size={20} strokeWidth={1.5} aria-hidden />
+      </Link>
     </Movil>
   )
 }

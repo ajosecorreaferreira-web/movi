@@ -7,6 +7,7 @@ import { AvisoLegal, Privacidad } from '@/paginas/web/Legal'
 
 const DS = lazy(() => import('@/paginas/DS'))
 const Piloto = lazy(() => import('@/piloto/Piloto'))
+const Equipo = lazy(() => import('@/paginas/equipo/Equipo'))
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/aviso-legal" element={<AvisoLegal />} />
           <Route path="/ds" element={<DS />} />
           <Route path="/piloto/*" element={<Piloto />} />
+          <Route path="/equipo" element={<Equipo />} />
           <Route path="*" element={<Web />} />
         </Routes>
       </Suspense>

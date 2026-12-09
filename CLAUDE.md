@@ -7,21 +7,22 @@ Repo: github.com/ajosecorreaferreira-web/movi · Despliegue: Vercel (una preview
 
 La marca vive en una sola constante: `MARCA` en `src/lib/marca.ts` (hoy «Movi»). El cambio a «Compás» será esa línea, cuando José confirme marca y dominio. Nunca escribas el nombre a mano en el código.
 
-## Estado (2026-11-30)
-- Migración a **Instrumento** en curso (rama `feat/ds-instrumento`).
+## Estado (2026-12-09)
+- **Instrumento** está en `main` (PR #2 y #3). El piloto (v0.5) y la seguridad de app core v0.7 en demo (PR #4) también.
 - Todo lo anterior (estilo Amanecer, shadcn, Plus Jakarta, las 25 pantallas viejas) está en la etiqueta **`antes-de-instrumento`**. Docs y specs históricos, en `docs/archivo/`.
-- Rutas: `/` (web de la lista de espera), `/gracias`, `/privacidad`, `/aviso-legal`, `/ds` (el DS en código) y `/piloto/<flujo>/<pantalla>` (el piloto; panel de demo con `?demo` o tres toques en el título).
-- `POST /api/apuntarse` (función de Vercel, `api/apuntarse.ts`): sin `BREVO_API_KEY` responde en modo demo. Guía en `docs/brevo.md`.
+- Rutas: `/` (web de la lista de espera), `/gracias`, `/privacidad`, `/aviso-legal`, `/ds` (el DS en código), `/equipo` (panel del equipo, en demo) y `/piloto/<flujo>/<pantalla>` (el piloto; panel de demo con `?demo` o tres toques en el título).
+- Datos: `src/lib/datos/` en modo demo (Zustand persistido en el navegador, clave `movi.datos-demo`). Siguiente: fase 1 real de app core con Supabase (rama `feat/app-core-fase1`).
+- `POST /api/apuntarse` y `POST /api/preferencias` (funciones de Vercel en `api/`): sin `BREVO_API_KEY` responden en modo demo. Guía en `docs/brevo.md`.
 
 | Pieza | Spec |
 |---|---|
 | Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.22) |
 | Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.17) |
 | Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.11) |
-| Web de la lista de espera | `specs/web-lista/spec.md` |
+| Web de la lista de espera | `specs/web-lista/spec.md` (v0.2, borrador) |
 | Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.5) |
-| Producto | `specs/foundations/producto.md` |
-| App core · v0.5 | `specs/app-core/spec.md` (v0.5) |
+| Producto | `specs/foundations/producto.md` (v0.3) |
+| App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.7) |
 
 Diseño en Paper: «DS · Instrumento» y «Piloto 1» a «Piloto 4». Las páginas «Movi» y «Descartados» no se tocan nunca.
 

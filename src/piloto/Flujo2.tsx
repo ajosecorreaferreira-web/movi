@@ -4,7 +4,9 @@ import { Ban, ChevronLeft, Map, MapPin, Phone, Play } from 'lucide-react'
 import { AnilloCompartido, Campo, Led, Pantalla, SelloComprobada, SenalEncuentro, suena, TarjetaPlan, Tecla, TeclaSeleccion, vibrar } from '@/ds'
 import { GrabacionCorta, ProponerOtraCosa, TeProponen } from './Propuestas'
 import { usePiloto } from './estado'
+import { useSeguridad } from './seguridadPasos'
 import { MARCA } from '@/lib/marca'
+import { useDatos } from '@/lib/datos'
 import { PATRON_SENAL, PLANES, VIBRACION_SENAL } from './datos'
 import { Cabecera, Etiqueta, Lugar, MenuPuntos, Movil, PuntoExacto, Texto, Titulo } from './ui'
 
@@ -66,6 +68,16 @@ export function PocoMargen() {
 /** 03 · Tu próximo plan. */
 export function Proximo() {
   const navegar = useNavigate()
+  // 1.1 de app core: si bloqueaste a Ana, la quedada se canceló y Ana ya no sale en Mi gente. Nunca vacío (11.4, v0.7).
+  const quedadas = useDatos((s) => s.quedadas)
+  if (quedadas.some((q) => q.con === 'ana' && q.estado === 'cancelada')) {
+    return (
+      <Movil cabecera={<div className="movil-cabecera" style={{ paddingLeft: 20 }}><span className="eti eti-11 eti-3">MI GENTE</span></div>} nav="MI GENTE" pie={<Tecla variante="principal" onClick={() => navegar('/piloto/1/cerca')}>Ver planes</Tecla>}>
+        <Titulo tam={34}>Mi gente</Titulo>
+        <Texto>Aún no has repetido con nadie. Cuando alguien y tú digáis «repetiría», aparecerá aquí.</Texto>
+      </Movil>
+    )
+  }
   return (
     <Movil cabecera={<div className="movil-cabecera" style={{ paddingLeft: 20 }}><span className="eti eti-11 eti-3">MI GENTE</span></div>} nav="MI GENTE" pie={<Tecla variante="principal" onClick={() => navegar('/piloto/2/chat')}>Abrir el chat</Tecla>}>
       <Titulo>Tu próximo plan</Titulo>
@@ -93,7 +105,7 @@ export function Proximo() {
 export function Pospuesta() {
   const navegar = useNavigate()
   return (
-    <Movil cabecera={<Cabecera atras={true} titulo="VIE · 8:00 · CON ANA" menu={false} />} pie={<Tecla variante="principal" icono="check" onClick={() => navegar('/piloto/2/chat')}>Aceptar el sábado</Tecla>}>
+    <Movil cabecera={<Cabecera atras={true} titulo="VIE · 8:00 · CON ANA" />} pie={<Tecla variante="principal" icono="check" onClick={() => navegar('/piloto/2/chat')}>Aceptar el sábado</Tecla>}>
       <Etiqueta led="tiempo">POSPUESTA</Etiqueta>
       <Titulo>Os proponemos otro día</Titulo>
       <Texto>Este plan pide identidad comprobada y el viernes no llegamos a tiempo.</Texto>
@@ -485,7 +497,7 @@ export function LlegaTarde() {
   )
 }
 
-/** 27b · ¿Qué hacemos? A la hora + 10 min sin respuesta. Movi pregunta a Ana en privado si está bien. */
+/** 27b · ¿Qué hacemos? A la hora + 10 min sin respuesta. la app pregunta a Ana en privado si está bien. */
 export function QueHacemos() {
   const navegar = useNavigate()
   return (
@@ -579,7 +591,7 @@ export function QuePaso() {
         ))}
       </div>
       <Texto>Si prefieres no volver a quedar, dejáis de veros sin avisos. Bloquear también está a un toque.</Texto>
-      <button type="button" className="enlace" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, minHeight: 44 }} onClick={() => navegar('/piloto/1/cerca')}>
+      <button type="button" className="enlace" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, minHeight: 44 }} onClick={() => { useSeguridad.getState().empezar('ana', '/piloto/1/cerca'); navegar('/piloto/5/bloquear') }}>
         <Ban size={16} strokeWidth={1.5} aria-hidden />Bloquear a Ana
       </button>
     </Movil>
