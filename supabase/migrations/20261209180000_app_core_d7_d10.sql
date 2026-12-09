@@ -23,22 +23,31 @@ language sql stable as $$
     false)
 $$;
 
--- ─── Conocerse (D9 y D10) ────────────────────────────────────────────────────────────────────────
+-- ─── Conocerse (D9, D10 y D11) ───────────────────────────────────────────────────────────────────
 
--- Dos cuentas se conocen si comparten o han compartido un plan: las dos con inscripción (en cualquier estado), o
--- una lo creó u organiza y la otra tiene inscripción. Es el único sitio donde se mira; el chat y el sí mutuo se
--- suman aquí con la migración que cree sus tablas (2.3).
+-- Dos cuentas se conocen (2.3, D11) si:
+--   · tuvieron un chat abierto: una quedada en pareja aceptada (una la creó u organiza, la otra se apuntó). En Movi
+--     el chat se abre con ella; cuando haya tabla de chat (fase 2), la migración que la cree la suma aquí;
+--   · o compartieron una sesión con asistencia registrada: en el mismo plan, al menos una con `ha_venido` y la otra
+--     también vino o lo creó u organiza.
+-- Apuntarse a un plan de grupo, sin más, no cuenta. Es el único sitio donde se mira.
 create function public.se_conocen(a uuid, b uuid) returns boolean
 language sql stable security definer set search_path = public, pg_temp as $$
-  with en_plan (plan_id, perfil_id) as (
-    select plan_id, perfil_id from public.inscripciones
-    union select id, creado_por from public.planes
-    union select id, organiza from public.planes where organiza is not null
+  with presente (plan_id, perfil_id, vino) as (
+    select plan_id, perfil_id, true from public.inscripciones where estado = 'ha_venido'
+    union all select id, creado_por, false from public.planes
+    union all select id, organiza, false from public.planes where organiza is not null
   )
-  select a is not null and b is not null and a <> b and exists (
-    select 1 from en_plan x join en_plan y on y.plan_id = x.plan_id
-    where x.perfil_id = a and y.perfil_id = b
-      and exists (select 1 from public.inscripciones i where i.plan_id = x.plan_id and i.perfil_id in (a, b))
+  select a is not null and b is not null and a <> b and (
+    exists (
+      select 1 from public.planes p join public.inscripciones i on i.plan_id = p.id
+      where p.formato = 'pareja'
+        and ((a in (p.creado_por, p.organiza) and i.perfil_id = b) or (b in (p.creado_por, p.organiza) and i.perfil_id = a))
+    )
+    or exists (
+      select 1 from presente x join presente y on y.plan_id = x.plan_id
+      where x.perfil_id = a and y.perfil_id = b and (x.vino or y.vino)
+    )
   )
 $$;
 
@@ -80,8 +89,14 @@ drop policy avisos_crear on public.avisos;
 create policy avisos_crear on public.avisos for insert to authenticated
   with check (de = auth.uid() and categoria not in ('filtro_automatico', 'avisos_falsos'));
 
--- Al llegar un aviso: el límite de 5 al día (día de Madrid) y, si es urgente y quien avisa no se conoce con la
--- persona, prioridad alta y sin medida automática (2.3).
+-- Contra la carrera del límite (v0.10): cada aviso de una persona lleva su día de Madrid y su número (1 a 5), únicos
+-- por persona y día. Aunque dos avisos lleguen a la vez, el sexto no cabe.
+alter table public.avisos add column dia date;
+alter table public.avisos add column numero smallint check (numero between 1 and 5);
+create unique index avisos_limite_diario on public.avisos (de, dia, numero) where de is not null;
+
+-- Al llegar un aviso: el límite de 5 al día y, si quien avisa no se conoce con la persona, un urgente pasa a alta
+-- (2.3). La medida automática la decide aviso_despues.
 create or replace function public.aviso_antes() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
@@ -91,11 +106,17 @@ begin
   elsif auth.uid() is not null then
     new.de := auth.uid();
   end if;
-  if new.de is not null and (
-    select count(*) from public.avisos
-    where de = new.de and (llego at time zone 'Europe/Madrid')::date = (now() at time zone 'Europe/Madrid')::date
-  ) >= 5 then
-    raise exception 'limite_avisos' using errcode = 'P0001';
+  if new.de is not null then
+    -- Se bloquea la fila del perfil de quien avisa: dos avisos suyos a la vez cuentan uno detrás de otro.
+    perform 1 from public.perfiles where id = new.de for update;
+    new.dia := (now() at time zone 'Europe/Madrid')::date;
+    select count(*) + 1 into new.numero from public.avisos where de = new.de and dia = new.dia;
+    if new.numero > 5 then
+      raise exception 'limite_avisos' using errcode = 'P0001';
+    end if;
+  else
+    new.dia := null;
+    new.numero := null;
   end if;
   new.prioridad := public.prioridad_de(new.categoria);
   if new.prioridad = 'urgente' and not public.se_conocen(new.de, new.sobre) then
@@ -106,11 +127,12 @@ begin
   return new;
 end $$;
 
--- La medida automática (1.3), salvo con un urgente que bajó a alta por no conocerse (F6): ese no cambia nada.
+-- La medida automática (1.3), solo si quien avisa se conoce con la persona (F6, D11): ni pausa preventiva ni pausa
+-- de pareja por el aviso de un desconocido. Los automáticos (sin `de`) son de prioridad normal: no tienen medida.
 create or replace function public.aviso_despues() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
-  if public.prioridad_de(new.categoria) = 'urgente' and new.prioridad <> 'urgente' then
+  if not public.se_conocen(new.de, new.sobre) then
     return null;
   end if;
   update public.perfiles set estado = public.estado_tras_aviso(estado, new.prioridad) where id = new.sobre;

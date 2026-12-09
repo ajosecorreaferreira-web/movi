@@ -16,7 +16,7 @@ const MANANA = new Date(Date.now() + 86_400_000).toISOString()
 async function avisoAbierto(categoria = 'otra'): Promise<string> {
   const r = await db.query<{ id: string }>("insert into public.avisos (de, sobre, categoria, prioridad) values ($1, $2, $3, 'normal') returning id", [ANA, BEA, categoria])
   // Fuera del día de hoy, para no gastar el límite de 5 avisos al día de Ana (2.3).
-  await db.query("update public.avisos set llego = now() - interval '2 days' where id = $1", [r.rows[0].id])
+  await db.query("update public.avisos set llego = now() - interval '2 days', dia = null, numero = null where id = $1", [r.rows[0].id])
   return r.rows[0].id
 }
 
@@ -30,9 +30,9 @@ async function plan(creadoPor: string, formato = 'grupo_pequeno', extra = ''): P
   return r.rows[0].id
 }
 
-/** Ana y Bea comparten un plan (se conocen, 2.3): sin eso, un urgente no pausa (D9). */
+/** Ana y Bea se conocen (2.3, D11): una quedada en pareja aceptada. Sin eso, un aviso no pausa (D9). */
 async function conocerse() {
-  const p = await plan(ANA)
+  const p = await plan(ANA, 'pareja')
   await db.query("insert into public.inscripciones (plan_id, perfil_id) values ($1, $2) on conflict do nothing", [p, BEA])
 }
 

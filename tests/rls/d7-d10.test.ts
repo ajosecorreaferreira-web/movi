@@ -13,16 +13,19 @@ const CRIS = persona(3) // no comparte nada con nadie
 const EQUIPO = persona(9)
 const MANANA = new Date(Date.now() + 86_400_000).toISOString()
 
-async function plan(creadoPor: string): Promise<string> {
+async function plan(creadoPor: string, formato: 'grupo_pequeno' | 'pareja' = 'grupo_pequeno'): Promise<string> {
   const r = await db.query<{ id: string }>(
-    "insert into public.planes (formato, creado_por, inicio, minutos, entreno_id, plazas, nivel) values ('grupo_pequeno', $1, $2, 45, 'caminata', 6, 'activo') returning id",
-    [creadoPor, MANANA],
+    "insert into public.planes (formato, creado_por, inicio, minutos, entreno_id, plazas, nivel) values ($1, $2, $3, 45, 'caminata', case when $1 = 'pareja' then 2 else 6 end, 'activo') returning id",
+    [formato, creadoPor, MANANA],
   )
   return r.rows[0].id
 }
-async function dentro(planId: string, quien: string) {
+async function dentro(planId: string, quien: string, estado = 'dentro') {
   await db.query('insert into public.inscripciones (plan_id, perfil_id) values ($1, $2)', [planId, quien])
+  if (estado !== 'dentro') await db.query('update public.inscripciones set estado = $3 where plan_id = $1 and perfil_id = $2', [planId, quien, estado])
 }
+/** Ana y Bea se conocen: quedada en pareja aceptada (chat abierto, D11). */
+const quedadaEnPareja = async () => dentro(await plan(ANA, 'pareja'), BEA)
 const estado = async (id: string) => (await db.query<{ estado: string }>('select estado from public.perfiles where id = $1', [id])).rows[0].estado
 const avisar = (de: string, sobre: string, categoria: string) =>
   como(db, de, (tx) => tx.query<{ id: string; prioridad: string }>('insert into public.avisos (sobre, categoria) values ($1, $2) returning id, prioridad', [sobre, categoria]), true)
@@ -69,31 +72,65 @@ describe('D7 y D8: el perfil nace con nombre de pila y 18 años', () => {
   })
 })
 
+const conocen = async (a: string, b: string) => (await db.query<{ s: boolean }>('select public.se_conocen($1, $2) as s', [a, b])).rows[0].s
+
+describe('D11: qué es conocerse', () => {
+  it('una quedada en pareja aceptada (chat abierto), en los dos sentidos y aunque luego saliera', async () => {
+    const p = await plan(ANA, 'pareja')
+    await dentro(p, BEA, 'salio')
+    expect(await conocen(ANA, BEA)).toBe(true)
+    expect(await conocen(BEA, ANA)).toBe(true)
+  })
+  it('apuntarse al mismo plan de grupo no cuenta', async () => {
+    const p = await plan(ANA)
+    await dentro(p, BEA)
+    await dentro(p, CRIS)
+    expect(await conocen(ANA, BEA)).toBe(false)
+    expect(await conocen(BEA, CRIS)).toBe(false)
+  })
+  it('una sesión con asistencia registrada sí: las dos vinieron, o una vino al plan que la otra organiza', async () => {
+    const p = await plan(ANA)
+    await dentro(p, BEA, 'ha_venido')
+    await dentro(p, CRIS, 'ha_venido')
+    expect(await conocen(BEA, CRIS)).toBe(true)
+    expect(await conocen(ANA, BEA)).toBe(true)
+  })
+  it('con una que no vino, no', async () => {
+    const p = await plan(ANA)
+    await dentro(p, BEA, 'ha_venido')
+    await dentro(p, CRIS, 'no_vino')
+    expect(await conocen(BEA, CRIS)).toBe(false)
+  })
+  it('crear cada una su plan no es conocerse', async () => {
+    await plan(ANA)
+    await plan(BEA)
+    expect(await conocen(ANA, BEA)).toBe(false)
+  })
+})
+
 describe('D9: la pausa solo entre quien se conoce, 5 al día y los avisos falsos', () => {
-  it('un urgente de quien comparte plan pausa', async () => {
-    await dentro(await plan(ANA), BEA)
+  it('un urgente de quien se conoce pausa', async () => {
+    await quedadaEnPareja()
     expect((await avisar(ANA, BEA, 'violencia')).rows[0].prioridad).toBe('urgente')
     expect(await estado(BEA)).toBe('pausa_preventiva')
   })
-  it('también si compartieron un plan del que una salió', async () => {
-    const p = await plan(ANA)
-    await dentro(p, BEA)
-    await db.query("update public.inscripciones set estado = 'salio' where plan_id = $1", [p])
-    await avisar(ANA, BEA, 'sexual')
-    expect(await estado(BEA)).toBe('pausa_preventiva')
+  it('un urgente de quien solo se apuntó al mismo grupo entra como alta, sin pausa', async () => {
+    const p = await plan(BEA)
+    await dentro(p, CRIS)
+    expect((await avisar(CRIS, BEA, 'sexual')).rows[0].prioridad).toBe('alta')
+    expect(await estado(BEA)).toBe('activa')
   })
   it('un urgente de quien no se conoce entra como alta y no cambia el estado (F6)', async () => {
     expect((await avisar(CRIS, BEA, 'violencia')).rows[0].prioridad).toBe('alta')
     expect(await estado(BEA)).toBe('activa')
   })
-  it('crear cada una su plan no es conocerse', async () => {
-    await plan(ANA)
-    await plan(BEA)
-    await avisar(ANA, BEA, 'violencia')
+  it('un alta de quien no se conoce no pausa de pareja (D11)', async () => {
+    expect((await avisar(CRIS, BEA, 'identidad')).rows[0].prioridad).toBe('alta')
     expect(await estado(BEA)).toBe('activa')
   })
-  it('un alta por su categoría de quien no se conoce pausa de pareja, como en 1.3 (D11 abierta)', async () => {
-    expect((await avisar(CRIS, BEA, 'identidad')).rows[0].prioridad).toBe('alta')
+  it('un alta de quien se conoce sí pausa de pareja (1.3)', async () => {
+    await quedadaEnPareja()
+    await avisar(ANA, BEA, 'dinero_datos')
     expect(await estado(BEA)).toBe('pausa_pareja')
   })
   it('el sexto aviso del día no entra (F8)', async () => {
@@ -104,8 +141,25 @@ describe('D9: la pausa solo entre quien se conoce, 5 al día y los avisos falsos
   })
   it('los avisos de ayer no cuentan para hoy', async () => {
     for (let i = 0; i < 5; i++) await avisar(CRIS, BEA, 'otra')
-    await db.query("update public.avisos set llego = now() - interval '1 day 1 hour'")
+    await db.query("update public.avisos set llego = now() - interval '1 day 1 hour', dia = dia - 1")
     await avisar(CRIS, BEA, 'otra')
+  })
+  it('dos avisos a la vez con 4 en el día: entra uno y el otro no (F8)', async () => {
+    for (let i = 0; i < 4; i++) await avisar(CRIS, BEA, 'otra')
+    const r = await Promise.allSettled([avisar(CRIS, BEA, 'otra'), avisar(CRIS, ANA, 'otra')])
+    expect(r.map((x) => x.status).sort()).toEqual(['fulfilled', 'rejected'])
+    expect((await db.query("select count(*)::int as n from public.avisos where de = $1", [CRIS])).rows).toEqual([{ n: 5 }])
+  })
+  it('aunque dos avisos contaran a la vez, la restricción única no deja dos con el mismo número', async () => {
+    // PGlite tiene una sola conexión: aquí se imita lo que dejaría una carrera, dos filas con el mismo número.
+    await avisar(CRIS, BEA, 'otra')
+    await avisar(CRIS, ANA, 'otra')
+    await expect(db.query('update public.avisos set numero = 1 where de = $1', [CRIS])).rejects.toThrow(/avisos_limite_diario/)
+    await expect(db.query('update public.avisos set numero = 6 where de = $1 and numero = 2', [CRIS])).rejects.toThrow(/check/)
+  })
+  it('al contar se bloquea la fila del perfil de quien avisa', async () => {
+    const def = (await db.query<{ d: string }>("select pg_get_functiondef('public.aviso_antes'::regproc) as d")).rows[0].d
+    expect(def).toMatch(/from public\.perfiles where id = new\.de for update/)
   })
   it('desde el cliente no se crea un aviso de avisos falsos', async () => {
     await expect(como(db, ANA, (tx) => tx.query("insert into public.avisos (sobre, categoria) values ($1, 'avisos_falsos')", [BEA]))).rejects.toThrow(/row-level security/)
@@ -154,9 +208,10 @@ describe('D10: perfiles_visibles, nunca un listado de todas las cuentas', () => 
   })
   it('quien se conoce contigo, aunque el plan ya no se vea', async () => {
     const p = await plan(ANA)
-    await dentro(p, BEA)
-    await db.query("update public.planes set estado = 'hecho' where id = $1", [p])
-    await db.query('insert into public.bloqueos (de, a) values ($1, $2)', [CRIS, ANA]) // un bloqueo ajeno no cambia nada
+    await dentro(p, BEA, 'ha_venido')
+    await dentro(p, CRIS)
+    await db.query('insert into public.bloqueos (de, a) values ($1, $2)', [BEA, CRIS]) // el plan deja de verse para Bea
+    expect(await filas(db, BEA, 'select id from public.planes where id = $1', [p])).toEqual([])
     expect(await ve(BEA)).toEqual([ANA, BEA])
   })
   it('con bloqueo, no; sin sesión, nada', async () => {
@@ -172,7 +227,7 @@ describe('D10: perfiles_visibles, nunca un listado de todas las cuentas', () => 
   })
   it('se_conocen no se puede llamar desde el cliente; nos_conocemos solo habla de ti', async () => {
     await expect(filas(db, ANA, 'select public.se_conocen($1, $2)', [BEA, CRIS])).rejects.toThrow(/permission denied/)
-    await dentro(await plan(ANA), BEA)
+    await quedadaEnPareja()
     expect(await filas(db, ANA, 'select public.nos_conocemos($1) as s', [BEA])).toEqual([{ s: true }])
     expect(await filas(db, CRIS, 'select public.nos_conocemos($1) as s', [BEA])).toEqual([{ s: false }])
   })
