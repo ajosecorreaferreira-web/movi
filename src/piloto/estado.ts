@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { nombreVisible } from './datos'
 
 /**
  * Estado del piloto (specs/prototipo-piloto/spec.md). Todo vive en memoria; en localStorage
@@ -7,6 +8,9 @@ import { create } from 'zustand'
 export type Modo = 'pareja' | 'grupo'
 /** Resultado simulado de la comprobación de identidad (conexión v0.12; se elige en el panel de demo). */
 export type Comprobacion = 'aprobada' | 'dudas' | 'en_persona'
+
+/** Las cinco preguntas de la ficha (Paper «Yo › Tu ficha»). */
+export type PreguntaFicha = 'tipo' | 'despues' | 'durante' | 'hora' | 'mueve'
 
 type Estado = {
   modo: Modo
@@ -38,6 +42,21 @@ type Estado = {
   respuestaAna: 'acepta' | 'esta_vez_no'
   /** Tu propuesta a Ana, si la hay: qué cambia y cómo queda. */
   propuesta: { cambia: 'hora' | 'sitio' | 'ejercicio'; despues: string } | null
+  /** Tienes un plan apuntado: Entrenar enseña «LO PRÓXIMO» (sección 14 de app core). Se marca al llegar a «Plan hecho» o «Estás dentro». */
+  tienePlan: boolean
+  /** «¿Cómo estás hoy?»: solo en memoria y solo ese día (sección 14 de app core). */
+  animo: 'CON GANAS' | 'NORMAL' | 'POCA PILA'
+  minutosHoy: 10 | 20 | 30
+  /** Sesiones guardadas desde su ficha. */
+  guardadas: string[]
+  /** «Proponer otra cosa» ya usada con este plan: una ronda por persona (C13 de conexión). */
+  propuestaUsada: boolean
+  /** Tu ficha (C3 y C8 de conexión): todo opcional; las otras personas ven `tipo` y `despues`. */
+  ficha: Partial<Record<PreguntaFicha, string>>
+  /** Adónde lleva «Continuar» tras «Identidad comprobada»: a «Plan hecho» o, si comprobó quien organiza, a Cerca (C2). */
+  trasComprobar: string | null
+  /** Panel de demo: ver las cifras de «se repiten», marcadas como de ejemplo (piloto v0.4). */
+  cifrasEjemplo: boolean
   set: (p: Partial<Omit<Estado, 'set' | 'reiniciar'>>) => void
   reiniciar: () => void
 }
@@ -62,6 +81,14 @@ const INICIAL = {
   pideIdentidad: true,
   respuestaAna: 'acepta' as const,
   propuesta: null,
+  tienePlan: false,
+  animo: 'NORMAL' as const,
+  minutosHoy: 30 as const,
+  guardadas: [] as string[],
+  propuestaUsada: false,
+  cifrasEjemplo: false,
+  trasComprobar: null as string | null,
+  ficha: { tipo: 'ALONDRA', despues: 'UN CAFÉ', durante: 'UN POCO' } as Partial<Record<PreguntaFicha, string>>,
 }
 
 export const usePiloto = create<Estado>((set) => ({
@@ -88,5 +115,30 @@ export function leerPunto(): string | null {
   }
 }
 
+const CLAVE_VISTA = 'movi.piloto.vista-cerca'
+
+/** «LISTA · MAPA» en Cerca: se abre en LISTA y se recuerda la última elección en ese móvil (sección 5 de app core). */
+export function leerVistaCerca(): 'Lista' | 'Mapa' {
+  try {
+    return localStorage.getItem(CLAVE_VISTA) === 'Mapa' ? 'Mapa' : 'Lista'
+  } catch {
+    return 'Lista'
+  }
+}
+
+export function guardarVistaCerca(v: 'Lista' | 'Mapa') {
+  try {
+    localStorage.setItem(CLAVE_VISTA, v)
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
 /** Fecha fija del piloto, la de Paper: jueves 26 de noviembre de 2026 (HOY 26, VIE 27). */
 export const HOY = new Date(2026, 10, 26)
+
+/** R15 de conexión: `n('Ana')` da «A.» sin cuenta y «Ana» con cuenta. */
+export function useNombre() {
+  const conCuenta = usePiloto((s) => s.nivel !== null)
+  return (texto: string) => nombreVisible(texto, conCuenta)
+}

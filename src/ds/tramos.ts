@@ -55,16 +55,19 @@ function grano(i: number): number {
 }
 
 /**
- * n muestras de amplitud en [0, 1]. Cada tramo aporta su intensidad / 5; en las fronteras
- * se interpola con un coseno sobre `suavizado` minutos. El estirar baja hasta cero al final.
+ * n muestras de amplitud en [0, 1], de la primera a la última posición (las dos puntas incluidas). Cada tramo aporta
+ * su intensidad / 5; en las fronteras se interpola con un coseno sobre `suavizado` minutos. La sesión entra desde la
+ * línea igual que sale (R20 de Instrumento, v0.22): el primer tramo sube desde 0 durante `suavizado` minutos (o el
+ * 30 % del tramo si es más corto) con la misma curva coseno, y el estirar baja hasta cero al final.
  */
 export function muestras(tramos: Tramo[], n: number, suavizado = 1.5): number[] {
   const total = duracionTotal(tramos)
   if (total <= 0 || n <= 0) return []
   const ini = inicios(tramos)
   const nivel = (m: number) => tramos[tramoEn(tramos, m)].intensidad / 5
+  const entrada = Math.min(suavizado, 0.3 * tramos[0].minutos)
   return Array.from({ length: n }, (_, i) => {
-    const m = ((i + 0.5) / n) * total
+    const m = n === 1 ? 0 : (i / (n - 1)) * total
     let base = nivel(m)
     for (let k = 1; k < tramos.length; k++) {
       const d = m - ini[k]
@@ -75,6 +78,8 @@ export function muestras(tramos: Tramo[], n: number, suavizado = 1.5): number[] 
         base = a + (b - a) * (0.5 - 0.5 * Math.cos(Math.PI * t))
       }
     }
+    // La entrada: sube desde la línea con la curva del suavizado.
+    if (m < entrada) base *= 0.5 - 0.5 * Math.cos((Math.PI * m) / entrada)
     // El último tramo se apaga en diagonal (el fundido del estirar).
     const ultimo = ini[tramos.length - 1]
     if (m > ultimo) base *= 1 - (m - ultimo) / (total - ultimo || 1)

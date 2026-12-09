@@ -4,8 +4,8 @@ import { Play, X } from 'lucide-react'
 import { Interruptor, Led, SelectorCuando, suena, Tecla, TarjetaPlan, TeclaSeleccion, type Cuando } from '@/ds'
 import { semanaFija } from '@/ds/cuando'
 import { PLANES } from './datos'
-import { HOY, usePiloto } from './estado'
-import { trasApuntarseEnPareja } from './rutas'
+import { HOY, useNombre, usePiloto } from './estado'
+import { trasApuntarseEnPareja, trasProponerPlan } from './rutas'
 import { Cabecera, Etiqueta, Movil, Texto, Titulo } from './ui'
 
 /**
@@ -94,6 +94,7 @@ export function GrabacionCorta({ etiqueta = 'UN SALUDO · OPCIONAL', guardada = 
 export function ProponerOtraCosa({ enChat }: { enChat?: boolean }) {
   const navegar = useNavigate()
   const respuestaAna = usePiloto((s) => s.respuestaAna)
+  const n = useNombre()
   const [cambia, setCambia] = useState<Cambia>('hora')
   const [dia, setDia] = useState('2026-11-28')
   const [hora, setHora] = useState('9:00')
@@ -103,7 +104,7 @@ export function ProponerOtraCosa({ enChat }: { enChat?: boolean }) {
     const d = semanaFija(HOY).find((x) => x.clave === dia)
     const nombre = d?.fecha ? d.fecha.toLocaleDateString('es-ES', { weekday: 'long' }) : 'sábado'
     const despues = cambia === 'hora' ? `${nombre}, ${hora}` : cambia === 'sitio' ? sitio : ejercicio
-    usePiloto.getState().set({ propuesta: { cambia, despues }, modo: 'pareja' })
+    usePiloto.getState().set({ propuesta: { cambia, despues }, modo: 'pareja', propuestaUsada: true })
     if (enChat) navegar(respuestaAna === 'acepta' ? '/piloto/2/chat' : '/piloto/1/esta-vez-no')
     else navegar(respuestaAna === 'acepta' ? '/piloto/1/cuenta' : '/piloto/1/esta-vez-no')
   }
@@ -113,12 +114,12 @@ export function ProponerOtraCosa({ enChat }: { enChat?: boolean }) {
       pie={
         <>
           <span className="eti eti-10 eti-3" style={{ textAlign: 'center' }}>UNA PROPUESTA POR PERSONA</span>
-          <Tecla variante="principal" onClick={enviar}>Enviar a Ana</Tecla>
+          <Tecla variante="principal" onClick={enviar}>{n('Enviar a Ana')}</Tecla>
         </>
       }
     >
-      <Etiqueta led="gente">A ANA · FUERZA EN LAS MÁQUINAS · VIE 8:00</Etiqueta>
-      <Titulo>{enChat ? 'Propón otra cosa a Ana' : '¿Qué cambiarías?'}</Titulo>
+      <Etiqueta led="gente">{n('A ANA · FUERZA EN LAS MÁQUINAS · VIE 8:00')}</Etiqueta>
+      <Titulo>{enChat ? n('Propón otra cosa a Ana') : '¿Qué cambiarías?'}</Titulo>
       {enChat && <Texto>Sin explicaciones. Ana la acepta o dice «esta vez no». Una propuesta por persona.</Texto>}
       <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>¿QUÉ CAMBIAS?</span>
       <div role="group" aria-label="Qué cambias" style={{ display: 'flex', gap: 6 }}>
@@ -154,7 +155,7 @@ export function ProponerOtraCosa({ enChat }: { enChat?: boolean }) {
           })}
         </div>
       )}
-      <GrabacionCorta />
+      <GrabacionCorta texto={n('20 segundos como máximo. Ana lo oye con tu propuesta.')} />
     </Movil>
   )
 }
@@ -184,7 +185,7 @@ export function TeProponen({ enChat }: { enChat?: boolean }) {
       <div className="modulo antes-despues">
         <div className="fila">
           <span className="eti eti-10 eti-3">ANTES</span>
-          <s className="cifra" style={{ fontSize: 20, fontWeight: 300, color: 'var(--color-tinta-3)' }}>Vie · 8:00</s>
+          <s className="cifra" style={{ fontSize: 20, fontWeight: 400, color: 'var(--color-tinta-3)' }}>Vie · 8:00</s>
         </div>
         <div className="fila" style={{ borderTop: '1px solid var(--color-linea)', paddingTop: 12 }}>
           <Etiqueta>
@@ -209,10 +210,11 @@ export function TeProponen({ enChat }: { enChat?: boolean }) {
 /** Quien propuso: «Esta vez no puede», nunca «rechazado». El plan de Ana sigue en pie. */
 export function EstaVezNo() {
   const navegar = useNavigate()
+  const n = useNombre()
   const propuesta = usePiloto((s) => s.propuesta)
   return (
     <Movil
-      cabecera={<Cerrar titulo="RESPUESTA DE ANA" a="/piloto/1/cerca" />}
+      cabecera={<Cerrar titulo={n('RESPUESTA DE ANA')} a="/piloto/1/cerca" />}
       pie={
         <>
           <Tecla onClick={() => navegar('/piloto/1/cerca')}>Volver a Cerca</Tecla>
@@ -226,22 +228,31 @@ export function EstaVezNo() {
         <span className="inicial" style={{ width: 28, height: 28, fontSize: 11 }}>A</span>
         <span style={{ fontSize: 16, lineHeight: 1.45 }}>«Esta vez no me viene bien. ¡Gracias por proponerlo!»</span>
       </div>
-      <Texto>El plan de Ana sigue en pie: el viernes a las 8:00, en la Dehesa.</Texto>
+      <Texto>{n('El plan de Ana sigue en pie: el viernes a las 8:00, en la Dehesa.')}</Texto>
       <TarjetaPlan plan={fuerza} onAbrir={() => navegar('/piloto/1/plan-pareja')} />
       <span className="eti eti-10 eti-3" style={{ lineHeight: '14px' }}>CADA CUAL PROPONE UNA VEZ. SI NO ENCAJA, OTRO PLAN.</span>
     </Movil>
   )
 }
 
-/** Proponer un plan: en pareja, «Solo con identidad comprobada» va encendido por defecto (R1 de conexión). */
+/**
+ * Proponer un plan: en pareja, «Solo con identidad comprobada» va encendido por defecto (R1 de conexión).
+ * En grupo, quien organiza comprueba su identidad, una vez y para todos sus planes (C2 y R16 de conexión).
+ */
 export function ProponerPlan() {
   const navegar = useNavigate()
   const [formato, setFormato] = useState('En pareja')
   const [soloComprobada, setSoloComprobada] = useState(true)
   const [cuando, setCuando] = useState<Cuando>({ dias: ['2026-11-27'], rango: [8, 9] })
   const pareja = formato === 'En pareja'
+  const comprobada = usePiloto((s) => s.identidadComprobada)
   return (
-    <Movil cabecera={<Cerrar titulo="PROPONER UN PLAN" a="/piloto/1/cerca" />} pie={<Tecla variante="principal" onClick={() => navegar('/piloto/1/cerca')}>Proponer</Tecla>}>
+    <Movil cabecera={<Cerrar titulo="PROPONER UN PLAN" a="/piloto/1/cerca" />} pie={<Tecla variante="principal" onClick={() => {
+          const { identidadComprobada, set } = usePiloto.getState()
+          const ruta = trasProponerPlan({ formato: pareja ? 'pareja' : 'grupo', identidadComprobada })
+          if (ruta !== '/piloto/1/cerca') set({ trasComprobar: '/piloto/1/cerca' })
+          navegar(ruta)
+        }}>Proponer</Tecla>}>
       <Etiqueta led="gente">NUEVO PLAN · LAS ROZAS · EL PINAR</Etiqueta>
       <Titulo>Proponer un plan</Titulo>
       <Interruptor etiqueta="Formato" opciones={['En pareja', 'En grupo']} valor={formato} onCambio={setFormato} />
@@ -256,6 +267,12 @@ export function ProponerPlan() {
               ? 'Solo podrá apuntarse quien la tenga comprobada. Es lo que querría cualquiera antes de quedar a solas con alguien.'
               : 'Podrá apuntarse cualquiera con cuenta. La primera vez sigue siendo de día y en un sitio con gente.'}
           </Texto>
+        </div>
+      )}
+      {/* Al pulsar «EN GRUPO»: quien convoca a desconocidos comprueba su identidad (sección 6 de app core, C2 de conexión). */}
+      {!pareja && !comprobada && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 12, borderTop: '1px solid var(--color-linea)' }}>
+          <Texto tenue>Quien organiza un grupo comprueba su identidad antes de publicarlo. Una vez, y para todos tus planes.</Texto>
         </div>
       )}
     </Movil>

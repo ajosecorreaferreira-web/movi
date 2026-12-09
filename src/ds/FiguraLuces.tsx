@@ -32,6 +32,8 @@ export type FiguraProps = {
   profundidad?: number
   /** Cambia para repetir la animación de «una repetición» (▶ OTRA VEZ). */
   repeticion?: number
+  /** Reloj compartido (`performance.now()` del inicio): la voz cuenta con el mismo (C3 del piloto). */
+  inicio?: number
   etiqueta?: string
 }
 
@@ -59,6 +61,7 @@ export function FiguraLuces({
   encuadre,
   repeticion = 0,
   profundidad,
+  inicio,
   etiqueta,
 }: FiguraProps) {
   const lienzo = useRef<HTMLCanvasElement>(null)
@@ -134,7 +137,7 @@ export function FiguraLuces({
       return
     }
     let raf = 0
-    const t0 = performance.now()
+    const t0 = inicio ?? performance.now()
     const bucle = (t: number) => {
       const ms = t - t0
       if (profundidad !== undefined && modoReal === 'bucle') {
@@ -150,7 +153,7 @@ export function FiguraLuces({
     dibujar(modoReal === 'bucle' ? 0 : pose.fotogramaClave)
     raf = requestAnimationFrame(bucle)
     return () => cancelAnimationFrame(raf)
-  }, [pose, e, escala, sep, r, ancho, alto, modoReal, fotograma, velocidad, pausada, apagada, tenue, sinClave, malla, suelo, silla, espejo, repeticion, profundidad, sillaX, altoDePie])
+  }, [pose, e, escala, sep, r, ancho, alto, modoReal, fotograma, velocidad, pausada, apagada, tenue, sinClave, malla, suelo, silla, espejo, repeticion, profundidad, sillaX, altoDePie, inicio])
 
   return <canvas ref={lienzo} role="img" aria-label={etiqueta ?? `Figura: ${pose.ejercicio}`} style={{ width: ancho, height: alto, display: 'block' }} />
 }

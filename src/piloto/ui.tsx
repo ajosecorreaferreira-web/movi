@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { Ban, Camera, ChevronLeft, Flag, MoreHorizontal, X } from 'lucide-react'
 import { Anillo, Led, Navegacion, suena, useMovimientoReducido, type Destino } from '@/ds'
 import { useDemo } from './demoEstado'
+import { DESTINOS_PILOTO, navDe } from './rutas'
 
 /** Tres toques en el título abren el panel de demo (R4 del piloto). */
 function useTripleToque(accion: () => void) {
@@ -92,19 +93,27 @@ export function Cabecera({
   )
 }
 
-/** El marco de una pantalla de Paper (390 × 844). */
+/**
+ * El marco de una pantalla de Paper (390 × 844). La navegación de abajo sale sola según la ruta (NAV de app core):
+ * `nav` solo hace falta para cambiar el destino encendido.
+ */
 export function Movil({ cabecera, children, pie, nav }: { cabecera?: ReactNode; children: ReactNode; pie?: ReactNode; nav?: Destino }) {
   const navegar = useNavigate()
-  const destinos: Record<Destino, string> = { CERCA: '/piloto/1/cerca', ENTRENAR: '/piloto/3/empezamos', 'MI GENTE': '/piloto/2/proximo', YO: '/piloto/4/sellos' }
+  const { pathname } = useLocation()
+  const destino = nav ?? navDe(pathname)
   return (
     <div className="piloto-fondo">
       <div className="movil">
         {cabecera}
         <main className="movil-contenido">{children}</main>
-        {pie && <div className={`movil-pie ${nav ? 'con-nav' : ''}`}>{pie}</div>}
-        {nav && (
-          <div className="movil-nav">
-            <Navegacion activo={nav} onCambio={(d) => navegar(destinos[d])} />
+        {(pie || destino) && (
+          <div className="movil-abajo">
+            {pie && <div className={`movil-pie ${destino ? 'con-nav' : ''}`}>{pie}</div>}
+            {destino && (
+              <div className="movil-nav">
+                <Navegacion activo={destino} onCambio={(d) => navegar(DESTINOS_PILOTO[d])} />
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ChevronRight, Lock, LockOpen } from 'lucide-react'
 import { AnilloSemana, Canales, Interruptor, Led, Pantalla, Pase, Sello, SelloElegible, SELLOS, suena, TarjetaPlan, Tecla, useSonido, type NombreSello } from '@/ds'
 import { lecturaSemanal } from './lecturas'
-import { usePiloto } from './estado'
+import { usePiloto, type PreguntaFicha } from './estado'
 import { PLANES } from './datos'
 import { Cabecera, Movil, Texto, Titulo } from './ui'
 
@@ -139,7 +139,7 @@ export function Pregunta() {
       <Privado>PARA TU FICHA · SE CAMBIA EN «YO»</Privado>
       <Titulo>Después de entrenar…</Titulo>
       <Texto>Así te proponemos gente que lo vive igual.</Texto>
-      <Respuestas opciones={['Un café', 'Un paseo', 'Depende', 'A lo mío']} elegida={r} onElegir={(o) => { setR(o); setTimeout(() => navegar('/piloto/4/hecho'), 400) }} />
+      <Respuestas opciones={['Un café', 'Un paseo', 'Depende', 'A lo mío']} elegida={r} onElegir={(o) => { setR(o); const { ficha, set } = usePiloto.getState(); set({ ficha: { ...ficha, despues: o.toUpperCase() } }); setTimeout(() => navegar('/piloto/4/hecho'), 400) }} />
     </Movil>
   )
 }
@@ -233,6 +233,66 @@ export function Sellos() {
         <Sello nombre="BUEN HUMOR" recuento={2} />
       </div>
       <Texto tenue>Solo existen sellos en positivo.</Texto>
+      <FilaFicha />
+    </Movil>
+  )
+}
+
+/** La fila que abre «Yo › Tu ficha» (C3 de conexión). */
+function FilaFicha() {
+  const navegar = useNavigate()
+  const respondidas = usePiloto((s) => Object.values(s.ficha).filter(Boolean).length)
+  return (
+    <button type="button" className="fila-ficha" onClick={() => { suena.tecla(); navegar('/piloto/4/ficha') }}>
+      <span className="eti">TU FICHA</span>
+      <span className="eti eti-10 eti-3">{respondidas} DE {PREGUNTAS_FICHA.length} RESPONDIDAS ›</span>
+    </button>
+  )
+}
+
+const PREGUNTAS_FICHA: { id: PreguntaFicha; titulo: string; opciones: string[] }[] = [
+  { id: 'tipo', titulo: 'TU TIPO DE COMPAÑERO', opciones: ['ALONDRA', 'BÚHO', 'INTERMEDIO'] },
+  { id: 'despues', titulo: 'DESPUÉS DE ENTRENAR', opciones: ['UN CAFÉ', 'UN PASEO', 'DEPENDE', 'A LO MÍO'] },
+  { id: 'durante', titulo: 'MIENTRAS ENTRENAS', opciones: ['CHARLA', 'UN POCO', 'EN SILENCIO'] },
+  { id: 'hora', titulo: 'LA HORA', opciones: ['PUNTUAL', 'MÁS O MENOS', 'LLEGO CUANDO LLEGO'] },
+  { id: 'mueve', titulo: 'LO QUE TE MUEVE', opciones: ['REÍRME', 'SUPERARME', 'DESCONECTAR'] },
+]
+
+/**
+ * 06c · Yo › Tu ficha: la ficha completa, todo opcional (C3 de conexión). Otro toque en la elegida la deja sin
+ * responder. Las otras personas solo ven el tipo de compañero y lo que haces después (C8).
+ */
+export function Ficha() {
+  const { ficha, set } = usePiloto()
+  return (
+    <Movil cabecera={<Cabecera atras="/piloto/4/sellos" titulo="YO · TU FICHA" menu={false} />}>
+      <Titulo>Tu ficha</Titulo>
+      <Texto tenue>Sirve para proponerte gente que lo vive igual. Todo es opcional y se cambia aquí. Otras personas ven tu tipo de compañero y lo que haces después.</Texto>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, paddingTop: 6, paddingBottom: 20 }}>
+        {PREGUNTAS_FICHA.map((p) => (
+          <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }} id={`ficha-${p.id}`}>{p.titulo}</span>
+            <div role="radiogroup" aria-labelledby={`ficha-${p.id}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {p.opciones.map((o) => {
+                const on = ficha[p.id] === o
+                return (
+                  <button
+                    key={o}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    className={`tecla tecla-ficha ${on ? 'enclavada' : ''}`}
+                    onClick={() => { suena.tecla(); set({ ficha: { ...ficha, [p.id]: on ? undefined : o } }) }}
+                  >
+                    {on && <Led color="gente" tam={7} />}
+                    {o}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
     </Movil>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
-import { Anillo, AnilloFin, AnilloSemana, Canales, FiguraLuces, Interruptor, Led, MedidorLed, Onda, PASO_MEDIDOR, POSES, decir, suena, Tecla, useMovimientoReducido } from '@/ds'
+import { Anillo, AnilloFin, AnilloSemana, Canales, FiguraLuces, Interruptor, Led, MedidorLed, Onda, PASO_MEDIDOR, POSES, decir, suena, Tecla, useMovimientoReducido, useRepeticiones } from '@/ds'
 import { encuadrar, fotogramaAlPorcentaje, type Modo, type Pose } from '@/ds/figura'
 import { PROVISIONALES } from '@/ds/provisionales'
 import { usePiloto } from './estado'
@@ -13,7 +13,7 @@ const lado = POSES.sentadilla_lado
 /** Tu muñeco, solo y grande (conexión v0.13, R22 de Instrumento). */
 const GRANDE = { ancho: 280, alto: 240 }
 const ENC_GRANDE = encuadrar(lado, GRANDE.ancho, GRANDE.alto)
-/** «Ver las dos»: los dos muñecos, a la misma escala. */
+/** «Ver los dos muñecos»: los dos muñecos, a la misma escala. */
 const PAR = { ancho: 150, alto: 220 }
 // Encuadre algo más estrecho que el lienzo: deja sitio a la silla de Ana, que queda detrás de la cadera.
 const ENC_PAR = encuadrar(lado, PAR.ancho - 24, PAR.alto)
@@ -64,12 +64,12 @@ type Figura = { pose: Pose; nombre: string; silla?: boolean; espejo?: boolean; q
 /** En pausa, el muñeco se queda en la postura de inicio del ejercicio (de pie, quieto), nunca en la pose clave (v0.20). */
 const INICIO = 0
 
-function Muneco({ f, ancho, alto, pausada }: { f: Figura; ancho: number; alto: number; pausada?: boolean }) {
+function Muneco({ f, ancho, alto, pausada, inicio }: { f: Figura; ancho: number; alto: number; pausada?: boolean; inicio?: number }) {
   if (f.pose === lado) {
     const encuadre = ancho === GRANDE.ancho ? ENC_GRANDE : ENC_PAR
     const fotograma = pausada ? INICIO : f.silla && f.quieta ? SILLA : undefined
     return (
-      <FiguraLuces pose={lado} modo="bucle" pausada={pausada || f.quieta} ancho={ancho} alto={alto} encuadre={encuadre} silla={f.silla} profundidad={f.silla ? 0.55 : undefined} fotograma={fotograma} etiqueta={f.nombre} />
+      <FiguraLuces pose={lado} modo="bucle" pausada={pausada || f.quieta} ancho={ancho} alto={alto} encuadre={encuadre} silla={f.silla} profundidad={f.silla ? 0.55 : undefined} fotograma={fotograma} inicio={inicio} etiqueta={f.nombre} />
     )
   }
   return <FiguraLuces pose={f.pose} modo={f.modo ?? 'bucle'} fotograma={pausada ? INICIO : undefined} ancho={ancho} alto={alto} espejo={f.espejo} etiqueta={`${f.nombre} (pose provisional)`} />
@@ -77,7 +77,8 @@ function Muneco({ f, ancho, alto, pausada }: { f: Figura; ancho: number; alto: n
 
 /**
  * La pantalla del entreno (conexión v0.13): baja hasta las teclas en todas las vistas. Cifra grande y una línea de meta;
- * tu muñeco solo y grande; abajo, Ana en una línea con su LED, «VER LAS DOS» y lo que viene.
+ * tu muñeco solo y grande; abajo, Ana en una línea con su LED, «VER LOS DOS MUÑECOS» y lo que viene.
+ * `inicio`: el reloj compartido con la voz que cuenta (C3 del piloto).
  */
 function PantallaEntreno({
   cifra,
@@ -90,7 +91,9 @@ function PantallaEntreno({
   aviso,
   provisional,
   etiqueta,
+  inicio,
 }: {
+  inicio?: number
   cifra: string
   meta: string
   tu: Figura
@@ -119,12 +122,12 @@ function PantallaEntreno({
         {dos && otra ? (
           [tu, otra].map((f) => (
             <span key={f.nombre} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 1 }}>
-              <Muneco f={f} ancho={PAR.ancho} alto={PAR.alto} pausada={pausada} />
+              <Muneco f={f} ancho={PAR.ancho} alto={PAR.alto} pausada={pausada} inicio={inicio} />
               <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>{f.nombre}</span>
             </span>
           ))
         ) : (
-          <Muneco f={tu} ancho={GRANDE.ancho} alto={GRANDE.alto} pausada={pausada} />
+          <Muneco f={tu} ancho={GRANDE.ancho} alto={GRANDE.alto} pausada={pausada} inicio={inicio} />
         )}
       </div>
       {(ana || siguiente) && (
@@ -139,7 +142,7 @@ function PantallaEntreno({
               </span>
               {otra && (
                 <button type="button" className="tecla-pantalla" aria-pressed={dos} onClick={() => setDos((d) => !d)}>
-                  {dos ? 'VER EL MÍO' : 'VER LAS DOS'}
+                  {dos ? 'VER EL MÍO' : 'VER LOS DOS MUÑECOS'}
                 </button>
               )}
             </div>
@@ -235,13 +238,12 @@ export function Serie() {
   const navegar = useNavigate()
   const reducido = useMovimientoReducido()
   const { serie, variante } = usePiloto()
-  const [rep, setRep] = useState(1)
   const despues = serie >= 3 ? '/piloto/3/cambio' : '/piloto/3/descanso'
+  // Un solo reloj para el muñeco y la voz: cada número suena cuando el muñeco pasa por la pose clave (C3 del piloto).
+  const [inicio] = useState(() => performance.now())
+  const rep = useRepeticiones(lado, inicio)
   useEffect(() => {
-    const id = setInterval(() => setRep((r) => r + 1), RITMO)
-    return () => clearInterval(id)
-  }, [])
-  useEffect(() => {
+    if (rep < 1) return
     if (rep <= REPETICIONES) {
       decir(NUMEROS[rep - 1])
       return
@@ -262,7 +264,8 @@ export function Serie() {
       }
     >
       <PantallaEntreno
-        cifra={String(Math.min(rep, REPETICIONES)).padStart(2, '0')}
+        inicio={inicio}
+        cifra={String(Math.min(Math.max(rep, 1), REPETICIONES)).padStart(2, '0')}
         meta={meta}
         tu={{ pose: lado, nombre: `TÚ · ${variante}` }}
         ana={ANA_SILLA}
@@ -355,7 +358,7 @@ export function Variante() {
       <span className="eti">TÚ</span>
       <Interruptor etiqueta="Tu variante" opciones={['A LA SILLA', 'LIBRE', 'CON PESO']} valor={variante} onCambio={(v) => set({ variante: v })} />
       <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><span className="inicial" style={{ width: 28, height: 28 }}>A</span><span className="eti">ANA · A LA SILLA</span></span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}><span className="inicial inicial-fila">A</span><span className="eti">ANA · A LA SILLA</span></span>
         <span className="eti eti-10 eti-3">LA ELIGE ANA</span>
       </div>
     </Movil>

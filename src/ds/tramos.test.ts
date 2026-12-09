@@ -47,6 +47,24 @@ describe('onda', () => {
     expect(media(84, 98)).toBeGreaterThan(media(2, 18))
     expect(a.at(-1)!).toBeLessThan(0.05)
   })
+
+  it('entra desde la línea igual que sale: la primera muestra vale 0 y la última también (R20, v0.22)', () => {
+    for (const n of [2, 60, 150]) {
+      const a = muestras(ENTRENO, n)
+      expect(a[0]).toBe(0)
+      expect(a.at(-1)).toBe(0)
+    }
+    // Sube durante el primer minuto y medio con la curva coseno: sin grano, a los 0,75 min iría por la mitad.
+    const a = muestras(ENTRENO, 301)
+    const enMinuto = (m: number) => a[Math.round((m / 30) * 300)]
+    expect(enMinuto(0.3)).toBeLessThan(enMinuto(1.5))
+    expect(enMinuto(0.75)).toBeLessThanOrEqual(0.5 * (2 / 5) + 1e-9) // como mucho la mitad del nivel del calentar
+    // Con un primer tramo corto, la entrada dura el 30 % del tramo.
+    const corto: Tramo[] = [{ nombre: 'Calentar', minutos: 2, intensidad: 2 }, { nombre: 'Reto', minutos: 8, intensidad: 5 }]
+    const b = muestras(corto, 101)
+    expect(b[0]).toBe(0)
+    expect(b[6]).toBeGreaterThan(0.2) // 0,6 min = el 30 % de 2: ya arriba
+  })
 })
 
 describe('onda media cortada por tramos (Instrumento v0.18)', () => {

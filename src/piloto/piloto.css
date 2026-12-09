@@ -11,13 +11,13 @@
   .tecla-cabecera:focus-visible { outline: 2px solid var(--color-tinta); }
   .movil-titulo { display: flex; align-items: center; gap: 8px; text-align: center; }
   .movil-contenido { flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; padding: 4px 20px 0; }
-  .movil-pie { display: flex; flex-direction: column; gap: 10px; padding: 14px 20px calc(22px + env(safe-area-inset-bottom)); position: sticky; bottom: 0; background: var(--color-aluminio); }
+  .movil-pie { display: flex; flex-direction: column; gap: 10px; padding: 14px 20px calc(22px + env(safe-area-inset-bottom)); background: var(--color-aluminio); }
+  .movil-abajo { position: sticky; bottom: 0; z-index: 2; background: var(--color-aluminio); }
   .movil-pie.con-nav { padding-bottom: 14px; }
-  .movil-nav { position: sticky; bottom: 0; }
 
   .modulo { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
   .modulo-fila { display: flex; align-items: center; gap: 10px; }
-  .quien-va { padding: 16px; gap: 14px; }
+  .quien-va { padding: 14px; gap: 14px; }
   /* Chat: atrás · inicial · «Ana» + sello y, debajo, la quedada en mono; LLAMAR con su etiqueta; la quedada, en franja fija. */
   .chat-cabecera { gap: 4px; padding-inline: 4px; justify-content: flex-start; }
   .chat-quien { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -68,7 +68,7 @@
   /* Saludo: fila a todo el ancho, play de 44 × 44, una línea fina y la duración en mono (revisión del 2 dic). */
   .saludo-fila { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0 0; border: 0; border-top: 1px solid var(--color-linea); background: none; cursor: pointer; text-align: left; color: var(--color-tinta); }
   .saludo-fila:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
-  .saludo-fila .play { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--color-aluminio); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); box-shadow: var(--sombra-tecla); }
+  .saludo-fila .play { width: 48px; height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--color-aluminio); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); box-shadow: var(--sombra-tecla); }
   .saludo-fila .linea { flex: 1; height: 1px; background: var(--color-tinta); position: relative; }
   .saludo-fila .linea > span { position: absolute; left: 0; top: -1px; height: 3px; background: var(--color-gente); }
   .tecla-texto-cabecera { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; cursor: pointer; color: var(--color-tinta-2); border-radius: var(--radio-tecla); }
@@ -133,4 +133,49 @@
   .pantalla .lectura + .lectura { border-top-color: var(--color-luz-apagada-pantalla); }
   .pantalla .de-donde { color: var(--color-pantalla-texto-2); }
   .pantalla .de-donde:focus-visible { outline-color: var(--color-pantalla-texto); }
+
+  /* C · Mapa de Las Rozas (app core, sección 5). */
+  .mapa { position: relative; width: 100%; overflow: clip; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); user-select: none; }
+  .mapa-nombre { position: absolute; padding-inline: 3px; color: var(--color-tinta-3); letter-spacing: 0.06em; white-space: nowrap; pointer-events: none; }
+  .mapa-luz { position: absolute; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; cursor: pointer; color: var(--color-pantalla-texto); border-radius: 50%; }
+  .mapa-luz:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; border-radius: var(--radio-tecla); }
+  .mapa-zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .mapa-tecla { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0; color: var(--color-tinta); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); box-shadow: var(--sombra-tecla); cursor: pointer; transition: transform var(--duracion-tecla) var(--muelle), box-shadow var(--duracion-tecla) var(--muelle); }
+  .mapa-tecla:active:not(:disabled) { transform: translateY(3px); box-shadow: none; background: var(--color-aluminio-pulsado); }
+  .mapa-tecla:disabled { color: var(--color-tinta-3); cursor: default; }
+  .mapa-tecla:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  .mapa-atribucion { position: absolute; right: 8px; bottom: 6px; padding-inline: 3px; color: var(--color-tinta-3); letter-spacing: 0.04em; pointer-events: none; }
+  .hoja-cabecera { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
+
+  /* Pestaña Entrenar (app core, sección 14; Paper «Piloto 0 · Entrenar»). */
+  .cabecera-entrenar { display: flex; flex-direction: column; gap: 6px; padding: 10px 20px 0; padding-top: calc(10px + env(safe-area-inset-top)); }
+  .seccion-entrenar { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+  .cuadro { width: 7px; height: 7px; flex-shrink: 0; display: inline-block; }
+  .cuadro.redondo { border-radius: 50%; }
+  .lo-proximo { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px 16px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); }
+  .chip-tiempo { display: inline-flex; align-items: center; height: 24px; padding-inline: 8px; border-radius: var(--radio-tecla); background: var(--color-tiempo); color: var(--color-sobre-tiempo); white-space: nowrap; }
+  .fila-hoy { display: flex; gap: 6px; }
+  .fila-hoy .tecla-hoy { flex: 1 1 0; min-width: 0; padding-inline: 6px; justify-content: center; font-size: 11px; letter-spacing: 0.06em; }
+  .tarjeta-sesion { display: flex; width: 100%; padding: 0; text-align: left; overflow: clip; cursor: pointer; color: var(--color-tinta); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); }
+  .tarjeta-sesion:focus-visible, .tarjeta-estante:focus-visible, .fila-explorar:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  .tarjeta-sesion-figura { width: 120px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--color-pantalla); }
+  .tarjeta-sesion-info { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; }
+  .tarjeta-sesion-titulo { font-family: var(--font-display); font-size: 20px; line-height: 23px; letter-spacing: -0.01em; }
+  .tarjeta-dato { display: flex; align-items: center; gap: 6px; }
+  .estanteria { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; margin-inline: -20px; padding: 0 20px 6px; scrollbar-width: none; }
+  .estanteria::-webkit-scrollbar { display: none; }
+  .tarjeta-estante { width: 160px; flex-shrink: 0; scroll-snap-align: start; display: flex; flex-direction: column; padding: 0; text-align: left; overflow: clip; cursor: pointer; color: var(--color-tinta); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); }
+  .tarjeta-estante-figura { height: 120px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: clip; background: var(--color-pantalla); }
+  .tarjeta-estante-info { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; }
+  .tarjeta-estante-titulo { font-family: var(--font-display); font-size: 15px; line-height: 19px; height: 38px; overflow: hidden; }
+  .fila-explorar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin: 6px 0 16px; padding: 0 4px; border: 0; border-top: 1px solid var(--color-linea); background: transparent; color: var(--color-tinta); cursor: pointer; }
+
+  /* Yo › Tu ficha (C3 de conexión). */
+  .fila-ficha { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin-bottom: 16px; padding: 0 14px; color: var(--color-tinta); background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); cursor: pointer; }
+  .fila-ficha:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
+  .tecla-ficha { width: auto; height: 44px; padding: 0 12px; gap: 6px; font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.06em; }
+  /* Cifras de una persona: cada dato entero; el separador va delante del dato, nunca al empezar línea. */
+  .cifras-fila { display: flex; flex-wrap: wrap; column-gap: 0; }
+  .cifras-fila > span { white-space: nowrap; }
+  .cifras-fila > span + span::before { content: ' · '; white-space: pre; }
 }

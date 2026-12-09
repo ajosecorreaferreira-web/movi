@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { Lock, Play, Plus, ShieldCheck } from 'lucide-react'
 import { Campo, FilaEjercicio, Interruptor, Led, Onda, SelectorCuando, SelloComprobada, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
 import { claveDe, enRango } from '@/ds/cuando'
-import { usePiloto, HOY } from './estado'
+import { guardarVistaCerca, leerVistaCerca, usePiloto, HOY } from './estado'
 import { trasApuntarseEnPareja } from './rutas'
 import { MARCA } from '@/lib/marca'
-import { EJERCICIOS_GRUPO, EJERCICIOS_PAREJA, ENTRENO_GRUPO, ENTRENO_PAREJA, PLANES } from './datos'
+import { EJERCICIOS_GRUPO, EJERCICIOS_PAREJA, ENTRENO_GRUPO, ENTRENO_PAREJA, nombreVisible, PLANES, type Plan } from './datos'
+import { Mapa } from './mapa/Mapa'
 import { AnilloEncendido, Cabecera, Lugar, Movil, PasosRegistro, PuntoExacto, Texto, Titulo } from './ui'
 import { LogoApple, LogoGoogle } from './logos'
 import { calendario } from './calendario'
@@ -20,58 +21,103 @@ const CABECERA_CERCA = (
   </div>
 )
 
-/** Cerca (los tres estados): sin filtro, con filtro y sin planes. */
+/** Las zonas del mapa: el centro de cada una, nunca el punto exacto del plan (R15 de conexión). */
+const ZONAS: { id: string; nombre: string; x: number; y: number; planes: Plan['id'][] }[] = [
+  { id: 'dehesa', nombre: 'DEHESA', x: 147, y: 70, planes: ['caminata', 'fuerza'] },
+  { id: 'lisboa', nombre: 'PARQUE DE LISBOA', x: 106, y: 160, planes: ['funcional'] },
+]
+
+/** Cerca (los tres estados): sin filtro, con filtro y sin planes; en LISTA o en MAPA (sección 5 de app core). */
 export function Cerca() {
   const navegar = useNavigate()
   const sinPlanes = usePiloto((s) => s.sinPlanes)
+  // R15 de conexión: sin cuenta, iniciales; con cuenta, el nombre de pila.
+  const conCuenta = usePiloto((s) => s.nivel !== null)
   const [cuando, setCuando] = useState<Cuando>({ dias: [], rango: null })
+  const [vista, setVista] = useState(leerVistaCerca)
+  const [zona, setZona] = useState<string | null>(null)
   const filtrando = cuando.dias.length > 0 || !!cuando.rango
-  const encaja = (p: (typeof PLANES)[number]) =>
+  const encaja = (p: Plan) =>
     (!cuando.dias.length || cuando.dias.includes(claveDe(new Date(HOY.getFullYear(), HOY.getMonth(), HOY.getDate() + p.dia)))) && (!cuando.rango || enRango(p.hora, cuando.rango))
-  const planes = sinPlanes ? PLANES.filter((p) => p.id === 'funcional') : PLANES
+  const planes = (sinPlanes ? PLANES.filter((p) => p.id === 'funcional') : PLANES).map((p) => ({ ...p, quien: nombreVisible(p.quien, conCuenta) }))
   const ordenados = filtrando ? [...planes.filter(encaja), ...planes.filter((p) => !encaja(p))] : planes
   const n = planes.filter(encaja).length
+  const mapa = vista === 'Mapa'
+  // En el mapa, solo lo de los días elegidos; las luces, una por zona con su número.
+  const enMapa = planes.filter(encaja)
+  const zonas = ZONAS.map((z) => ({ ...z, planes: enMapa.filter((p) => z.planes.includes(p.id)).length })).filter((z) => z.planes > 0)
+  const zonaTocada = zonas.find((z) => z.id === zona) ?? null
+  const hoja = [...enMapa.filter((p) => !zonaTocada || ZONAS.find((z) => z.id === zonaTocada.id)!.planes.includes(p.id))].sort((a, b) => a.minutos - b.minutos)
+  const abrir = (p: Plan) => {
+    if (!p.ruta) return
+    usePiloto.getState().set({ modo: p.id === 'caminata' ? 'grupo' : 'pareja' })
+    navegar(p.ruta)
+  }
+  const proponer = <Tecla variante="principal" icono={<Plus size={18} strokeWidth={1.5} />} onClick={() => navegar('/piloto/1/proponer-plan')}>Proponer un plan</Tecla>
 
   return (
-    <Movil
-      cabecera={CABECERA_CERCA}
-      nav="CERCA"
-      pie={
-        sinPlanes ? (
-          <Tecla variante="principal" icono={<Plus size={18} strokeWidth={1.5} />} onClick={() => navegar('/piloto/1/proponer-plan')}>Proponer un plan</Tecla>
-        ) : undefined
-      }
-    >
+    <Movil cabecera={CABECERA_CERCA} nav="CERCA" pie={sinPlanes && !mapa ? proponer : undefined}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <Titulo tam={34}>Cerca de ti</Titulo>
-        {/* El mapa aún no tiene pantalla en el piloto: «MAPA» se ve, pero no se puede elegir. */}
-        <Interruptor compacto etiqueta="Ver como" opciones={['Lista', 'Mapa']} valor="Lista" desactivadas={['Mapa']} onCambio={() => undefined} />
+        <Interruptor
+          compacto
+          etiqueta="Ver como"
+          opciones={['Lista', 'Mapa']}
+          valor={vista}
+          onCambio={(v) => {
+            const elegida = v === 'Mapa' ? 'Mapa' : 'Lista'
+            setVista(elegida)
+            guardarVistaCerca(elegida)
+          }}
+        />
       </div>
       <SelectorCuando hoy={HOY} valor={cuando} onCambio={setCuando} planes={n} horaMax={18} plegado />
-      {sinPlanes && (
+      {mapa ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 16 }}>
+          <Mapa zonas={zonas} tocada={zonaTocada?.id ?? null} onTocar={setZona} />
+          {hoja.length ? (
+            <>
+              <div className="hoja-cabecera">
+                <span className="eti">POR CERCANÍA</span>
+                <span className="eti eti-10 eti-3">
+                  {zonaTocada ? zonaTocada.nombre : 'TODO EL MAPA'} · {hoja.length} {hoja.length === 1 ? 'PLAN' : 'PLANES'}
+                </span>
+              </div>
+              {hoja.map((p) => <TarjetaPlan key={p.id} plan={p} onAbrir={() => abrir(p)} />)}
+            </>
+          ) : (
+            <>
+              <div className="hoja-cabecera">
+                <span className="eti">PUNTOS {MARCA.toUpperCase()}</span>
+                <span className="eti eti-10 eti-3">SIN PLANES ESTOS DÍAS</span>
+              </div>
+              <Texto>Estos días no hay planes en el mapa. En cualquier punto {MARCA} puedes empezar uno.</Texto>
+              <Tecla variante="principal" icono={<span aria-hidden style={{ width: 8, height: 8, background: 'var(--color-lugar)' }} />} onClick={() => navegar('/piloto/1/proponer-plan')}>
+                Proponer un plan aquí
+              </Tecla>
+            </>
+          )}
+        </div>
+      ) : (
         <>
-          <span className="eti">ESTA SEMANA PUEDES EMPEZAR TÚ</span>
-          <Texto>Propón un plan en un punto {MARCA} o únete a la sesión gratis del Ayuntamiento.</Texto>
+          {sinPlanes && (
+            <>
+              <span className="eti">ESTA SEMANA PUEDES EMPEZAR TÚ</span>
+              <Texto>Propón un plan en un punto {MARCA} o únete a la sesión gratis del Ayuntamiento.</Texto>
+            </>
+          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 16 }}>
+            {ordenados.map((p) => (
+              <TarjetaPlan key={p.id} plan={{ ...p, fuera: filtrando && !encaja(p) }} onAbrir={() => abrir(p)} />
+            ))}
+          </div>
         </>
       )}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 16 }}>
-        {ordenados.map((p) => (
-          <TarjetaPlan
-            key={p.id}
-            plan={{ ...p, fuera: filtrando && !encaja(p) }}
-            onAbrir={() => {
-              if (!p.ruta) return
-              usePiloto.getState().set({ modo: p.id === 'caminata' ? 'grupo' : 'pareja' })
-              navegar(p.ruta)
-            }}
-          />
-        ))}
-      </div>
     </Movil>
   )
 }
 
-/** Saludo: fila a todo el ancho, play de 44 × 44, una línea fina y la duración en mono. */
+/** Saludo: fila a todo el ancho, play de 48 × 48 (alineado con la letra y las miniaturas, Instrumento v0.22), una línea fina y la duración en mono. */
 function Saludo({ etiqueta, segundos }: { etiqueta: string; segundos: number }) {
   const [t, setT] = useState<number | null>(null)
   useEffect(() => {
@@ -94,6 +140,10 @@ function Saludo({ etiqueta, segundos }: { etiqueta: string; segundos: number }) 
 export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
   const navegar = useNavigate()
   const pareja = modo === 'pareja'
+  const propuestaUsada = usePiloto((s) => s.propuestaUsada)
+  // R15 de conexión: sin cuenta, iniciales; con cuenta, el nombre de pila.
+  const conCuenta = usePiloto((s) => s.nivel !== null)
+  const n = (t: string) => nombreVisible(t, conCuenta)
   const ejercicios = pareja ? EJERCICIOS_PAREJA : EJERCICIOS_GRUPO
   return (
     <Movil
@@ -101,7 +151,8 @@ export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
       pie={
         <>
           {/* En pareja, contrapropuesta (R33 de conexión); en grupo, otro plan nuevo. */}
-          <Tecla onClick={() => navegar(pareja ? '/piloto/1/proponer' : '/piloto/1/proponer-plan')}>{pareja ? 'Proponer otra cosa' : 'Proponer otro plan'}</Tecla>
+          {/* Una ronda por persona: tras usarla, la tecla desaparece (C13 de conexión). */}
+          {!(pareja && propuestaUsada) && <Tecla onClick={() => navegar(pareja ? '/piloto/1/proponer' : '/piloto/1/proponer-plan')}>{pareja ? 'Proponer otra cosa' : 'Proponer otro plan'}</Tecla>}
           <Tecla variante="principal" onClick={() => { usePiloto.getState().set({ modo }); navegar('/piloto/1/cuenta') }}>Me apunto</Tecla>
         </>
       }
@@ -112,22 +163,22 @@ export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
         <Lock size={14} strokeWidth={1.5} aria-hidden /> El punto exacto lo ves al apuntarte
       </span>
       <div className="modulo quien-va">
-        <div className="modulo-fila" style={{ alignItems: 'flex-start', gap: 14 }}>
-          <span className="inicial" style={{ width: 40, height: 40, fontSize: 14 }}>{pareja ? 'A' : 'L'}</span>
+        <div className="modulo-fila" style={{ alignItems: 'flex-start', gap: 12 }}>
+          <span className="inicial inicial-fila">{pareja ? 'A' : 'L'}</span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {pareja ? (
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <span className="eti">ANA</span>
+                <span className="eti">{n('ANA')}</span>
                 <SelloComprobada onAbrir={() => navegar('/piloto/1/por-que?sin-plan')} />
               </span>
             ) : (
-              <span className="eti" style={{ minHeight: 24, display: 'flex', alignItems: 'center' }}>LUCÍA ORGANIZA</span>
+              <span className="eti" style={{ minHeight: 24, display: 'flex', alignItems: 'center' }}>{n('LUCÍA ORGANIZA')}</span>
             )}
             <span style={{ fontSize: 16 }}>{pareja ? 'Alondra charlatana · café después' : 'Alondra charlatana · 31 sesiones'}</span>
-            <span className="eti eti-10 eti-3" style={{ letterSpacing: '0.02em' }}>{pareja ? '12 SESIONES · 4 REPITEN · PUNTUAL ×5' : '3 DE 6 · ACTIVO'}</span>
+            <span className="eti eti-10 eti-3 cifras-fila">{(pareja ? ['12 SESIONES', '4 REPITEN', 'PUNTUAL ×5'] : ['3 DE 6', 'ACTIVO']).map((d) => <span key={d}>{d}</span>)}</span>
           </div>
         </div>
-        <Saludo etiqueta={pareja ? 'SU SALUDO' : 'SALUDO DE LUCÍA'} segundos={pareja ? 14 : 11} />
+        <Saludo etiqueta={pareja ? 'SU SALUDO' : n('SALUDO DE LUCÍA')} segundos={pareja ? 14 : 11} />
       </div>
       <Onda tramos={pareja ? ENTRENO_PAREJA : ENTRENO_GRUPO} modo="plan" inicio={pareja ? '8:00' : '16:30'} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 12 }}>
@@ -145,6 +196,7 @@ export function Plan({ modo }: { modo: 'pareja' | 'grupo' }) {
 }
 
 export function EjercicioAbierto() {
+  const conCuenta = usePiloto((s) => s.nivel !== null)
   return (
     <Movil cabecera={<Cabecera atras={true} titulo="EL ENTRENO" menu={false} derecha={<span className="eti eti-11" style={{ minWidth: 44, textAlign: 'right', paddingRight: 10, whiteSpace: 'nowrap' }}>2 / 3</span>} />}>
       <Titulo>Sentadilla con peso</Titulo>
@@ -155,7 +207,7 @@ export function EjercicioAbierto() {
           consigna="Rodilla en la línea del pie"
           variantes={[
             { quien: 'Tú', inicial: 'TÚ', nombre: 'Con peso', consigna: 'Baja como si te sentaras, pecho alto, rodillas en la línea del pie.' },
-            { quien: 'Ana', inicial: 'A', nombre: 'A la silla', consigna: 'Baja hasta rozar la silla y sube empujando el suelo.' },
+            { quien: nombreVisible('Ana', conCuenta), inicial: 'A', nombre: 'A la silla', consigna: 'Baja hasta rozar la silla y sube empujando el suelo.' },
           ]}
         />
       </div>

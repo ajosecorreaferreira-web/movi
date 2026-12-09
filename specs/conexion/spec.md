@@ -1,7 +1,8 @@
 # conexion.md — La primera vez y la siguiente
 
-**Versión:** 0.16
-**Fecha:** 2026-12-03
+**Versión:** 0.17
+**Fecha:** 2026-12-07
+**Cambios 0.17 (decisiones de José sobre la auditoría, 7 dic):** «VER LAS DOS» pasa a «VER LOS DOS MUÑECOS» (regla de género). R15 y C8 dicen lo mismo: sin cuenta, iniciales; con cuenta, nombre de pila. El perfil público suma el tipo de compañero y «después» (C8). C2 solo pide la identidad a quien organiza; las clases y las instalaciones municipales las publican los locales y el equipo (`specs/app-core/spec.md`, 12). C9 y C11 no aplican al piloto.
 **Cambios 0.16 (pedidos por `specs/app-core/spec.md` v0.4, 3 dic):** quien organiza una quedada de grupo de hasta 6 comprueba su identidad; apuntarse a un grupo sigue sin pedir nada (R16, C2). Al bloquear, el chat desaparece para quien bloquea y para la otra persona se archiva por inactividad (R18). La señal de encuentro también en grupo (R26). El plantón de quien organiza se registra igual (R28). C8 aclara qué se ve en los planes y qué es el perfil público. Tipos: `Nivel` y `FormatoPlan` con nombre, `Registro.zona` sin coordenadas, `Registro.avisos` con push y correo a la vez, `Aviso` con las categorías de app core.
 **Cambios 0.15 (pedidos por `specs/app-core/spec.md`, 2 dic):** «paseo» en `FichaCompanero.despues` (la pregunta «Después de entrenar…» ya tiene la tecla «UN PASEO»); nota en R25 con la excepción del texto opcional de «Algo no fue bien».
 **Cambios 0.14 (revisión de José, flujos 3 y 4, 2 dic):** en «Lo que te llevas», el medidor compara la dosis de hoy con la del estudio y lleva su etiqueta («30 DE 45 MIN»); «Lo que pasa dentro» va sobre pantalla; lo medido se junta cuando coincide. Después de entrenar: «Una pregunta» con cuatro teclas; «Hecho» con sesiones, personas distintas y reencuentros y una lectura semanal; «Sí mutuo» con los canales que se juntan y la quedada como pase; el sonido pasa a «Yo › Ajustes»; quien organiza ve un texto corto. Cambia R37.
@@ -98,7 +99,7 @@ Después de «Identidad comprobada», o directo si el plan no la pedía. Arriba,
 ### Entrenar con Ana (flujo 3)
 
 1. **¿Empezamos?** Título «¿Empezamos?», sin texto debajo, y tecla «EMPEZAR» (fuera «A punto»). Dos canales grandes, «TÚ» y «ANA», cada uno con su LED, que se enciende cuando esa persona pulsa. Mientras falta alguien, las tres luces del anillo están apagadas y sin número, y la pantalla dice «EMPIEZA CUANDO PULSÉIS TÚ Y ANA»; el 3-2-1 arranca solo cuando pulsáis tú y Ana. Con los dos encendidos, el anillo de cuenta atrás 3-2-1 (una luz por segundo, R6 de Instrumento) y el entreno arranca solo. Se ve solo tu variante, con «CAMBIAR».
-2. **Durante el entreno** (calentar, serie, reto, estirar): tu muñeco, solo y grande (R22 de Instrumento). Ana va en una línea abajo, «ANA · A LA SILLA · A LA VEZ», con un LED que late con la voz. La tecla «VER LAS DOS» enseña los dos muñecos a quien lo quiera. En pausa, los muñecos se quedan en la postura de inicio del ejercicio (de pie, quietos), nunca congelados en la pose clave.
+2. **Durante el entreno** (calentar, serie, reto, estirar): tu muñeco, solo y grande (R22 de Instrumento). Ana va en una línea abajo, «ANA · A LA SILLA · A LA VEZ», con un LED que late con la voz. La tecla «VER LOS DOS MUÑECOS» enseña los dos muñecos a quien lo quiera. En pausa, los muñecos se quedan en la postura de inicio del ejercicio (de pie, quietos), nunca congelados en la pose clave.
 3. **Descansos automáticos:** la voz cuenta las repeticiones al ritmo de la pose; al acabar la serie, pasa sola al descanso. «SERIE HECHA» se queda para terminar antes.
 4. **Descanso:** el muñeco en postura de descanso (de pie, manos en la cadera) respira una vez y se queda quieto (R23 de Instrumento). En uno de cada dos descansos, «BEBE UN POCO DE AGUA» con la postura de beber. Abajo, en mono, «SIGUIENTE · [EJERCICIO]».
 5. **Cambio de ejercicio** (el descanso entre ejercicios): cuenta atrás; el muñeco nuevo hace una repetición; al llegar a cero arranca solo. «YA» para empezar antes y «PAUSA». Fila «TU VARIANTE · [NOMBRE] ›», que abre «Tu variante». En el piloto, el ejercicio que llega tras la sentadilla es el reto (plancha chocando manos, «RODILLAS APOYADAS»), como anuncia la línea «SIGUIENTE» de la última serie.
@@ -313,7 +314,7 @@ type Aviso = {
 12. **R12 —** El saludo dura como máximo 20 s, se puede escuchar, recortar, borrar y regrabar, se puede denunciar, y tiene alternativa en texto.
 13. **R13 —** A quien está solo, primero se le ofrece lo gratis: puntos Movi e instalaciones municipales.
 14. **R14 —** La clase en compañía es para dos: Movi empareja antes de reservar.
-15. **R15 —** Se puede ver quién entrena cerca sin registrarse: iniciales, nivel, hora y sitio aproximado. Nunca el sitio exacto ni la cara. Antes de apuntarte, del punto Movi solo se ve el nombre, el tipo y los minutos andando; el punto exacto y su foto se ven al apuntarte.
+15. **R15 —** Se puede ver quién entrena cerca sin registrarse: iniciales, nivel, hora y sitio aproximado. Con cuenta, en lugar de las iniciales, el nombre de pila (C8, v0.17). Nunca el sitio exacto ni la cara. Antes de apuntarte, del punto Movi solo se ve el nombre, el tipo y los minutos andando; el punto exacto y su foto se ven al apuntarte.
 16. **R16 —** Antes de quedar hay 2 pasos obligatorios, la cuenta y el nivel. Solo si el plan en pareja la pide, se comprueba además la identidad, después de «ME APUNTO» y con el sitio ya guardado (ver «Comprobar la identidad»). La zona sale de la ubicación y se cambia desde la cabecera de Cerca. Nadie del equipo ve imágenes. Fuera solo se ve el sello «IDENTIDAD COMPROBADA» con el nombre de pila (sin género, ver `docs/voice.md`); quien no la ha comprobado no muestra nada. Va encendida por defecto porque sin ella el filtro «solo mujeres» no protege. *Organizar no es apuntarse (v0.16):* quien organiza una quedada de grupo de hasta 6 personas en un punto Movi comprueba su identidad una vez, y vale para todos sus planes; quien convoca a desconocidos responde por el grupo. Apuntarse a un grupo sigue sin pedir nada (`specs/app-core/spec.md`, 6).
 17. **R17 —** Después de cada sesión se hace una sola pregunta de la ficha, como mucho.
 18. **R18 —** El chat solo se abre cuando las dos personas aceptan una quedada. Se archiva por inactividad, a los 7 días sin mensajes y para todo el mundo, nunca según las respuestas de después de entrenar: así nadie puede deducir un «no» (R8). Al bloquear, el chat desaparece al momento para quien bloquea; para la otra persona sigue igual y se archiva por inactividad, como cualquier chat, para que no pueda deducir el bloqueo (`specs/app-core/spec.md`, 1.1).
@@ -342,19 +343,19 @@ type Aviso = {
 ## Criterios de aceptación
 
 - [x] **C1 —** Se puede llegar a «Cerca» y ver sesiones sin crear cuenta.
-- [ ] **C2 —** «Me apunto» lleva a un registro de menos de 60 segundos: cuenta con un toque, nivel y, si el plan la pide, la comprobación. Ninguna pantalla pide el teléfono. Apuntarse a un grupo, a una clase o a una instalación municipal no comprueba la identidad ni pide el DNI; solo quien organiza una quedada de grupo de hasta 6 la comprueba, una vez (R16).
-- [ ] **C3 —** Después de cada sesión hay como mucho una pregunta de la ficha; la ficha completa también se puede hacer desde «Yo».
+- [x] **C2 —** «Me apunto» lleva a un registro de menos de 60 segundos: cuenta con un toque, nivel y, si el plan en pareja la pide, la comprobación. Ninguna pantalla pide el teléfono. Apuntarse a un grupo, a una clase o a una instalación municipal no comprueba la identidad ni pide el DNI. La identidad solo se pide a quien organiza una quedada de grupo de hasta 6, una vez (R16). Las clases y las instalaciones municipales no las abre una persona: las publican los locales y el equipo (`specs/app-core/spec.md`, 12), así que en el piloto no se abren (v0.17).
+- [x] **C3 —** Después de cada sesión hay como mucho una pregunta de la ficha; la ficha completa también se puede hacer desde «Yo».
 - [x] **C4 —** La propuesta de primera vez muestra el saludo, el formato, el nombre y el tipo del punto Movi con los minutos andando, la hora y la ficha del entreno. El punto exacto y su foto aparecen al apuntarte, en «Estás dentro».
 - [x] **C5 —** No existe ningún camino que proponga una primera vez de noche o fuera de un lugar seguro, ni que deje entrar sin comprobar en un plan que pide identidad comprobada.
-- [ ] **C13 —** «Proponer otra cosa» solo existe en pareja, una ronda por persona, y nunca dice «rechazado».
+- [x] **C13 —** «Proponer otra cosa» solo existe en pareja, una ronda por persona, y nunca dice «rechazado».
 - [x] **C14 —** «Plan hecho» llega después de «Identidad comprobada» o directo, y su anillo no se mueve más de 5 s.
 - [x] **C6 —** El chat tiene tarjeta de quedada, respuestas rápidas y audio opcional, y no existe antes de aceptar.
 - [x] **C7 —** Después de entrenar: tres respuestas privadas (la única pantalla obligatoria), la compatibilidad opcional con cinco teclas y los sellos, en menos de 20 s. Nunca se revela nada de la otra persona; el chat no se archiva por las respuestas.
 - [x] **C12 —** En grupo, «¿Volverías a este plan?» y «¿Con quién repetirías?»; quien organiza solo ve un total.
-- [ ] **C8 —** En los planes se ven el nombre de pila y el nivel (R15, R16). El perfil público es el bloque de reputación y solo muestra el sello de identidad comprobada, sesiones, personas que repiten y sellos.
-- [ ] **C9 —** La tarjeta perforada del bono muestra a las dos personas, las 5 sesiones y el QR.
+- [ ] **C8 —** En los planes, sin cuenta, se ven las iniciales y el nivel; con cuenta, el nombre de pila y el nivel (R15, R16). El perfil público es el bloque de reputación y solo muestra el sello de identidad comprobada, sesiones, personas que repiten, sellos y, si la persona los ha rellenado, su tipo de compañero (`FichaCompanero.tipo`) y lo que hace después (`FichaCompanero.despues`) (v0.17).
+- [ ] **C9 —** La tarjeta perforada del bono muestra a las dos personas, las 5 sesiones y el QR. *No aplica al piloto: el bono espera al convenio municipal (R7 de producto).*
 - [x] **C10 —** Desde que se abre la app hasta apuntarse a un plan hay menos de 2 minutos y como mucho 4 pantallas con decisiones.
-- [ ] **C11 —** Se mide el tiempo hasta la primera inscripción y el porcentaje de quienes se apuntan a algo en su primera visita.
+- [ ] **C11 —** Se mide el tiempo hasta la primera inscripción y el porcentaje de quienes se apuntan a algo en su primera visita. *No aplica al piloto: se mide en la app core (`specs/app-core/spec.md`, 13).*
 
 ### Nota técnica: borrado en Didit
 

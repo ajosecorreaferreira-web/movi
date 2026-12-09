@@ -1,4 +1,5 @@
-// SVG de C · Onda · plan para Paper, con la misma geometría que el componente (src/ds/tramos.ts).
+// SVG de C · Onda · plan para Paper, con la misma geometría que el componente (src/ds/tramos.ts), entrada incluida
+// (R20 de Instrumento, v0.22: sube desde la línea igual que baja al final).
 // Uso: node tools/onda/onda-svg.ts <pareja|grupo> <plan|durante> [ancho] [minuto]
 import { geometriaOnda, type Tramo } from '../../src/ds/tramos.ts'
 

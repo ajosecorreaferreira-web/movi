@@ -143,6 +143,7 @@ function Audio() {
 /** 06 · Chat de quedada (con el aviso de teléfono, 07). */
 export function Chat() {
   const navegar = useNavigate()
+  const propuestaUsada = usePiloto((s) => s.propuestaUsada)
   const [mensajes, setMensajes] = useState<Mensaje[]>(INICIO)
   const [texto, setTexto] = useState('')
   const fin = useRef<HTMLDivElement>(null)
@@ -199,7 +200,8 @@ export function Chat() {
               {['Estoy aquí', '¡Nos vemos!'].map((r) => (
                 <Tecla key={r} onClick={() => mandar(r)}>{r}</Tecla>
               ))}
-              <Tecla onClick={() => navegar('/piloto/2/otro-dia')}>Otra cosa</Tecla>
+              {/* Una ronda por persona: tras usarla, la tecla desaparece (C13 de conexión). */}
+              {!propuestaUsada && <Tecla onClick={() => navegar('/piloto/2/otro-dia')}>Otra cosa</Tecla>}
             </div>
           )}
           <form className="chat-entrada" onSubmit={(e: FormEvent) => { e.preventDefault(); mandar(texto) }}>
@@ -333,8 +335,8 @@ export function Llegar() {
       {/* En la demo, el mapa no se abre: ningún dato sale del móvil (R1 del piloto). */}
       <Tecla icono={<Map size={16} strokeWidth={1.5} />} led={undefined}>Mapa</Tecla>
       <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span className="inicial" style={{ width: 28, height: 28 }}>A</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span className="inicial inicial-fila">A</span>
           <span className="eti">ANA · DE CAMINO</span>
         </span>
         <span className="eti">3 MIN</span>
@@ -473,8 +475,8 @@ export function LlegaTarde() {
       <Titulo>Ana llega en 10 min</Titulo>
       <Texto>Puedes ir calentando. Al llegar, Ana se une en el bloque en curso.</Texto>
       <div className="modulo" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span className="inicial" style={{ width: 28, height: 28 }}>A</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span className="inicial inicial-fila">A</span>
           <span className="eti">ANA · DE CAMINO</span>
         </span>
         <span className="eti">10 MIN</span>

@@ -114,7 +114,7 @@ function PantallaPaso({ paso }: { paso: number }) {
     )
   return (
     <>
-      <span className="titulo" style={{ fontSize: 26, lineHeight: '30px' }}>Sentadilla con peso</span>
+      <span className="titulo" style={{ fontSize: 28, lineHeight: '31px' }}>Sentadilla con peso</span>
       <div className="pantalla sobre-pantalla">
         <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-3)' }}>02 / 10 · SERIE 2 DE 3 · VOZ 3 S</span>
         <div style={{ display: 'flex', justifyContent: 'center' }}>
