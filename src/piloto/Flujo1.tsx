@@ -268,7 +268,7 @@ function useSesionReal(): boolean {
 
 /**
  * «¿Cómo te llamamos?» (app core 2.3, D7 y D8): parte de «1 de 2 · Cuenta», no un paso nuevo (R16 de conexión).
- * El nombre de pila y la única tecla en tinta, «TENGO 18 AÑOS O MÁS · SEGUIR» (R3 de Instrumento). En `real`, es la
+ * El nombre de pila y la única tecla en tinta, «TENGO 18 O MÁS · SEGUIR» (R3 de Instrumento). En `real`, es la
  * vuelta del enlace mágico: si ya hay perfil pasa al nivel; si no, al pulsar se crea con `mayor_de_edad`.
  */
 export function ComoTeLlamamos() {
@@ -330,8 +330,8 @@ export function ComoTeLlamamos() {
           {noGuardado && <><AlertCircle size={16} strokeWidth={1.5} aria-hidden />{NO_GUARDADO}</>}
         </div>
         <Tecla type="submit" variante="principal" icono={null} disabled={enviando} aria-busy={enviando}>
-          {/* A 360 px no cabe en una línea: se parte aquí, nunca dejando «·» colgando. */}
-          <span><span style={{ whiteSpace: 'nowrap' }}>Tengo 18 años o más</span> <span style={{ whiteSpace: 'nowrap' }}>· Seguir</span></span>
+          {/* En una línea a 360 y a 390 px (app core v0.10). */}
+          <span style={{ whiteSpace: 'nowrap' }}>Tengo 18 o más · Seguir</span>
         </Tecla>
         <Texto tenue>{MARCA} es solo para personas adultas.</Texto>
       </form>

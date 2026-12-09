@@ -124,7 +124,7 @@ export const datosReales = {
     const { data } = await (await cliente()).auth.getSession()
     return data.session?.user.app_metadata?.provider === 'google' ? nombreDeGoogle(data.session.user.user_metadata) : ''
   },
-  /** «TENGO 18 AÑOS O MÁS · SEGUIR» (2.3, D7 y D8): el perfil nace con nombre y sin nivel. El estado lo pone la base de datos. */
+  /** «TENGO 18 O MÁS · SEGUIR» (2.3, D7 y D8): el perfil nace con nombre y sin nivel. El estado lo pone la base de datos. */
   async crearPerfil({ nombrePila, mayorDeEdad }: { nombrePila: NombrePila; mayorDeEdad: true }): Promise<Perfil> {
     const id = await datosReales.cuenta()
     if (!id) throw new Error('Sin sesión')
