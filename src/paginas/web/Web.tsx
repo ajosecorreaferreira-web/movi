@@ -128,7 +128,7 @@ function Portada() {
 }
 
 const PASOS = [
-  { titulo: 'Ves planes cerca', texto: 'Hoy, mañana o esta semana, a unos minutos andando. Sin registrarte.', etiqueta: 'La app: Cerca de ti, con tres planes a unos minutos andando' },
+  { titulo: 'Planes cerca', texto: 'Hoy, mañana o esta semana, a unos minutos andando. Sin registrarte.', etiqueta: 'La app: Cerca de ti, con tres planes a unos minutos andando' },
   { titulo: 'Te apuntas', texto: 'En un toque: tu cuenta y tu nivel de hoy. Nada más.', etiqueta: 'La app: un plan en pareja con su saludo, el entreno y la tecla Me apunto' },
   { titulo: 'Entrenáis a la vez', texto: 'Mismo ritmo, cada cual a su nivel. El muñeco os marca el ejercicio y la voz os lleva la cuenta.', etiqueta: 'La app: la serie en pareja, con los dos muñecos a la vez' },
 ]
@@ -195,7 +195,7 @@ function PantallaPaso({ paso }: { paso: number }) {
           <span className="eti eti-10" style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-pantalla-texto)' }}><Led color="gente" tam={7} />ANA · A LA SILLA · A LA VEZ</span>
         </div>
       </section>
-      <div className="web-movil-pie web-movil-pie-doble">
+      <div className="web-movil-pie">
         <Tecla>Pausa</Tecla>
         <Tecla variante="principal" icono="check"><span style={{ whiteSpace: 'nowrap' }}>Serie hecha</span></Tecla>
       </div>

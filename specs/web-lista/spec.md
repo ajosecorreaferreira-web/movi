@@ -4,7 +4,8 @@
 **Cambios 0.4 (revisión de José de la preview de la PR #6, 9 dic):**
 - `C · Móvil` con el dibujo de Instrumento v0.24. Ancho W: en la portada, min(330 px, 27vw) en escritorio y min(260 px, 68vw) en el móvil; en Cómo funciona, 270 px como mucho.
 - Dentro de cada móvil, la pantalla del piloto entera, sin huecos.
-- Tres pasos: títulos en una línea; el 02 es «Te apuntas».
+- Tres pasos: títulos en una línea; el 01 es «Planes cerca» y el 02, «Te apuntas».
+- Cada `C · Móvil` enseña la pantalla real de 390 × 844 escalada entera, con la misma escala en los tres de Cómo funciona: las teclas guardan su proporción (48 y 58), y el pie, como en el piloto (una tecla debajo de otra).
 - Para quién: escenas de dos líneas, con las tres tarjetas del mismo alto.
 - «Así quedamos» pasa a «SEGURIDAD · Así te cuidamos.», con textos nuevos.
 **Cambios 0.3 (José, 3 y 9 dic):**
@@ -47,7 +48,7 @@ La marca es «Movi» (José, 9 dic). Todo el texto usa la constante `MARCA`. El 
    - Enlace «Por qué existe {MARCA} →» a `/por-que`.
    - Fuente en pequeño: Barómetro de la soledad no deseada 2024 (Fundación ONCE y Fundación AXA).
 3. **Cómo funciona.** «CÓMO FUNCIONA · Tres pasos.» con la tecla de sonido al lado del título, apagada de inicio. Debajo, tres `C · Móvil` en fila (270 px de ancho como mucho), cada uno con su número, su título en una línea y su texto debajo. Cada pantalla va entera, sin huecos:
-   - 01 · «Ves planes cerca»: «Hoy, mañana o esta semana, a unos minutos andando. Sin registrarte.» Dentro, Cerca con tres tarjetas y la navegación.
+   - 01 · «Planes cerca»: «Hoy, mañana o esta semana, a unos minutos andando. Sin registrarte.» Dentro, Cerca con tres tarjetas y la navegación.
    - 02 · «Te apuntas»: «En un toque: tu cuenta y tu nivel de hoy. Nada más.» Dentro, el plan en pareja «Fuerza en las máquinas»: el saludo, la onda, los ejercicios y la tecla **ME APUNTO** (la única en tinta de ese móvil).
    - 03 · «Entrenáis a la vez»: «Mismo ritmo, cada cual a su nivel. El muñeco os marca el ejercicio y la voz os lleva la cuenta.» Dentro, la serie en pareja con los dos muñecos en una sola pantalla negra que ocupa todo el alto.
    - En el móvil, carrusel con `scroll-snap` (un `C · Móvil` por vista) y tres luces debajo que dicen cuál se ve (la que se ve, en `--color-gente`).
