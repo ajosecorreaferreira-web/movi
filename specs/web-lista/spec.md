@@ -15,7 +15,7 @@ Una sola página que explica en 30 segundos qué es, transmite seguridad y consi
 
 ## Marca
 
-El nombre está pendiente de comprobar (marca y dominio de «Compás»). Todo el texto usa la constante `MARCA` (hoy «Movi»), para que el cambio sea una línea. La web se prueba en la URL de Vercel; **no se publica en un dominio propio hasta que José confirme el nombre**.
+La marca es «Movi» (José, 9 dic). Todo el texto usa la constante `MARCA`. El dominio es `movideporte.es` (`movideporte.com` redirige a él) y el contacto, `hola@movideporte.es`: los dos salen de `DOMINIO` y `CONTACTO` en `src/lib/marca.ts`, nunca a mano. Se usan en los enlaces absolutos, en el contacto del pie y de las páginas legales, y en la redirección del correo de confirmación de Brevo (`https://movideporte.es/gracias?…&confirmado=1`, también desde una preview).
 
 ---
 
@@ -88,10 +88,10 @@ Fotos en `design/web/fotos/`: versiones de 2400 px y de móvil de 900 px, con `s
 ## Legal (plantillas; José rellena sus datos y conviene que lo revise alguien de legal)
 
 - **Política de privacidad (RGPD):**
-  - Responsable: [nombre y contacto de José].
+  - Responsable: [nombre de José]; contacto, `hola@movideporte.es` (`CONTACTO`).
   - Finalidad: avisar del lanzamiento y saber por qué zona empezar.
   - Base legal: consentimiento.
-  - Encargado del tratamiento: Brevo (UE).
+  - Encargados del tratamiento: Brevo (UE), para la lista y los correos; Supabase, para las cuentas de la app, alojado en Zúrich (Suiza): no es UE, pero tiene decisión de adecuación de la Comisión Europea; y, más adelante, Didit (UE), para comprobar la identidad.
   - Conservación: hasta que te des de baja o, como mucho, 12 meses después del lanzamiento.
   - Derechos (acceso, rectificación, supresión…) y reclamación ante la AEPD.
 - **Aviso legal (LSSI):** los datos del titular.
@@ -127,11 +127,13 @@ Fotos en `design/web/fotos/`: versiones de 2400 px y de móvil de 900 px, con `s
 
 ## Fuera de alcance
 
-La app, las cuentas, los pagos, otros idiomas, el blog y el dominio propio (hasta decidir la marca).
+La app, las cuentas, los pagos, otros idiomas y el blog.
 
 ---
 
 ## Trazabilidad
+
+- José, 9 dic: marca Movi, dominio movideporte.es (y .com que redirige), contacto hola@movideporte.es; encargados Brevo, Supabase (Suiza, adecuación) y Didit (UE, más adelante).
 
 - **Diseño:** `design/web/referencia/web-lista.dc.html` y `design/web/fotos/`.
 - **Specs:** `specs/foundations/instrumento.md`, `docs/voice.md` y `specs/conexion/spec.md` (seguridad).

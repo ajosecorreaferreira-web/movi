@@ -28,3 +28,8 @@ storybook-static
 
 # Modelos de MediaPipe (se descargan aparte, no van al repo)
 *.task
+
+# Secretos: nunca en el repo (las variables viven en Vercel). Solo .env.example, sin valores.
+.env
+.env*
+!.env.example

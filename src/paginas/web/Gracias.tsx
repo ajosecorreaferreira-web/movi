@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Led, SelectorCuando, Tecla, type Cuando } from '@/ds'
 import { diasSemana } from '@/ds/cuando'
-import { MARCA } from '@/lib/marca'
+import { DOMINIO, MARCA } from '@/lib/marca'
 import { HORA_MAX, recordatorio } from '@/lib/alta'
 import { CabeceraWeb, PieWeb } from './comun'
 import { CLAVE_ALTA, CLAVE_ELECCION, CLAVE_PENDIENTE, guardar, leer, type Alta, type Eleccion } from './almacen'
@@ -64,7 +64,7 @@ export default function Gracias() {
     setEleccion(e)
   }
 
-  const enlace = `${location.origin}/${codigo ? `?ref=${codigo}` : ''}`
+  const enlace = `https://${DOMINIO}/${codigo ? `?ref=${codigo}` : ''}`
   const texto = `Me he guardado un sitio en ${MARCA} para entrenar con gente del barrio. ¿Te apuntas y vamos al mismo plan?`
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${texto} ${enlace}`)}`
   const preguntarDias = !eleccion && !!alta?.email

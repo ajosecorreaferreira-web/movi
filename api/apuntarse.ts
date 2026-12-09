@@ -11,6 +11,7 @@
  */
 import { createHash } from 'node:crypto'
 import { diasValidos, EMAIL, formatoValido, rangoValido } from '../src/lib/alta'
+import { DOMINIO } from '../src/lib/marca'
 
 type Cuerpo = {
   email?: string
@@ -61,7 +62,6 @@ export async function POST(peticion: Request): Promise<Response> {
   const clave = process.env.BREVO_API_KEY
   if (!clave) return json({ ok: true, demo: true, codigo })
 
-  const origen = new URL(peticion.url).origin
   const respuesta = await fetch('https://api.brevo.com/v3/contacts/doubleOptinConfirmation', {
     method: 'POST',
     headers: { 'api-key': clave, 'content-type': 'application/json', accept: 'application/json' },
@@ -70,7 +70,8 @@ export async function POST(peticion: Request): Promise<Response> {
       attributes: { CP: cp, FORMATO: formato, DIAS: dias, FRANJA: franja, REF: ref },
       includeListIds: [Number(process.env.BREVO_LISTA_ID)],
       templateId: Number(process.env.BREVO_PLANTILLA_ID),
-      redirectionUrl: `${origen}/gracias?codigo=${codigo}&confirmado=1`,
+      // El enlace del correo lleva siempre al dominio (D1 de app core), también desde una preview.
+      redirectionUrl: `https://${DOMINIO}/gracias?codigo=${codigo}&confirmado=1`,
     }),
   })
 
