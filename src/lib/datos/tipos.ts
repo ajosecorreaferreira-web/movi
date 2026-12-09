@@ -33,3 +33,41 @@ export type Revision = { decisionId: string; texto: string; estado: 'abierta' | 
 
 /** Una persona, como la ve el equipo: nombre de pila y estado. Nunca imágenes (12.1). */
 export type PersonaEquipo = { id: string; nombrePila: string; estado: EstadoCuenta }
+
+/* ─── Fase 1 real (app core 2.1 y 2.2, v0.8). En la base de datos, los mismos nombres en snake_case. ─── */
+
+/** Conexión: el nivel con su nombre (R12 de Instrumento). */
+export type Nivel = 'activo' | 'en_marcha' | 'en_forma' | 'potencia' | 'elite'
+export type FormatoPlan = 'pareja' | 'grupo_pequeno' | 'clase_local' | 'instalacion_municipal'
+
+/** El `Registro` de conexión guardado en la base de datos. `nombrePila` puede faltar con el enlace mágico (D7). */
+export type Perfil = {
+  id: string
+  nombrePila: string | null
+  creada: string
+  nivel: Nivel
+  zona: { barrio: string; celda: string } // A2
+  mayorDeEdad: true
+  estado: EstadoCuenta
+  visible: boolean
+  preferencias: { avisos: { push: boolean; correo: boolean }; puntosYLogros: boolean; posparto?: boolean }
+}
+
+export type Plan = {
+  id: string
+  formato: FormatoPlan
+  creadoPor: string
+  organiza?: string
+  puntoId?: string
+  localId?: string
+  inicio: string
+  minutos: number
+  entrenoId: string
+  plazas: number
+  nivel: Nivel
+  soloIdentidadComprobada: boolean // solo en pareja (R1 de conexión)
+  estado: 'abierto' | 'lleno' | 'pospuesta_identidad' | 'cancelado' | 'hecho' // R27 de conexión
+  repiteDe?: string
+}
+
+export type Inscripcion = { planId: string; perfilId: string; estado: 'dentro' | 'salio' | 'ha_venido' | 'no_vino'; variante?: string }

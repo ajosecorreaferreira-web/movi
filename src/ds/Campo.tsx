@@ -11,7 +11,7 @@ export function Campo({ etiqueta, error, ...resto }: InputHTMLAttributes<HTMLInp
       </label>
       <input id={id} aria-invalid={!!error} aria-describedby={error ? `${id}-e` : undefined} {...resto} />
       {error && (
-        <div id={`${id}-e`} className="campo-error">
+        <div id={`${id}-e`} className="campo-error" role="alert">
           <AlertCircle size={16} strokeWidth={1.5} aria-hidden />
           {error}
         </div>
