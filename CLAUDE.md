@@ -25,12 +25,12 @@ La marca es «Movi» (José, 9 dic) y vive en una sola constante: `MARCA` en `sr
 | Pieza | Spec |
 |---|---|
 | Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.22) |
-| Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.17) |
+| Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.18) |
 | Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.11) |
 | Web de la lista de espera | `specs/web-lista/spec.md` (v0.2, borrador) |
-| Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.5) |
+| Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.6) |
 | Producto | `specs/foundations/producto.md` (v0.3) |
-| App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.8) |
+| App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.9) |
 
 Diseño en Paper: «DS · Instrumento» y «Piloto 1» a «Piloto 4». Las páginas «Movi» y «Descartados» no se tocan nunca.
 

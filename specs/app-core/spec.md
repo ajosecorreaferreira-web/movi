@@ -1,7 +1,12 @@
 # app-core/spec.md — De la demo a la app con gente de verdad
 
-**Versión:** 0.8
+**Versión:** 0.9
 **Fecha:** 2026-12-09
+**Cambios 0.9 (decisiones de José sobre D7 a D10, 9 dic, tarde): rama `feat/app-core-d7-d10`, sección 2.3.**
+- D7 y D8 resueltas: después de entrar, «¿Cómo te llamamos?» con el nombre de pila y la tecla «TENGO 18 AÑOS O MÁS · SEGUIR». Es parte del paso de cuenta, no un paso nuevo (R16 de conexión). Al pulsar se crea el perfil real. El nombre se cambia en Yo › Tu ficha.
+- D9 resuelta: cualquiera con sesión puede avisar, pero la pausa preventiva automática de un aviso urgente solo se aplica si quien avisa comparte o ha compartido plan o chat con esa persona; si no, el aviso entra como alta y sin pausa. Como mucho 5 avisos al día por persona. Los avisos falsos repetidos cuentan como N1.
+- D10 resuelta: `perfiles_visibles` solo devuelve a quien sale en los planes que ves, a quien comparte o ha compartido plan o chat contigo y a tu gente (sí mutuo). Nunca un listado de todas las cuentas.
+- El nivel puede estar vacío entre la cuenta y el nivel: sin nivel no se queda (R16 de conexión).
 **Cambios 0.8 (José, 9 dic): empieza la fase 1 real.**
 - D1 resuelta: el dominio es `movideporte.es` (`DOMINIO` en `src/lib/marca.ts`).
 - Supabase está en Zúrich (eu-central-2). Suiza no es UE, pero tiene decisión de adecuación de la Comisión Europea.
@@ -117,7 +122,7 @@ Por debajo de todo: 2 · Arquitectura, 3 · Cuentas e identidad y 13 · Métrica
 
 | Categoría | Prioridad | Qué pasa nada más llegar | Plazo de revisión |
 |---|---|---|---|
-| Violencia o amenazas · Conducta sexual | Urgente | La cuenta denunciada queda **en pausa preventiva**: no ve planes ni chats ni puede apuntarse, hasta la revisión. Aviso inmediato al móvil del equipo. | 4 h de 8:00 a 22:00; si llega de noche, a primera hora |
+| Violencia o amenazas · Conducta sexual | Urgente | La cuenta denunciada queda **en pausa preventiva**: no ve planes ni chats ni puede apuntarse, hasta la revisión. Aviso inmediato al móvil del equipo. Solo si quien avisa comparte o ha compartido plan o chat con esa persona (D9, v0.9). Si no, el aviso entra como **alta** y sin ninguna pausa. | 4 h de 8:00 a 22:00; si llega de noche, a primera hora |
 | No es quien dice ser · Dinero o datos | Alta | Pausa preventiva solo de los planes en pareja. | 24 h |
 | Incomodidad · Insistencia · Otra cosa | Normal | Nada automático. | 72 h |
 
@@ -137,20 +142,22 @@ Es el sistema interno de reclamaciones de la DSA (artículo 20), y la salida a u
 
 ### 1.4 Prevención
 
-- **Solo personas adultas (18 o más).** En la cuenta: «Tengo 18 años o más», una tecla obligatoria. Si alguien avisa de que una persona es menor, la cuenta queda en pausa hasta comprobarlo. Movi junta a desconocidos para quedar: con menores no se hace. Por eso sale la franja `13_17` del motor y la R10 de producto queda solo para mayores; un uso con adolescentes, si llega, sería otro producto, con tutela y fuera de esta spec.
+- **Solo personas adultas (18 o más).** En la cuenta, en «¿Cómo te llamamos?»: «TENGO 18 AÑOS O MÁS · SEGUIR», una tecla obligatoria (2.3). Si alguien avisa de que una persona es menor, la cuenta queda en pausa hasta comprobarlo. Movi junta a desconocidos para quedar: con menores no se hace. Por eso sale la franja `13_17` del motor y la R10 de producto queda solo para mayores; un uso con adolescentes, si llega, sería otro producto, con tutela y fuera de esta spec.
 - **Filtro de mensajes antes de conoceros:** un mensaje con un teléfono, un correo o un enlace de pago no sale (R6 de conexión). Lo mismo con palabras de una lista de conducta sexual explícita: ese mensaje no sale y aparece «Este mensaje no sale. Movi es para entrenar.». Los aciertos repetidos abren un aviso automático de prioridad normal.
 - **Límites:** como mucho 5 planes en pareja propuestos por semana, y 20 mensajes al día a personas con las que nunca has quedado. Frena a quien va a por todo el mundo.
 - **Plantones:** con 2, solo planes de grupo durante 30 días (R36 de conexión).
+- **Límite de avisos (D9, v0.9):** como mucho 5 avisos al día por persona (día de Madrid). El sexto no entra.
+- **Avisos falsos (D9, v0.9):** el equipo puede cerrar un aviso como falso. Con dos avisos falsos de la misma persona, se abre un aviso automático sobre ella, de categoría `avisos_falsos` y prioridad normal, que el equipo decide con la norma N1. El equipo no ve qué avisos fueron (S4).
 - **Avisos repetidos:** si alguien recibe dos avisos de personas distintas, aunque sean de prioridad normal, el equipo lo revisa aunque no se hayan cumplido los plazos.
 
 ### 1.5 Criterios de aceptación de seguridad
 
 - [ ] **S1 —** En cualquier pantalla con otra persona, el menú «···» está siempre visible, a un toque (R7 de conexión), y «Bloquear» y «Algo no fue bien» son sus dos primeras opciones.
 - [ ] **S2 —** «LLAMAR AL 112» está en la primera pantalla de «Algo no fue bien» y funciona sin red de datos.
-- [ ] **S3 —** Un aviso urgente pausa la cuenta denunciada en menos de 1 minuto y avisa al móvil del equipo.
+- [ ] **S3 —** Un aviso urgente de alguien que se conoce con la persona (2.3) pausa la cuenta denunciada en menos de 1 minuto y avisa al móvil del equipo.
 - [ ] **S4 —** Ninguna pantalla ni aviso deja deducir a nadie que le han bloqueado, ni quién le ha denunciado. Quien queda en pausa sabe que hay un aviso, porque la DSA pide explicar cada medida, pero nunca de quién (v0.5).
 - [ ] **S5 —** Cada decisión del equipo queda registrada y la persona afectada recibe el motivo y cómo pedir revisión.
-- [ ] **S6 —** El piloto no abre hasta que S1 a S5 pasan con un ensayo de punta a punta (José avisa desde una cuenta y lo revisa desde el panel).
+- [ ] **S6 —** El piloto no abre hasta que S1 a S5 pasan con un ensayo de punta a punta (José avisa desde una cuenta y lo revisa desde el panel): una vez desde una cuenta que comparte plan con la denunciada, que la pausa, y otra desde una que no, que entra como alta sin pausa (2.3).
 
 **Construido en demo (7 dic, rama `feat/seguridad-demo`, v0.6).**
 - La capa `src/lib/datos` (A4) funciona en modo demo y se guarda en el navegador. Así, un aviso enviado en el piloto llega a `/equipo` en otra pestaña: es el ensayo de S6 en demo.
@@ -188,7 +195,7 @@ Son las normas que cita el equipo al decidir (1.3) y las que lee quien queda en 
 
 | Norma | Qué pide | Categoría |
 |---|---|---|
-| N1 · Respeto | Sin insultos, acoso ni discriminación. | `incomodidad` |
+| N1 · Respeto | Sin insultos, acoso ni discriminación. Tampoco avisos falsos repetidos (D9). | `incomodidad`, `avisos_falsos` |
 | N2 · Nada sexual | Ni comentarios, ni propuestas, ni imágenes. | `sexual` |
 | N3 · Un no es un no | No insistir ni contactar fuera de Movi sin acuerdo. | `insistencia` |
 | N4 · Sin dinero ni datos | No pedir dinero, vender nada ni pedir datos personales. | `dinero_datos` |
@@ -237,7 +244,7 @@ type NormaId = 'N1' | 'N2' | 'N3' | 'N4' | 'N5' | 'N6' | 'N7' | 'N8'
 | `Nivel` | conexión: `'activo' \| 'en_marcha' \| 'en_forma' \| 'potencia' \| 'elite'` | Se define una sola vez con nombre (`type Nivel`). El motor guarda su 1–5 como equivalencia; las etiquetas visibles salen de ahí. |
 | `Registro` | conexión | `zona: { barrio: string; celda: string }`, nunca `{ lat, lng }` (A2). `avisos: { push: boolean; correo: boolean }` (los dos a la vez se pueden). |
 | `FormatoPlan` | conexión (`PrimeraVez.formato`): `'pareja' \| 'grupo_pequeno' \| 'clase_local' \| 'instalacion_municipal'` | Se saca a un tipo con nombre. El `Modo` del código (`'pareja' \| 'grupo'`) se deriva: todo lo que no es pareja es grupo. |
-| `Aviso` | conexión | Las categorías pasan a las de 1.2: `'incomodidad' \| 'insistencia' \| 'sexual' \| 'dinero_datos' \| 'identidad' \| 'violencia' \| 'otra' \| 'filtro_automatico'`, más `prioridad`, `estado` y `planId`. El plantón no es un aviso: sigue en `Encuentro.plantonRegistrado` (R28 de conexión). |
+| `Aviso` | conexión | Las categorías pasan a las de 1.2: `'incomodidad' \| 'insistencia' \| 'sexual' \| 'dinero_datos' \| 'identidad' \| 'violencia' \| 'otra' \| 'filtro_automatico' \| 'avisos_falsos'`, más `prioridad`, `estado` y `planId`. El plantón no es un aviso: sigue en `Encuentro.plantonRegistrado` (R28 de conexión). |
 | `Notificacion` y su `motivo` | producto | Se añaden a `motivo` los de la tabla de 10: `apuntado_a_tu_plan`, `te_proponen`, `respuesta_propuesta`, `dia_antes`, `quedada_en_curso`, `plan_cancelado`, `si_mutuo`, `sellos_nuevos`, `te_guardo_tu_parte`, `decision_aviso`. Más `canal` y `enviada`. |
 | `Sesion` | código (`src/piloto/lecturas.ts`: `aLaVez`, `aireLibre`, `semana`, `ritmo`, `perfil`) | Se usan esos nombres. Se añaden `planId`, `perfilId` y `porMiCuenta`. |
 | Después del parto | hoy con cuatro nombres | Un solo nombre: **`posparto`**. Preferencia `posparto: boolean` en el perfil; en el motor, `semanasPosparto` y `altaMedicaPosparto` (sin la t: es la grafía de la RAE). `lecturas.json` y `estado.ts` ya usan `posparto`. |
@@ -248,8 +255,9 @@ type NormaId = 'N1' | 'N2' | 'N3' | 'N4' | 'N5' | 'N6' | 'N7' | 'N8'
 
 ```ts
 type Perfil = {
-  id: string; nombrePila: string | null; creada: string      // null: enlace mágico sin nombre (D7)
-  nivel: Nivel; zona: { barrio: string; celda: string }       // A2
+  id: string; nombrePila: NombrePila; creada: string           // D7, 2.3
+  nivel: Nivel | null                                            // null entre la cuenta y el nivel (2.3)
+  zona: { barrio: string; celda: string }                        // A2
   mayorDeEdad: true
   estado: 'activa' | 'pausa_preventiva' | 'pausa_pareja' | 'suspendida' | 'baja'
   visible: boolean                                              // «Pausar mi perfil»
@@ -271,7 +279,8 @@ type Inscripcion = { planId: string; perfilId: string; estado: 'dentro' | 'salio
 
 type Bloqueo = { de: string; a: string; fecha: string }
 type Decision = { id: string; avisoId: string; medida: 'ninguna' | 'aviso' | 'pausa_pareja_7' | 'pausa_pareja_30' | 'suspension' | 'baja'; norma: NormaId | null; // null solo con «sin medidas» (1.6)
-  motivo: string; equipoId: string; fecha: string }
+  motivo: string; equipoId: string; fecha: string
+  avisoFalso: boolean }                                          // solo con «ninguna» (D9, 2.3)
 // La cola del equipo añade al `Aviso` de conexión: id, sobre (id de perfil) y llego (ISO). Nunca quién avisó (S4).
 type Revision = { decisionId: string; texto: string; estado: 'abierta' | 'mantenida' | 'cambiada' }
 type AvisoPrueba = { avisoId: string; chatId: string; copiado: string }   // tabla avisos_pruebas (1.3)
@@ -325,7 +334,7 @@ type Evento = { nombre: string; perfilId?: string; fecha: string; datos?: Record
 **Lo que hace la base de datos sola:**
 - **Al llegar un aviso:**
   - pone la prioridad de su categoría (1.3), `llego` y `estado: 'abierto'`;
-  - aplica la medida automática: pausa preventiva si es urgente y pausa de pareja si es alta. Nunca rebaja una suspensión ni una baja.
+  - aplica la medida automática: pausa preventiva si es urgente y quien avisa se conoce con la persona (si no, alta y sin medida, 2.3) y pausa de pareja si es alta por su categoría. Nunca rebaja una suspensión ni una baja.
 - **Al apuntarse:** se bloquea el plan mientras se cuentan las plazas; con la última, el plan pasa a `lleno`. Al salir, vuelve a `abierto`.
 - **Al decidir el equipo:**
   - solo sobre un aviso que no esté cerrado;
@@ -335,7 +344,7 @@ type Evento = { nombre: string; perfilId?: string; fecha: string; datos?: Record
 - **Ninguna función ni vista devuelve `avisos.de`** a nadie más que a quien avisó (S4).
 
 **Cuentas con enlace mágico** (3, con Supabase Auth):
-- En «Registro 1 de 2 · Cuenta», con el modo `real`, «Enviarme un enlace» llama a `signInWithOtp`. La vuelta es `/piloto/1/nivel`, en el mismo origen: dominio, preview o localhost, como las URL de vuelta de Supabase.
+- En «Registro 1 de 2 · Cuenta», con el modo `real`, «Enviarme un enlace» llama a `signInWithOtp`. La vuelta es `/piloto/1/como-te-llamamos` (v0.9, 2.3), en el mismo origen: dominio, preview o localhost, como las URL de vuelta de Supabase.
 - Después, bajo la tecla, en vez de la línea de avisos: «Te hemos mandado un enlace a tu correo. Ábrelo en este móvil.» (texto pendiente de pintar en Paper).
 - Con un correo mal escrito: «Revisa el correo.»
 - Si falla el envío: «No hemos podido mandarlo. Prueba otra vez en un rato.»
@@ -348,26 +357,91 @@ type Evento = { nombre: string; perfilId?: string; fecha: string; datos?: Record
 - **F4 —** Sin sesión no se ejecuta ninguna función de la base de datos. Con sesión, solo las que usan las políticas, más `salir_del_plan()` e `ids_avisos_sobre_mi()`.
 
 **Queda abierto en la fase 1 (para sus bloques o para José):**
-- **Perfil real:** `crearPerfil` existe, pero ninguna pantalla lo llama hasta que haya «Tengo 18 años o más» (D8). El nombre de pila espera a D7.
+- **Perfil real:** resuelto en 2.3 (D7 y D8).
 - **Tipos y capa `real` de las demás tablas:** `Identidad`, `Local`, `AvisoPrueba`, `Suscripcion`, `Evento`, `Notificacion` y `Sesion` entran con el bloque que las usa (Didit, sitios, avisos, entreno). Las tablas y su RLS ya están.
 - **Las dos capas no comparten firma.** La demo es síncrona y la `real` asíncrona. La interfaz común se hace cuando la primera pantalla pase a `real`.
 - **Volver a un plan** del que saliste no se puede todavía, y `ha_venido` y `no_vino` (R28 de conexión) los escribirá quien organiza en su bloque (6).
 - **Pausas con fecha:** `pausa_pareja_7` y `pausa_pareja_30` aún no guardan «hasta» (11.7), ni la revisión quién la resolvió y cuándo.
 - **Borrar la cuenta (AC8):** `avisos.sobre` y `decisiones.equipo_id` no se borran en cascada. Cómo se anonimiza lo ligado a avisos se decide con el borrado.
-- **D9 — Avisos sin conocerse.** Hoy cualquiera con sesión puede avisar de cualquier cuenta, y un aviso urgente la pausa al momento (S3). ¿Se exige haber compartido plan o chat, y un límite de avisos al día? Decisión de José.
-- **D10 — `perfiles_visibles`.** Hoy lista a todas las cuentas visibles (nombre, nivel, barrio y sello) a cualquiera con sesión. ¿Se limita a quien comparte plan o aparece en un plan que ves? Decisión de José, antes de que una pantalla la use.
+- **D9 y D10:** resueltas en 2.3.
 
 **Pruebas:**
 - **AC2:** `tests/rls/`. Cada test carga las migraciones en un Postgres en memoria (PGlite), con el esquema mínimo de Supabase (`auth.uid()` y los roles `anon`, `authenticated` y `service_role`). Para cada tabla con datos de personas, una persona no lee lo de otra.
 - **AC2, además:** que el equipo no lee `avisos.de`, que sin sesión no se ejecuta ninguna función, que una revisión no rebaja una suspensión, que no se vuelve a entrar en un plan con `update`, que el plan se llena y que una quedada cancelada no se reabre.
 - **AC3:** `tests/claves-dist.test.ts` compila con claves de servidor falsas en el entorno y comprueba que no llegan; `npm run audit:claves`, después de `build`, busca lo mismo en el `dist/` real: los valores de las variables de servidor (si están en el entorno), las claves secretas de Supabase (`sb_secret_`), cualquier JWT con `"role":"service_role"` y los nombres `SUPABASE_SECRET_KEY` y `BREVO_API_KEY`.
 
+### 2.3 Después de entrar, avisos y lo que se ve (v0.9, rama `feat/app-core-d7-d10`)
+
+**Principio.** Una cuenta real tiene nombre y es de una persona adulta desde el primer toque, un aviso solo pausa a alguien si viene de quien lo conoce, y nadie puede listar a todo el mundo.
+
+**Lo que se elimina:**
+- El perfil sin nombre (`nombre_pila` vacío) y los nombres de hasta 40 caracteres.
+- La pausa preventiva automática con un aviso de alguien sin relación con la persona.
+- `perfiles_visibles` como listado de todas las cuentas visibles.
+
+**«¿Cómo te llamamos?» (D7 y D8).** Sale después de entrar, con Google, con Apple o con el enlace mágico. Ruta `/piloto/1/como-te-llamamos`. Es parte de «1 de 2 · Cuenta», no un paso nuevo (R16 de conexión). Pantalla:
+- Etiqueta «1 DE 2 · CUENTA» y los pasos del registro en la cabecera, como en la cuenta.
+- Título «¿Cómo te llamamos?».
+- Texto: «Solo tu nombre, sin apellidos. Es lo que ven las personas con las que quedas.»
+- Campo «Nombre de pila», hasta 20 caracteres (`maxLength`), `autocomplete="given-name"`. Con Google, relleno con el nombre que da Google (`given_name`), recortado a 20. Con Apple y con el enlace mágico, vacío.
+- Tecla principal (tinta, R3 de Instrumento): «TENGO 18 AÑOS O MÁS · SEGUIR», sin flecha, como en Paper: a 390 px cabe en una línea; a 360, en dos, dentro de los 58 de alto (R11 de Instrumento).
+- Debajo, en texto tenue (Archivo 400 a 14,5 px, `--color-tinta-3`): «Movi es solo para personas adultas.»
+- Sin nombre, al pulsar: «Escribe tu nombre.» en el campo. Con números, símbolos o emoji: «Solo letras, sin números ni símbolos.»
+- El cliente quita los espacios de los lados antes de guardar. El nombre que da Google se corta a 20 caracteres en el cliente; la base de datos rechaza lo que no cumpla `NombrePila`.
+- «Sin apellidos» es una guía en el texto: no se comprueba.
+
+Al pulsar, en modo `real` (la pantalla también es la vuelta del enlace mágico), se crea el perfil (`mayor_de_edad = true`, `nivel` vacío) y se pasa al nivel. Si ya hay perfil, la pantalla no sale: se pasa al nivel. Si la base de datos no lo guarda: «No hemos podido guardarlo. Prueba otra vez en un rato.» En «Registro 2 de 2», con sesión real, el nivel elegido se guarda en el perfil. En `demo`, el nombre se guarda en el estado del piloto. Es una excepción a R25 de conexión, solo para el nombre (conexión v0.18).
+
+El nombre se cambia en **Yo › Tu ficha**, arriba, con el mismo campo y las mismas reglas («NOMBRE DE PILA»). Sin tecla (R3 de Instrumento): se guarda al salir del campo si es válido; si no, sale el error y se queda el nombre anterior.
+
+```ts
+type NombrePila = string   // sin espacios a los lados, 1 a 20 caracteres, solo letras y, entre ellas, espacio, guion o apóstrofo:
+                           // /^[A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+([ '’-][A-Za-zÀ-ÖØ-öø-ÿĀ-ž]+)*$/
+```
+
+**Lo que es «conocerse» (D9 y D10).** Dos cuentas se conocen si comparten o han compartido un plan: las dos tienen inscripción en el mismo plan (en cualquier estado), o una lo creó u organiza y la otra tiene inscripción. La función `nos_conocemos(otra)` es el único sitio donde se mira. Basta una inscripción en cualquier estado: apuntarse a un grupo abierto ya cuenta (ver D11). Hoy no hay tablas de chat ni de sí mutuo. Cuando entren (fase 2 el chat, fase 3 el sí mutuo), la misma migración que las crea las suma a `nos_conocemos` y a `perfiles_visibles`.
+
+**Avisos (D9):**
+- Cualquier cuenta con sesión y perfil puede avisar, también en pausa, sobre cualquier perfil que exista (`sobre`). No hace falta que lo vea.
+- **Pausa solo con relación:** un aviso urgente aplica la pausa preventiva solo si `nos_conocemos(sobre)` es cierto para quien avisa. Si no, la base de datos lo guarda con prioridad `alta` y sin ninguna medida automática: ni pausa preventiva ni pausa de pareja. En la cola del equipo se reconoce por su categoría urgente con prioridad alta. Su plazo y la confirmación a quien avisa son los de alta: 24 h y «Lo revisamos en menos de 24 horas.».
+- Los avisos de prioridad alta por su categoría (identidad, dinero o datos) siguen igual que en 1.3, también sin conocerse: D9 solo habla de la pausa del urgente (ver D11).
+- **Límite:** como mucho 5 avisos al día (día de Madrid) por persona. El sexto lo rechaza la base de datos con el código `P0001` y el mensaje «limite_avisos». El texto de la pantalla entra cuando «Algo no fue bien» pase a `real`.
+- **Avisos falsos:** la decisión del equipo lleva `aviso_falso` (solo con la medida `ninguna`). Con el segundo aviso falso de la misma persona que avisó (`de`), sin ventana de tiempo, y si no hay ya uno abierto, la base de datos abre un aviso sobre ella: categoría `avisos_falsos`, prioridad normal, sin `de`, con el texto «Avisos falsos repetidos (N1).» El equipo lo decide con N1. Desde el cliente nadie crea un aviso `avisos_falsos`.
+
+**Lo que se ve de otra persona (D10).** `perfiles_visibles` devuelve tu perfil y, de las demás cuentas visibles (`visible`, cuenta activa o en pausa de pareja, sin bloqueo en ningún sentido), solo:
+- quien sale en un plan que puedes ver (lo creó, lo organiza o está dentro);
+- quien se conoce contigo (`nos_conocemos`);
+- tu gente (sí mutuo), cuando exista la tabla.
+
+Con sesión, el nombre de pila. Sin sesión, `perfiles_visibles` no se lee (F1). Nunca hay un listado de todas las cuentas.
+
+**Qué NO entra en esta rama:** las iniciales sin sesión de R15 de conexión. Hoy sin sesión no se ven planes (2.2, F1), así que no hay a quién poner iniciales; entra con el bloque de Cerca real, que decide qué ve `anon` (D12). En el piloto, las iniciales sin cuenta siguen en `demo`.
+
+**Otros cambios de la base de datos** (migración nueva, F3):
+- `perfiles.nombre_pila` es obligatorio: recortado, 1 a 20 caracteres, sin números ni «@».
+- `perfiles.nivel` puede estar vacío. Sin nivel, `puedo_quedar()` es falso: no se crea un plan ni se apunta (R16 de conexión).
+- `plan_visible(plan)` reúne la regla de `planes_leer` para que la política y la vista digan lo mismo.
+
+**Reglas de 2.3:**
+- **F5 —** Sin nombre de pila o sin `mayor_de_edad` no hay perfil.
+- **F6 —** Un aviso de categoría urgente de alguien que no se conoce con la persona nunca cambia su estado.
+- **F7 —** Con sesión no se puede listar ninguna cuenta que no salga en tus planes ni se conozca contigo.
+- **F8 —** Como mucho 5 avisos al día por persona.
+
+**Pruebas (AC2, tests de RLS y de función en `tests/rls/`):**
+- un perfil sin nombre, con más de 20 caracteres, con espacios a los lados, con números o con emoji no entra; uno con tilde, guion o dos nombres sí; sin nivel no se crea un plan ni se apunta;
+- un aviso urgente de alguien que se conoce pausa; de alguien que no, queda en alta y el estado no cambia; uno alta por su categoría de alguien que no se conoce pausa de pareja, como en 1.3;
+- el sexto aviso del día no entra;
+- dos avisos falsos de la misma persona abren un aviso `avisos_falsos` sobre ella, sin `de`; un tercero no abre otro mientras ese siga abierto; desde el cliente no se crea uno;
+- `perfiles_visibles` devuelve a quien sale en tus planes y a quien te conoce, no a una cuenta sin relación, ni a nadie sin sesión.
+- En el piloto: «¿Cómo te llamamos?» no deja seguir sin nombre ni con números, y el nombre llega a Yo › Tu ficha. «TENGO 18 AÑOS O MÁS · SEGUIR» cabe en la tecla de 58 a 360 y a 390 px (en una línea a 390).
+
 ---
 
 ## 3 · Cuentas e identidad
 
 - **Entrar:** Google, Apple o correo con enlace mágico (R4 de conexión). Con Supabase Auth. Sin teléfono nunca.
-- **La primera vez que se entra:** «Tengo 18 años o más» (1.4) y el nivel. Nada más (R16 de conexión).
+- **La primera vez que se entra:** «¿Cómo te llamamos?» con el nombre de pila y la tecla «TENGO 18 AÑOS O MÁS · SEGUIR» (1.4, 2.3), dentro del paso de cuenta, y el nivel. Nada más (R16 de conexión).
 - **Comprobar la identidad, real:**
   1. «EMPEZAR» llama a `api/identidad/sesion`, que crea la sesión en Didit con la clave del servidor y devuelve su enlace.
   2. La persona hace los pasos en el flujo de Didit (frente, reverso, cara).
@@ -450,7 +524,7 @@ El flujo 2 cubre la pareja. En grupo cambia esto:
 
 **Yo:**
 - **Así te ven:** lo que otra persona ve de ti, en dos partes. Arriba, lo que ya se ve en los planes: nombre de pila y nivel (R15 y R16 de conexión). Debajo, el perfil público de C8 de conexión: el sello de identidad comprobada, sesiones, personas que repiten y sellos. Nada más.
-- **Tu saludo**, **tu ficha** y **tu nivel**, editables.
+- **Tu saludo**, **tu ficha** y **tu nivel**, editables. El nombre de pila, arriba en Tu ficha (2.3).
 - **Identidad:** el estado y «Borrar el sello».
 - **Ajustes:** sonido y vibración (guardado en este móvil); avisos (al móvil, por correo, o los dos); con quién quedar en pareja (R2 de conexión); «Después del parto» (`posparto`: activa su lectura en «Lo que te llevas», R37 de conexión); puntos y logros (R9 de producto).
 - **Bloqueos:** en la cabecera de Yo, junto a «AJUSTES» (v0.5): la lista y «DESBLOQUEAR».
@@ -599,9 +673,11 @@ Todo lo de las fases 1 a 3 entra antes del piloto. Si no da tiempo, el piloto se
 4. **D4 — Mapa fuera de Las Rozas.** En el piloto, mapa dibujado de Las Rozas sin proveedor (sección 5). Solo si Movi crece a otras zonas hay que elegir proveedor de teselas para MapLibre.
 5. **D5 — Firma en línea** para el acuerdo de los locales. Fase 2 del panel.
 6. **D6 — Fecha del piloto.** La spec del piloto dice 7 de enero. Con las fases 1 a 3 por construir, revisar si llega o se mueve a febrero.
-7. **D7 — El nombre de pila con enlace mágico.** Google da el nombre; el enlace mágico, no. R16 de conexión no deja añadir una pregunta. Mientras José decide, `nombre_pila` puede quedar vacío. Ningún perfil real sale aún en una pantalla (2.2).
-8. **D8 — «Tengo 18 años o más».** Está en 1.4 y en 3, pero ni en Paper ni en el piloto. Sin esa tecla no se crea el perfil real (`mayor_de_edad` es obligatorio).
-9. **D9 — Avisos sin conocerse** y **D10 — `perfiles_visibles`:** ver «Queda abierto en la fase 1» (2.2).
+7. **D7 y D8 — Nombre de pila y 18 años. Resueltas (José, 9 dic):** «¿Cómo te llamamos?» dentro del paso de cuenta (2.3).
+8. **D9 — Avisos sin conocerse. Resuelta (José, 9 dic):** pausa solo con relación, 5 al día y los falsos repetidos cuentan como N1 (2.3).
+9. **D10 — `perfiles_visibles`. Resuelta (José, 9 dic):** solo quien sale en tus planes, quien te conoce y tu gente (2.3).
+10. **D11 — Conocerse para pausar.** Con D9 tal cual, apuntarse a un grupo abierto (que no pide nada) ya cuenta como conocerse, y quien quiera pausar a alguien puede apuntarse a su plan y avisar; los 5 al día lo frenan pero no lo cierran. Además, un aviso alta por su categoría (identidad, dinero) de alguien sin relación sigue pausando los planes en pareja. ¿Se exige haber quedado (`ha_venido`) y se extiende la condición a los avisos alta? Hasta que José decida, se construye D9 al pie de la letra.
+11. **D12 — Qué ve `anon`.** R15 de conexión pide iniciales sin sesión, pero sin sesión no se ven planes (F1). Se decide con el bloque de Cerca real.
 
 ---
 
@@ -631,8 +707,9 @@ Todo lo de las fases 1 a 3 entra antes del piloto. Si no da tiempo, el piloto se
 
 ## Trazabilidad
 
+- **José, 9 dic, tarde:** D7 a D10 resueltas; rama `feat/app-core-d7-d10` (2.3). Paper: «AppM · Registro · Cuenta · ¿Cómo te llamamos?» en Piloto 1 y el campo del nombre en «06c · Yo › Tu ficha» (Piloto 4), pintados el 9 dic. Pide a conexión (v0.18) la excepción a R25 para el nombre de pila y la categoría `avisos_falsos`, y al piloto (v0.6) «¿Cómo te llamamos?» y el nombre en Tu ficha.
 - **José, 9 dic:** dominio, Brevo, Supabase (Zúrich) y variables en Vercel; la fase 1 real empieza en la rama `feat/app-core-fase1` (2.2).
-- **Specs relacionadas (7 dic):** `specs/conexion/spec.md` v0.17, `specs/foundations/producto.md` v0.3, `specs/foundations/instrumento.md` v0.22, `specs/workout-engine.md` v1.11, `specs/prototipo-piloto/spec.md` v0.5.
+- **Specs relacionadas (9 dic):** `specs/conexion/spec.md` v0.18, `specs/foundations/producto.md` v0.3, `specs/foundations/instrumento.md` v0.23, `specs/workout-engine.md` v1.11, `specs/prototipo-piloto/spec.md` v0.6.
 - **Cambios que pide en otras specs:**
   - Conexión (hechos en v0.15): `paseo` en `FichaCompanero.despues`; excepción a R25 para el texto de «Algo no fue bien».
   - Producto (hecho en v0.2): R3, los avisos de una quedada en curso no cuentan para el límite diario.
