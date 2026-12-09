@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useDemo } from './demoEstado'
+import { datosReales, errorNombre, limpiarNombre, MAX_NOMBRE, modoDatos, TEXTO_ERROR_NOMBRE, type ErrorNombre } from '@/lib/datos'
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronRight, Lock, LockOpen } from 'lucide-react'
 import { AnilloSemana, Canales, Interruptor, Led, Pantalla, Pase, Sello, SelloElegible, SELLOS, suena, TarjetaPlan, Tecla, useSonido, type NombreSello } from '@/ds'
@@ -6,6 +8,7 @@ import { lecturaSemanal } from './lecturas'
 import { usePiloto, type PreguntaFicha } from './estado'
 import { PLANES } from './datos'
 import { Cabecera, Movil, Texto, Titulo } from './ui'
+import { Campo } from '@/ds'
 
 const funcional = PLANES.find((p) => p.id === 'funcional')!
 
@@ -267,7 +270,8 @@ export function Ficha() {
   return (
     <Movil cabecera={<Cabecera atras="/piloto/4/sellos" titulo="YO · TU FICHA" menu={false} />}>
       <Titulo>Tu ficha</Titulo>
-      <Texto tenue>Sirve para proponerte gente que lo vive igual. Todo es opcional y se cambia aquí. Otras personas ven tu tipo de compañero y lo que haces después.</Texto>
+      <NombreEnFicha />
+      <Texto tenue>Sirve para proponerte gente que lo vive igual. Las preguntas son opcionales y se cambian aquí. Otras personas ven tu tipo de compañero y lo que haces después.</Texto>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18, paddingTop: 6, paddingBottom: 20 }}>
         {PREGUNTAS_FICHA.map((p) => (
           <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -294,6 +298,41 @@ export function Ficha() {
         ))}
       </div>
     </Movil>
+  )
+}
+
+/**
+ * El nombre de pila en Yo › Tu ficha (app core 2.3). Sin tecla (R3 de Instrumento): se guarda al salir del campo si
+ * es válido; si no, sale el error y se queda el nombre anterior.
+ */
+function NombreEnFicha() {
+  const guardado = usePiloto((s) => s.nombrePila)
+  const [nombre, setNombre] = useState(guardado)
+  const [error, setError] = useState<ErrorNombre | null>(null)
+  const demo = useDemo((s) => s.activo)
+  const real = modoDatos() === 'real' && !demo
+  const guardar = () => {
+    const fallo = errorNombre(nombre)
+    setError(fallo)
+    if (fallo) return
+    const limpio = limpiarNombre(nombre)
+    setNombre(limpio)
+    if (limpio === guardado) return
+    usePiloto.getState().set({ nombrePila: limpio })
+    // Si no se guarda, vuelve el nombre anterior, en el campo y en la tienda.
+    if (real) void datosReales.cambiarNombre(limpio).catch(() => { usePiloto.getState().set({ nombrePila: guardado }); setNombre(guardado) })
+  }
+  return (
+    <Campo
+      etiqueta="Nombre de pila"
+      autoComplete="given-name"
+      maxLength={MAX_NOMBRE}
+      value={nombre}
+      onChange={(e) => { setNombre(e.target.value); setError(null) }}
+      onBlur={guardar}
+      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+      error={error ? TEXTO_ERROR_NOMBRE[error] : undefined}
+    />
   )
 }
 

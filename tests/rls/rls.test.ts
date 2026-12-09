@@ -15,6 +15,8 @@ const MANANA = new Date(Date.now() + 86_400_000).toISOString()
 /** Un aviso abierto de Ana sobre Bea, creado como administrador. */
 async function avisoAbierto(categoria = 'otra'): Promise<string> {
   const r = await db.query<{ id: string }>("insert into public.avisos (de, sobre, categoria, prioridad) values ($1, $2, $3, 'normal') returning id", [ANA, BEA, categoria])
+  // Fuera del día de hoy, para no gastar el límite de 5 avisos al día de Ana (2.3).
+  await db.query("update public.avisos set llego = now() - interval '2 days', dia = null, numero = null where id = $1", [r.rows[0].id])
   return r.rows[0].id
 }
 
@@ -26,6 +28,14 @@ async function plan(creadoPor: string, formato = 'grupo_pequeno', extra = ''): P
     [formato, creadoPor, MANANA],
   )
   return r.rows[0].id
+}
+
+/** Ana y Bea se conocen (2.3, D11): una quedada en pareja aceptada. Sin eso, un aviso no pausa (D9). */
+/** Ana y Bea se conocen: una sesión compartida con la asistencia registrada (D11 y D14). */
+async function conocerse() {
+  const p = await plan(ANA, 'pareja')
+  await db.query("insert into public.inscripciones (plan_id, perfil_id) values ($1, $2) on conflict do nothing", [p, BEA])
+  await db.query("update public.inscripciones set estado = 'ha_venido' where plan_id = $1 and perfil_id = $2", [p, BEA])
 }
 
 beforeAll(async () => {
@@ -56,7 +66,9 @@ describe('AC2: una persona no lee lo de otra', () => {
     expect(await filas(db, EQUIPO, 'select id from public.perfiles')).toHaveLength(3)
   })
   it('perfiles_visibles: nombre, nivel y barrio de las demás personas, nunca su estado ni sus preferencias', async () => {
+    const p = await plan(BEA) // Bea sale en un plan que Ana ve (D10, 2.3)
     const r = await filas(db, ANA, 'select * from public.perfiles_visibles where id = $1', [BEA])
+    await db.query('delete from public.planes where id = $1', [p])
     expect(Object.keys(r[0]).sort()).toEqual(['barrio', 'id', 'identidad_comprobada', 'nivel', 'nombre_pila'])
   })
   it('equipo: cada persona solo sabe si ella es del equipo', async () => {
@@ -125,11 +137,29 @@ describe('S4: lo que la persona denunciada puede saber', () => {
   })
 })
 
+describe('F4: las funciones que se ejecutan con sesión, ni una más', () => {
+  it('la lista exacta', async () => {
+    const r = await db.query<{ f: string }>(
+      `select p.proname as f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute') order by 1`,
+    )
+    expect(r.rows.map((x) => x.f)).toEqual([
+      'bloqueo_con', 'bloqueo_en_plan', 'es_equipo', 'estoy_en_plan', 'identidad_comprobada', 'ids_avisos_sobre_mi',
+      'mi_estado', 'nos_conocemos', 'plan_visible', 'puedo_quedar', 'puedo_ver_planes', 'salir_del_plan', 'sobre_de_aviso',
+    ])
+  })
+  it('el nivel, una vez elegido, no se vacía', async () => {
+    await como(db, ANA, (tx) => tx.query('update public.perfiles set nivel = null where id = $1', [ANA]), true)
+    expect((await db.query<{ nivel: string }>('select nivel from public.perfiles where id = $1', [ANA])).rows[0].nivel).toBe('activo')
+  })
+})
+
 describe('F2: el cliente no cambia estados ni lo que pone la base de datos', () => {
   it('nadie cambia el estado de su cuenta', async () => {
     await expect(como(db, ANA, (tx) => tx.query("update public.perfiles set estado = 'activa' where id = $1", [ANA]))).rejects.toThrow(/permission denied/)
   })
   it('la prioridad, quién y cuándo de un aviso los pone la base de datos', async () => {
+    await conocerse()
     const r = await como(db, ANA, (tx) => tx.query<{ prioridad: string; de: string }>("insert into public.avisos (sobre, categoria) values ($1, 'violencia') returning prioridad, de", [BEA]))
     expect(r.rows[0]).toEqual({ prioridad: 'urgente', de: ANA })
     await expect(como(db, ANA, (tx) => tx.query("insert into public.avisos (sobre, categoria, prioridad) values ($1, 'otra', 'urgente')", [BEA]))).rejects.toThrow(/permission denied/)
@@ -144,7 +174,8 @@ describe('F2: el cliente no cambia estados ni lo que pone la base de datos', () 
 })
 
 describe('1.3: lo que hace la base de datos sola', () => {
-  it('un aviso urgente pausa la cuenta denunciada al momento (S3)', async () => {
+  it('un aviso urgente de alguien que se conoce pausa la cuenta denunciada al momento (S3)', async () => {
+    await conocerse()
     const estado = await como(db, ANA, async (tx) => {
       await tx.query("insert into public.avisos (sobre, categoria) values ($1, 'sexual')", [BEA])
       return (await tx.query<{ estado: string }>('select public.mi_estado() as estado')).rows[0]

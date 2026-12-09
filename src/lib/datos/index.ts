@@ -1,7 +1,7 @@
 /**
  * La capa de datos (A4 de app core): todo lo que en el piloto se simula pasa por aquí, con dos versiones.
  * `datos` es la demo, que sigue moviendo el piloto y /equipo (AC4). `datosReales` es Supabase (2.2): hoy la usa
- * solo el enlace mágico de «Registro 1 de 2»; cada pantalla pasa a `real` con su spec.
+ * el registro (enlace mágico, «¿Cómo te llamamos?» y el nivel, 2.3) y Yo › Tu ficha; cada pantalla pasa a `real` con su spec.
  */
 export { datosDemo as datos, useDatosDemo as useDatos, AHORA_DEMO, YO } from './demo'
 export * from './tipos'
@@ -10,3 +10,5 @@ export type { Norma } from './reglas'
 export type { QuedadaDemo } from './demo'
 export { datosReales, modoDatos } from './real'
 export type { ResultadoEnlace, RevisionReal } from './real'
+export { errorNombre, limpiarNombre, nombreDeGoogle, MAX_NOMBRE, NOMBRE_PILA, TEXTO_ERROR_NOMBRE } from './nombre'
+export type { ErrorNombre } from './nombre'

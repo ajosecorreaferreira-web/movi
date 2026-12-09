@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { EMAIL } from '../alta'
 import { cola } from './reglas'
-import type { Aviso, CategoriaAviso, Decision, EstadoCuenta, Medida, Nivel, NormaId, Perfil, Plan, Revision } from './tipos'
+import { limpiarNombre, nombreDeGoogle } from './nombre'
+import type { Aviso, CategoriaAviso, Decision, EstadoCuenta, Medida, Nivel, NombrePila, NormaId, Perfil, Plan, Revision } from './tipos'
 
 /**
  * La capa de datos `real` (A4 de app core, 2.2): Supabase con RLS. Mismos nombres que la demo donde la función existe
@@ -14,11 +15,18 @@ export function modoDatos(env: Record<string, string | undefined> = import.meta.
   return env.VITE_SUPABASE_URL && env.VITE_SUPABASE_PUBLISHABLE_KEY ? 'real' : 'demo'
 }
 
+/**
+ * La URL del proyecto tal como la espera supabase-js: sin «/rest/v1» ni barra final. Si la variable de Vercel trae
+ * «/rest/v1», el cliente pide «…/rest/v1/auth/v1/otp» y el enlace mágico da 404 (9 dic).
+ */
+export const urlSupabase = (url: string): string =>
+  url.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '').replace(/\/+$/, '')
+
 let promesa: Promise<SupabaseClient> | null = null
 /** El cliente se carga solo la primera vez que hace falta: la demo no descarga Supabase. */
 export function cliente(): Promise<SupabaseClient> {
   promesa ??= import('@supabase/supabase-js').then(({ createClient }) =>
-    createClient(import.meta.env.VITE_SUPABASE_URL!, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY!, {
+    createClient(urlSupabase(import.meta.env.VITE_SUPABASE_URL!), import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY!, {
       auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true },
     }),
   )
@@ -28,7 +36,7 @@ export function cliente(): Promise<SupabaseClient> {
 /* ─── De la base de datos (snake_case) a los tipos de la spec (camelCase) ─── */
 
 export type FilaPerfil = {
-  id: string; nombre_pila: string | null; creada: string; nivel: Nivel; barrio: string; celda: string; mayor_de_edad: true
+  id: string; nombre_pila: string; creada: string; nivel: Nivel | null; barrio: string; celda: string; mayor_de_edad: true
   estado: EstadoCuenta; visible: boolean; avisos_push: boolean; avisos_correo: boolean; puntos_y_logros: boolean; posparto: boolean | null
 }
 export const aPerfil = (f: FilaPerfil): Perfil => ({
@@ -71,8 +79,8 @@ export const aAviso = (f: FilaAviso): Aviso => ({
   id: f.id, categoria: f.categoria, texto: opcional(f.texto), prioridad: f.prioridad, estado: f.estado, planId: opcional(f.plan_id), sobre: f.sobre, llego: f.llego,
 })
 
-export type FilaDecision = { id: string; aviso_id: string; medida: Medida; norma: NormaId | null; motivo: string; equipo_id: string; fecha: string }
-export const aDecision = (f: FilaDecision): Decision => ({ id: f.id, avisoId: f.aviso_id, medida: f.medida, norma: f.norma, motivo: f.motivo, equipoId: f.equipo_id, fecha: f.fecha })
+export type FilaDecision = { id: string; aviso_id: string; medida: Medida; norma: NormaId | null; motivo: string; equipo_id: string; fecha: string; infundado: boolean }
+export const aDecision = (f: FilaDecision): Decision => ({ id: f.id, avisoId: f.aviso_id, medida: f.medida, norma: f.norma, motivo: f.motivo, equipoId: f.equipo_id, fecha: f.fecha, infundado: f.infundado })
 
 /** Un error de Supabase pasa a excepción: la pantalla decide qué texto enseña. */
 function o<T>(r: { data: T | null; error: { message: string } | null }): T {
@@ -90,10 +98,10 @@ export type ResultadoEnlace = 'enviado' | 'correo' | 'error'
 
 export const datosReales = {
   /**
-   * Cuentas con enlace mágico (3, 2.2). La vuelta es al mismo origen (dominio, preview o localhost), que está entre
+   * Cuentas con enlace mágico (3, 2.2). La vuelta es «¿Cómo te llamamos?» (2.3), en el mismo origen (dominio, preview o localhost), que está entre
    * las URL de vuelta de Supabase. `correo`: mal escrito; `error`: no se pudo mandar.
    */
-  async entrarConCorreo(email: string, vuelta = `${location.origin}/piloto/1/nivel`): Promise<ResultadoEnlace> {
+  async entrarConCorreo(email: string, vuelta = `${location.origin}/piloto/1/como-te-llamamos`): Promise<ResultadoEnlace> {
     const e = email.trim().toLowerCase()
     if (!EMAIL.test(e) || e.length > 254) return 'correo'
     try {
@@ -118,12 +126,23 @@ export const datosReales = {
     const f = o(await (await cliente()).from('perfiles').select('*').eq('id', id).maybeSingle()) as FilaPerfil | null
     return f ? aPerfil(f) : null
   },
-  /** La primera vez (3): «Tengo 18 años o más» y el nivel (D8). El estado lo pone la base de datos. */
-  async crearPerfil({ nivel, mayorDeEdad, nombrePila }: { nivel: Nivel; mayorDeEdad: true; nombrePila?: string }): Promise<Perfil> {
+  /** Con Google, el nombre que trae la cuenta para rellenar «¿Cómo te llamamos?» (2.3); si no, vacío. */
+  async nombreDeLaCuenta(): Promise<string> {
+    const { data } = await (await cliente()).auth.getSession()
+    return data.session?.user.app_metadata?.provider === 'google' ? nombreDeGoogle(data.session.user.user_metadata) : ''
+  },
+  /** «TENGO 18 O MÁS · SEGUIR» (2.3, D7 y D8): el perfil nace con nombre y sin nivel. El estado lo pone la base de datos. */
+  async crearPerfil({ nombrePila, mayorDeEdad }: { nombrePila: NombrePila; mayorDeEdad: true }): Promise<Perfil> {
     const id = await datosReales.cuenta()
     if (!id) throw new Error('Sin sesión')
-    const f = o(await (await cliente()).from('perfiles').insert({ id, nivel, mayor_de_edad: mayorDeEdad, nombre_pila: nombrePila ?? null }).select('*').single()) as FilaPerfil
+    const f = o(await (await cliente()).from('perfiles').insert({ id, nombre_pila: limpiarNombre(nombrePila), mayor_de_edad: mayorDeEdad }).select('*').single()) as FilaPerfil
     return aPerfil(f)
+  },
+  /** Yo › Tu ficha (2.3). */
+  async cambiarNombre(nombrePila: NombrePila) {
+    const id = await datosReales.cuenta()
+    if (!id) throw new Error('Sin sesión')
+    o(await (await cliente()).from('perfiles').update({ nombre_pila: limpiarNombre(nombrePila) }).eq('id', id))
   },
   async cambiarNivel(nivel: Nivel) {
     const id = await datosReales.cuenta()
@@ -143,8 +162,11 @@ export const datosReales = {
     return (o(await (await cliente()).from('bloqueos').select('a')) as { a: string }[]).map((b) => b.a)
   },
 
-  /** Algo no fue bien (1.2). Prioridad, quién y cuándo los pone la base de datos (F2). */
-  async avisar({ categoria, texto, sobre, bloquear, planId }: { categoria: Exclude<CategoriaAviso, 'filtro_automatico'>; texto?: string; sobre: string; bloquear: boolean; planId?: string }): Promise<Aviso> {
+  /**
+   * Algo no fue bien (1.2). Prioridad, quién y cuándo los pone la base de datos (F2), y también la pausa solo entre
+   * quien se conoce y el límite de 5 al día (2.3): el sexto lanza `Error('limite_avisos')`.
+   */
+  async avisar({ categoria, texto, sobre, bloquear, planId }: { categoria: Exclude<CategoriaAviso, 'filtro_automatico' | 'avisos_falsos'>; texto?: string; sobre: string; bloquear: boolean; planId?: string }): Promise<Aviso> {
     const f = o(await (await cliente()).from('avisos').insert({ categoria, texto: texto?.trim() || null, sobre, plan_id: planId ?? null }).select('id, categoria, texto, prioridad, estado, plan_id, sobre, llego').single()) as FilaAviso
     if (bloquear) await datosReales.bloquear(sobre)
     return aAviso(f)
@@ -191,9 +213,10 @@ export const datosReales = {
     return cola((o(await (await cliente()).from('cola_equipo').select('id, categoria, texto, prioridad, estado, plan_id, sobre, llego').neq('estado', 'cerrado')) as FilaAviso[]).map(aAviso))
   },
   /** La decisión cierra el aviso y cambia el estado de la cuenta en la base de datos (1.3). */
-  async decidir(avisoId: string, medida: Medida, norma: NormaId | null, motivo: string) {
+  async decidir(avisoId: string, medida: Medida, norma: NormaId | null, motivo: string, infundado = false) {
     if ((medida === 'ninguna') !== (norma === null)) throw new Error('Toda medida cita una norma; «sin medidas», ninguna (1.6).')
-    o(await (await cliente()).from('decisiones').insert({ aviso_id: avisoId, medida, norma, motivo }))
+    if (infundado && medida !== 'ninguna') throw new Error('Un aviso infundado se cierra sin medidas (2.3).')
+    o(await (await cliente()).from('decisiones').insert({ aviso_id: avisoId, medida, norma, motivo, infundado }))
   },
   async revisiones(): Promise<RevisionReal[]> {
     const filas = o(await (await cliente()).from('revisiones').select('id, decision_id, aviso_id, perfil_id, texto, estado')) as { id: string; decision_id: string | null; aviso_id: string | null; perfil_id: string; texto: string; estado: Revision['estado'] }[]

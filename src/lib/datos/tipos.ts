@@ -1,9 +1,9 @@
 /**
  * Tipos de seguridad, copiados de las specs (A4 de app core: una sola capa, `demo` y `real`).
- * `Aviso`: conexión v0.17 (con las categorías de app core 1.2). `Bloqueo`, `Decision`, `Revision` y
+ * `Aviso`: conexión v0.18 (con las categorías de app core 1.2). `Bloqueo`, `Decision`, `Revision` y
  * `Perfil.estado`: app core 2.1.
  */
-export type CategoriaAviso = 'incomodidad' | 'insistencia' | 'sexual' | 'dinero_datos' | 'identidad' | 'violencia' | 'otra' | 'filtro_automatico'
+export type CategoriaAviso = 'incomodidad' | 'insistencia' | 'sexual' | 'dinero_datos' | 'identidad' | 'violencia' | 'otra' | 'filtro_automatico' | 'avisos_falsos'
 export type Prioridad = 'urgente' | 'alta' | 'normal'
 
 export type Aviso = {
@@ -28,7 +28,8 @@ export type Medida = 'ninguna' | 'aviso' | 'pausa_pareja_7' | 'pausa_pareja_30' 
 /** Las normas de app core 1.6. La navegación es NAV, sin número. */
 export type NormaId = 'N1' | 'N2' | 'N3' | 'N4' | 'N5' | 'N6' | 'N7' | 'N8'
 /** `norma` es `null` solo con la medida `ninguna`: sin medidas no hay norma que citar (1.3). */
-export type Decision = { id: string; avisoId: string; medida: Medida; norma: NormaId | null; motivo: string; equipoId: string; fecha: string }
+/** `infundado`: el equipo cerró el aviso sin base; solo con `ninguna` (2.3, D13). Tres de la misma persona en 30 días abren `avisos_falsos`. */
+export type Decision = { id: string; avisoId: string; medida: Medida; norma: NormaId | null; motivo: string; equipoId: string; fecha: string; infundado: boolean }
 export type Revision = { decisionId: string; texto: string; estado: 'abierta' | 'mantenida' | 'cambiada' }
 
 /** Una persona, como la ve el equipo: nombre de pila y estado. Nunca imágenes (12.1). */
@@ -40,12 +41,15 @@ export type PersonaEquipo = { id: string; nombrePila: string; estado: EstadoCuen
 export type Nivel = 'activo' | 'en_marcha' | 'en_forma' | 'potencia' | 'elite'
 export type FormatoPlan = 'pareja' | 'grupo_pequeno' | 'clase_local' | 'instalacion_municipal'
 
-/** El `Registro` de conexión guardado en la base de datos. `nombrePila` puede faltar con el enlace mágico (D7). */
+/** Sin espacios a los lados, 1 a 20 caracteres, solo letras (app core 2.3; el patrón, en `nombre.ts`). */
+export type NombrePila = string
+
+/** El `Registro` de conexión guardado en la base de datos. Nace en «¿Cómo te llamamos?» (2.3): el nivel llega después. */
 export type Perfil = {
   id: string
-  nombrePila: string | null
+  nombrePila: NombrePila
   creada: string
-  nivel: Nivel
+  nivel: Nivel | null
   zona: { barrio: string; celda: string } // A2
   mayorDeEdad: true
   estado: EstadoCuenta

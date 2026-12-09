@@ -41,6 +41,7 @@ const FLUJOS: { titulo: string; rutas: Ruta[] }[] = [
       { ruta: '1/proponer-plan', nombre: 'Proponer un plan', el: <PR.ProponerPlan /> },
       { ruta: '1/ejercicio', nombre: 'Ejercicio abierto', el: <F1.EjercicioAbierto /> },
       { ruta: '1/cuenta', nombre: 'Cuenta', el: <F1.Cuenta /> },
+      { ruta: '1/como-te-llamamos', nombre: '¿Cómo te llamamos?', el: <F1.ComoTeLlamamos /> },
       { ruta: '1/nivel', nombre: 'Nivel', el: <F1.Nivel /> },
       { ruta: '1/dentro', nombre: 'Estás dentro (grupo)', el: <F1.Dentro /> },
       { ruta: '1/sitio', nombre: 'Por qué se comprueba', el: <ID.Sitio /> },

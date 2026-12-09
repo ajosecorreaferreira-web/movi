@@ -13,24 +13,24 @@ La marca es «Movi» (José, 9 dic) y vive en una sola constante: `MARCA` en `sr
 - Rutas: `/` (web de la lista de espera), `/gracias`, `/privacidad`, `/aviso-legal`, `/ds` (el DS en código), `/equipo` (panel del equipo, en demo) y `/piloto/<flujo>/<pantalla>` (el piloto; panel de demo con `?demo` o tres toques en el título).
 - Datos: `src/lib/datos/` con dos versiones (A4 de app core).
   - `datos` es la demo: Zustand persistido en el navegador, clave `movi.datos-demo`. Mueve el piloto y `/equipo`.
-  - `datosReales` usa Supabase: proyecto `movi.deporte`, en Zúrich. Hoy solo la usa el enlace mágico de «Registro 1 de 2».
+  - `datosReales` usa Supabase: proyecto `movi.deporte`, en Zúrich. Hoy la usan el registro (enlace mágico, «¿Cómo te llamamos?» y el nivel) y el nombre en Yo › Tu ficha (app core 2.3).
   - `modoDatos()` da `real` cuando existen las dos `VITE_SUPABASE_*`.
-- Fase 1 real de app core en la rama `feat/app-core-fase1` (spec 2.2):
+- Fase 1 real de app core en `main` (PR #5, spec 2.2); D7–D12 en `feat/app-core-d7-d10` (PR #7):
   - migraciones con RLS en `supabase/migrations/`;
   - tests de RLS con PGlite en `tests/rls/`;
   - AC3 con `npm run audit:claves`.
-- Web v0.4 en `feat/web-v03`, encima de `feat/app-core-fase1`. Script `npm run audit:ancho`: sin desplazamiento lateral a 360 px.
+- Web v0.4 en `main` (PR #6). Script `npm run audit:ancho`: sin desplazamiento lateral a 360 px.
 - `POST /api/apuntarse` y `POST /api/preferencias` (funciones de Vercel en `api/`): sin `BREVO_API_KEY` responden en modo demo. Guía en `docs/brevo.md`.
 
 | Pieza | Spec |
 |---|---|
 | Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.24) |
-| Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.17) |
+| Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.18) |
 | Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.11) |
 | Web de la lista de espera | `specs/web-lista/spec.md` (v0.4) |
-| Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.5) |
+| Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.6) |
 | Producto | `specs/foundations/producto.md` (v0.3) |
-| App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.8) |
+| App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.11) |
 
 Diseño en Paper: «DS · Instrumento» y «Piloto 1» a «Piloto 4». Las páginas «Movi» y «Descartados» no se tocan nunca.
 

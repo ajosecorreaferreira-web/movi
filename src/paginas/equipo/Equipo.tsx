@@ -19,6 +19,7 @@ const CATEGORIA: Record<CategoriaAviso, string> = {
   violencia: 'VIOLENCIA O AMENAZAS',
   otra: 'OTRA COSA',
   filtro_automatico: 'FILTRO AUTOMÁTICO DEL CHAT',
+  avisos_falsos: 'AVISOS FALSOS REPETIDOS (N1)',
 }
 
 const ESTADO_CUENTA: Record<EstadoCuenta, string> = {
