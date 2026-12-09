@@ -30,7 +30,7 @@ La marca es «Movi» (José, 9 dic) y vive en una sola constante: `MARCA` en `sr
 | Web de la lista de espera | `specs/web-lista/spec.md` (v0.2, borrador) |
 | Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.6) |
 | Producto | `specs/foundations/producto.md` (v0.3) |
-| App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.9) |
+| App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.10) |
 
 Diseño en Paper: «DS · Instrumento» y «Piloto 1» a «Piloto 4». Las páginas «Movi» y «Descartados» no se tocan nunca.
 
