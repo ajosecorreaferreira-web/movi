@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { DOMINIO } from '../src/lib/marca'
 import { codigoDe, POST } from '../api/apuntarse'
 
 const pedir = (cuerpo: unknown) => POST(new Request('https://movi.test/api/apuntarse', { method: 'POST', body: JSON.stringify(cuerpo) }))
@@ -6,6 +7,32 @@ const pedir = (cuerpo: unknown) => POST(new Request('https://movi.test/api/apunt
 describe('POST /api/apuntarse', () => {
   afterEach(() => {
     delete process.env.BREVO_API_KEY
+    delete process.env.BREVO_LISTA_ID
+    delete process.env.BREVO_PLANTILLA_ID
+    vi.unstubAllGlobals()
+  })
+
+  it('con Brevo manda los cinco atributos y vuelve al dominio (C8, R11)', async () => {
+    process.env.BREVO_API_KEY = 'clave-de-prueba'
+    process.env.BREVO_LISTA_ID = '3'
+    process.env.BREVO_PLANTILLA_ID = '1'
+    const fetch = vi.fn(async () => new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetch)
+    const r = await pedir({ email: 'ana@correo.es', cp: '28231', formato: 'EN GRUPO', dias: ['MAR', 'MIÉ'], rango: [7, 10], ref: 'abcdef12', consentimiento: true })
+    expect(r.status).toBe(200)
+    const cuerpo = JSON.parse((fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)
+    expect(cuerpo.attributes).toEqual({ CP: '28231', FORMATO: 'EN GRUPO', DIAS: 'MAR, MIÉ', FRANJA: '7–10 H', REF: 'abcdef12' })
+    expect(cuerpo.includeListIds).toEqual([3])
+    expect(cuerpo.templateId).toBe(1)
+    expect(cuerpo.redirectionUrl).toBe(`https://${DOMINIO}/gracias?codigo=${codigoDe('ana@correo.es')}&confirmado=1`)
+  })
+
+  it('con la clave pero sin lista ni plantilla no llama a Brevo con NaN', async () => {
+    process.env.BREVO_API_KEY = 'clave-de-prueba'
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    expect((await pedir({ email: 'ana@correo.es', consentimiento: true })).status).toBe(500)
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it('sin BREVO_API_KEY responde en modo demo y no guarda nada', async () => {
@@ -38,7 +65,7 @@ describe('POST /api/apuntarse', () => {
 })
 
 describe('días y franja (web-lista v0.2)', () => {
-  it('apuntarse acepta días LUN–DOM, franja 7–18 y EN PAREJA · EN GRUPO · ME DA IGUAL', async () => {
+  it('apuntarse acepta días LUN–DOM, franja 7–19 y EN PAREJA · EN GRUPO · ME DA IGUAL', async () => {
     const r = await pedir({ email: 'a@b.es', consentimiento: true, dias: ['VIE', 'SÁB', 'XXX'], rango: [7, 10], formato: 'EN GRUPO' })
     expect(r.status).toBe(200)
   })
@@ -59,6 +86,8 @@ describe('datos del alta', () => {
     expect(rangoValido([7, 10])).toEqual([7, 10])
     expect(rangoValido([6, 10])).toBeNull()
     expect(rangoValido([12, 20])).toBeNull()
+    expect(rangoValido([14, 19])).toEqual([14, 19])
+    expect(rangoValido([10, 10])).toBeNull()
     expect(recordatorio(['VIE', 'SÁB'], [7, 10], 'EN GRUPO')).toBe('VIE, SÁB · 7–10 H · EN GRUPO')
   })
 })
