@@ -19,15 +19,15 @@ La marca es «Movi» (José, 9 dic) y vive en una sola constante: `MARCA` en `sr
   - migraciones con RLS en `supabase/migrations/`;
   - tests de RLS con PGlite en `tests/rls/`;
   - AC3 con `npm run audit:claves`.
-- Web v0.3 aparcada en `feat/web-v03`: un commit wip, con Paper a 390 a medias.
+- Web v0.3 en `feat/web-v03`, encima de `feat/app-core-fase1`. Script `npm run audit:ancho`: sin desplazamiento lateral a 360 px.
 - `POST /api/apuntarse` y `POST /api/preferencias` (funciones de Vercel en `api/`): sin `BREVO_API_KEY` responden en modo demo. Guía en `docs/brevo.md`.
 
 | Pieza | Spec |
 |---|---|
-| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.22) |
+| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.23) |
 | Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.17) |
 | Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.11) |
-| Web de la lista de espera | `specs/web-lista/spec.md` (v0.2, borrador) |
+| Web de la lista de espera | `specs/web-lista/spec.md` (v0.3) |
 | Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.5) |
 | Producto | `specs/foundations/producto.md` (v0.3) |
 | App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.8) |

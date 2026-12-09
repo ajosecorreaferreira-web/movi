@@ -32,7 +32,7 @@ La marca es «Movi» (José, 9 dic). Todo el texto usa la constante `MARCA`. El 
    - Línea en mono: «PILOTO · LAS ROZAS · ENERO · 100 PLAZAS».
    - «Entrena con alguien de tu barrio.»
    - «Ves quién entrena cerca, te apuntas y quedáis de día para entrenar a la vez.»
-   - El correo en un panel de `--color-aluminio-claro` con radio 10 (`--radio-modulo`): el campo y **GUARDAR MI SITIO**, la única tecla en tinta de la portada (R3 de Instrumento). Guarda el sitio al momento (alta con doble confirmación) y lleva a `/gracias`, como en la 0.2.
+   - El correo en un panel de `--color-aluminio-claro` con radio 10 (`--radio-modulo`): la etiqueta visible «TU CORREO» (R13 de Instrumento), el campo y **GUARDAR MI SITIO**, la única tecla en tinta de la portada (R3 de Instrumento). Guarda el sitio al momento (alta con doble confirmación) y lleva a `/gracias`, como en la 0.2.
    - En el panel, debajo: «Gratis y sin instalar nada. Al guardar, aceptas que te escribamos solo para el piloto. Política de privacidad.» (consentimiento por acción clara; sin casillas marcadas).
    - Un `C · Móvil` (Instrumento v0.23) con Cerca dentro, hecho con componentes reales (título, tarjetas de plan y navegación), nunca capturas. En escritorio, a la derecha, montando sobre el borde de abajo de la foto. En el móvil, centrado bajo el texto.
    - Sobre la foto, en mono: «FOTOGRAFÍA GENERADA CON IA, SOLO ILUSTRATIVA» (R4).
@@ -57,7 +57,7 @@ La marca es «Movi» (José, 9 dic). Todo el texto usa la constante `MARCA`. El 
 5. **Confianza, en positivo.** «CON CALMA · Así quedamos.» Cuatro módulos iguales: «De día, en tu parque» · «Con alguien que organiza o comprobado» (texto: «En grupo hay alguien que lo lleva. A solas, si quien propone lo pide, con identidad comprobada.») · «Tú decides con quién repites» · «Gratis en el piloto». Sustituye a «Así cuidamos la primera vez».
 6. **Tu sitio.** Dos columnas. A la izquierda, «TU SITIO · ¿Qué días y a qué hora te viene bien?» y su texto; debajo, solo en escritorio, la polaroid p1-selfie con el pie «DESPUÉS DE ENTRENAR». A la derecha, un módulo de `--color-aluminio-claro` (radio 10) a todo el ancho de su columna, sin ningún móvil, con:
    - «¿CUÁNDO TE VIENE BIEN? · HASTA LA PUESTA DE SOL» a la izquierda y el resumen en vivo en `--color-tiempo` a la derecha («VIE, SÁB · 7–10 H»).
-   - Los días LUN … DOM en 7 columnas iguales (`C · Tecla de selección`).
+   - Los días LUN … DOM en 7 columnas iguales (`C · Tecla de selección`). En un móvil de 360 no caben siete teclas de 44, y van en 4 + 3 (R6).
    - La franja de horas como secuenciador a todo el ancho: 12 pasos, de 7 a 19 (cada paso es una hora: el de las 7 va de 7 a 8, el de las 18 de 18 a 19), con la escala 7 · 10 · 13 · 16 · 19 debajo, cada cifra alineada con el borde de su paso. El rango va «de tal hora hasta tal hora»: «7–10 H» enciende tres pasos.
    - MAÑANA 7–13 H (seis pasos) y TARDE 14–18 H (cuatro pasos) en dos columnas iguales.
    - Correo y código postal en una fila (2:1); en el móvil, uno debajo de otro.
