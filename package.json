@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "audit:tokens": "node scripts/token-audit.js",
     "audit:tokens:ci": "node scripts/token-audit.js --ci",
+    "audit:ancho": "node scripts/ancho-360.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "audit:claves": "node scripts/claves-dist.mjs"
