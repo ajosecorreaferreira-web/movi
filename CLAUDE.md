@@ -5,13 +5,21 @@ PWA mobile-first que combate la soledad a través del deporte.
 El deporte es la excusa. La conexión es el producto.
 Repo: github.com/ajosecorreaferreira-web/movi · Despliegue: Vercel (una preview por cada push).
 
-La marca vive en una sola constante: `MARCA` en `src/lib/marca.ts` (hoy «Movi»). El cambio a «Compás» será esa línea, cuando José confirme marca y dominio. Nunca escribas el nombre a mano en el código.
+La marca es «Movi» (José, 9 dic) y vive en una sola constante: `MARCA` en `src/lib/marca.ts`. Ahí viven también `DOMINIO` (`movideporte.es`; `movideporte.com` redirige) y `CONTACTO` (`hola@movideporte.es`). Nunca escribas ninguno a mano en el código.
 
 ## Estado (2026-12-09)
 - **Instrumento** está en `main` (PR #2 y #3). El piloto (v0.5) y la seguridad de app core v0.7 en demo (PR #4) también.
 - Todo lo anterior (estilo Amanecer, shadcn, Plus Jakarta, las 25 pantallas viejas) está en la etiqueta **`antes-de-instrumento`**. Docs y specs históricos, en `docs/archivo/`.
 - Rutas: `/` (web de la lista de espera), `/gracias`, `/privacidad`, `/aviso-legal`, `/ds` (el DS en código), `/equipo` (panel del equipo, en demo) y `/piloto/<flujo>/<pantalla>` (el piloto; panel de demo con `?demo` o tres toques en el título).
-- Datos: `src/lib/datos/` en modo demo (Zustand persistido en el navegador, clave `movi.datos-demo`). Siguiente: fase 1 real de app core con Supabase (rama `feat/app-core-fase1`).
+- Datos: `src/lib/datos/` con dos versiones (A4 de app core).
+  - `datos` es la demo: Zustand persistido en el navegador, clave `movi.datos-demo`. Mueve el piloto y `/equipo`.
+  - `datosReales` usa Supabase: proyecto `movi.deporte`, en Zúrich. Hoy solo la usa el enlace mágico de «Registro 1 de 2».
+  - `modoDatos()` da `real` cuando existen las dos `VITE_SUPABASE_*`.
+- Fase 1 real de app core en la rama `feat/app-core-fase1` (spec 2.2):
+  - migraciones con RLS en `supabase/migrations/`;
+  - tests de RLS con PGlite en `tests/rls/`;
+  - AC3 con `npm run audit:claves`.
+- Web v0.3 aparcada en `feat/web-v03`: un commit wip, con Paper a 390 a medias.
 - `POST /api/apuntarse` y `POST /api/preferencias` (funciones de Vercel en `api/`): sin `BREVO_API_KEY` responden en modo demo. Guía en `docs/brevo.md`.
 
 | Pieza | Spec |
@@ -22,12 +30,12 @@ La marca vive en una sola constante: `MARCA` en `src/lib/marca.ts` (hoy «Movi»
 | Web de la lista de espera | `specs/web-lista/spec.md` (v0.2, borrador) |
 | Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.5) |
 | Producto | `specs/foundations/producto.md` (v0.3) |
-| App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.7) |
+| App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.8) |
 
 Diseño en Paper: «DS · Instrumento» y «Piloto 1» a «Piloto 4». Las páginas «Movi» y «Descartados» no se tocan nunca.
 
 ## Stack
-React + Vite + TypeScript · Tailwind CSS v4 · React Router · Zustand · Motion · vite-plugin-pwa · Vitest.
+React + Vite + TypeScript · Tailwind CSS v4 · React Router · Zustand · Motion · vite-plugin-pwa · Vitest · Supabase (`@supabase/supabase-js`, cargado solo en modo `real`; PGlite para probar la RLS).
 Radix solo en primitivos sin estilo: Dialog, DropdownMenu y VisuallyHidden (menú «···», avisos, accesibilidad).
 Lucide para iconos: trazo 1,5 y `currentColor`.
 Fuentes con fontsource: **Archivo** (`@fontsource-variable/archivo`) y **Martian Mono** (`@fontsource-variable/martian-mono`), importadas en `src/main.tsx`.
@@ -78,6 +86,7 @@ src/
 ├── ds/         ← componentes de Instrumento
 ├── paginas/    ← /ds y la web (web/)
 └── piloto/     ← el piloto (flujos 1 a 4)
+supabase/       ← migrations/ (app core: tablas con RLS; una migración aplicada no se edita, F3)
 api/            ← funciones de Vercel (nada de tests aquí: todo archivo es una función)
 tests/          ← tests de api/
 ```
@@ -86,4 +95,7 @@ tests/          ← tests de api/
 `F ·` frames de fundamentos · `C ·` componentes · `CM ·` componentes móviles · `AppM ·` pantallas de 390 × 844.
 
 ## Seguridad
-Nunca metas secretos en el repo (`.env`, claves). `BREVO_API_KEY` vive solo en Vercel.
+Nunca metas secretos en el repo (`.env`, claves). Las variables viven en Vercel y sus nombres están en `.env.example`; `.gitignore` ignora todo `.env*` menos ese archivo.
+- El navegador solo usa `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- El servidor (`api/`) usa `SUPABASE_URL`, `SUPABASE_SECRET_KEY` y las `BREVO_*`.
+- Las variables de la integración de Supabase (`NEXT_PUBLIC_*` y `POSTGRES_*`) no se usan ni se borran.

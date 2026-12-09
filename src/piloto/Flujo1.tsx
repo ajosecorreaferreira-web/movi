@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Lock, Play, Plus, ShieldCheck } from 'lucide-react'
+import { AlertCircle, Lock, Play, Plus, ShieldCheck } from 'lucide-react'
 import { Campo, FilaEjercicio, Interruptor, Led, Onda, SelectorCuando, SelloComprobada, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
 import { claveDe, enRango } from '@/ds/cuando'
 import { guardarVistaCerca, leerVistaCerca, usePiloto, HOY } from './estado'
 import { trasApuntarseEnPareja } from './rutas'
 import { MARCA } from '@/lib/marca'
-import { useDatos, YO } from '@/lib/datos'
+import { datosReales, modoDatos, useDatos, YO, type ResultadoEnlace } from '@/lib/datos'
 import { EJERCICIOS_GRUPO, EJERCICIOS_PAREJA, ENTRENO_GRUPO, ENTRENO_PAREJA, nombreVisible, PLANES, type Plan } from './datos'
 import { AvisoGrupoBloqueo } from './Seguridad'
+import { useDemo } from './demoEstado'
 import { Mapa } from './mapa/Mapa'
 import { AnilloEncendido, Cabecera, Lugar, Movil, PasosRegistro, PuntoExacto, Texto, Titulo } from './ui'
 import { LogoApple, LogoGoogle } from './logos'
@@ -246,10 +247,62 @@ export function Cuenta() {
         <span className="eti eti-10 eti-3">O CON TU CORREO</span>
         <span style={{ flex: 1, height: 1, background: 'var(--color-linea)' }} />
       </div>
-      <Campo etiqueta="Correo" type="email" placeholder="tu@correo.es" autoComplete="email" />
-      <Tecla onClick={seguir}>Enviarme un enlace</Tecla>
-      <Texto tenue>Los avisos de tus planes te llegan por notificación o por correo.</Texto>
+      <EnlaceMagico seguir={seguir} />
     </Movil>
+  )
+}
+
+const TEXTO_ENLACE: Record<ResultadoEnlace, string> = {
+  enviado: 'Te hemos mandado un enlace a tu correo. Ábrelo en este móvil.',
+  correo: 'Revisa el correo.',
+  error: 'No hemos podido mandarlo. Prueba otra vez en un rato.',
+}
+
+/**
+ * «O con tu correo» (app core 2.2). Con el modo `real`, manda el enlace mágico de Supabase y la vuelta es
+ * «Registro 2 de 2». En `demo`, o con el panel de demo activo (`?demo`, AC4), como siempre: pasa al nivel sin mandar nada.
+ * Los mensajes van en una zona viva que está siempre montada, para que el lector de pantalla los anuncie.
+ */
+function EnlaceMagico({ seguir }: { seguir: () => void }) {
+  const [correo, setCorreo] = useState('')
+  const [resultado, setResultado] = useState<ResultadoEnlace | null>(null)
+  const [enviando, setEnviando] = useState(false)
+  const demo = useDemo((s) => s.activo)
+  const real = modoDatos() === 'real' && !demo
+  const enviar = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!real) return seguir()
+    setResultado(null)
+    setEnviando(true)
+    try {
+      setResultado(await datosReales.entrarConCorreo(correo))
+    } finally {
+      setEnviando(false)
+    }
+  }
+  return (
+    <form onSubmit={enviar} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 'inherit' }}>
+      <Campo
+        etiqueta="Correo"
+        type="email"
+        placeholder="tu@correo.es"
+        autoComplete="email"
+        value={correo}
+        onChange={(e) => {
+          setCorreo(e.target.value)
+          setResultado(null)
+        }}
+        error={resultado === 'correo' ? TEXTO_ENLACE.correo : undefined}
+      />
+      <Tecla type="submit" disabled={enviando} aria-busy={enviando}>Enviarme un enlace</Tecla>
+      <div>
+        <div role="status" className="texto">{resultado === 'enviado' ? TEXTO_ENLACE.enviado : ''}</div>
+        <div role="alert" className={resultado === 'error' ? 'campo-error' : undefined}>
+          {resultado === 'error' && <><AlertCircle size={16} strokeWidth={1.5} aria-hidden />{TEXTO_ENLACE.error}</>}
+        </div>
+        {!resultado && <Texto tenue>Los avisos de tus planes te llegan por notificación o por correo.</Texto>}
+      </div>
+    </form>
   )
 }
 
