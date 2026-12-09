@@ -6,7 +6,7 @@ import { claveDe, enRango } from '@/ds/cuando'
 import { guardarVistaCerca, leerVistaCerca, usePiloto, HOY } from './estado'
 import { trasApuntarseEnPareja } from './rutas'
 import { MARCA } from '@/lib/marca'
-import { datosReales, modoDatos, useDatos, YO, type ResultadoEnlace } from '@/lib/datos'
+import { datosReales, errorNombre, limpiarNombre, MAX_NOMBRE, modoDatos, TEXTO_ERROR_NOMBRE, useDatos, YO, type ErrorNombre, type Nivel as NivelId, type ResultadoEnlace } from '@/lib/datos'
 import { EJERCICIOS_GRUPO, EJERCICIOS_PAREJA, ENTRENO_GRUPO, ENTRENO_PAREJA, nombreVisible, PLANES, type Plan } from './datos'
 import { AvisoGrupoBloqueo } from './Seguridad'
 import { useDemo } from './demoEstado'
@@ -228,10 +228,14 @@ export function EjercicioAbierto() {
 export function Cuenta() {
   const navegar = useNavigate()
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
-  const seguir = () => navegar('/piloto/1/nivel')
+  // Después de entrar, «¿Cómo te llamamos?» (app core 2.3). En la demo, Google trae el nombre; Apple y el correo, no.
+  const seguir = (nombrePila = '') => {
+    usePiloto.getState().set({ nombrePila })
+    navegar('/piloto/1/como-te-llamamos')
+  }
   const teclas = [
-    <Tecla key="g" onClick={seguir} style={{ height: 56, justifyContent: 'center' }}><span className="con-logo"><LogoGoogle />Continuar con Google</span></Tecla>,
-    <Tecla key="a" onClick={seguir} style={{ height: 56, justifyContent: 'center' }}><span className="con-logo"><LogoApple />Continuar con Apple</span></Tecla>,
+    <Tecla key="g" onClick={() => seguir(NOMBRE_DEMO_GOOGLE)} style={{ height: 56, justifyContent: 'center' }}><span className="con-logo"><LogoGoogle />Continuar con Google</span></Tecla>,
+    <Tecla key="a" onClick={() => seguir()} style={{ height: 56, justifyContent: 'center' }}><span className="con-logo"><LogoApple />Continuar con Apple</span></Tecla>,
   ]
   return (
     <Movil cabecera={<Cabecera atras={true} menu={false} titulo={<PasosRegistro actual={1} />} />}>
@@ -247,7 +251,90 @@ export function Cuenta() {
         <span className="eti eti-10 eti-3">O CON TU CORREO</span>
         <span style={{ flex: 1, height: 1, background: 'var(--color-linea)' }} />
       </div>
-      <EnlaceMagico seguir={seguir} />
+      <EnlaceMagico seguir={() => seguir()} />
+    </Movil>
+  )
+}
+
+/** En la demo, el nombre que «trae» Google (piloto v0.6): Ana y Lucía ya son otras personas del piloto. */
+const NOMBRE_DEMO_GOOGLE = 'Alex'
+const NO_GUARDADO = 'No hemos podido guardarlo. Prueba otra vez en un rato.'
+
+/** ¿Hay sesión de Supabase? Solo en modo `real` y sin el panel de demo (AC4). */
+function useSesionReal(): boolean {
+  const demo = useDemo((s) => s.activo)
+  return modoDatos() === 'real' && !demo
+}
+
+/**
+ * «¿Cómo te llamamos?» (app core 2.3, D7 y D8): parte de «1 de 2 · Cuenta», no un paso nuevo (R16 de conexión).
+ * El nombre de pila y la única tecla en tinta, «TENGO 18 AÑOS O MÁS · SEGUIR» (R3 de Instrumento). En `real`, es la
+ * vuelta del enlace mágico: si ya hay perfil pasa al nivel; si no, al pulsar se crea con `mayor_de_edad`.
+ */
+export function ComoTeLlamamos() {
+  const navegar = useNavigate()
+  const real = useSesionReal()
+  const [nombre, setNombre] = useState(() => usePiloto.getState().nombrePila)
+  const [error, setError] = useState<ErrorNombre | null>(null)
+  const [noGuardado, setNoGuardado] = useState(false)
+  const [enviando, setEnviando] = useState(false)
+  useEffect(() => {
+    if (!real) return
+    let vivo = true
+    void (async () => {
+      if (!(await datosReales.cuenta())) return
+      if (await datosReales.miPerfil()) return void (vivo && navegar('/piloto/1/nivel', { replace: true }))
+      const deGoogle = await datosReales.nombreDeLaCuenta()
+      if (vivo && deGoogle) setNombre((n) => n || deGoogle)
+    })().catch(() => {})
+    return () => { vivo = false }
+  }, [real, navegar])
+  const seguir = async (e: FormEvent) => {
+    e.preventDefault()
+    const fallo = errorNombre(nombre)
+    setError(fallo)
+    setNoGuardado(false)
+    if (fallo) return
+    const limpio = limpiarNombre(nombre)
+    if (real) {
+      setEnviando(true)
+      try {
+        await datosReales.crearPerfil({ nombrePila: limpio, mayorDeEdad: true })
+      } catch {
+        setNoGuardado(true)
+        return
+      } finally {
+        setEnviando(false)
+      }
+    }
+    suena.tecla()
+    usePiloto.getState().set({ nombrePila: limpio })
+    navegar('/piloto/1/nivel')
+  }
+  return (
+    <Movil cabecera={<Cabecera atras={true} menu={false} titulo={<PasosRegistro actual={1} />} />}>
+      <form onSubmit={seguir} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 'inherit' }}>
+        <span className="eti eti-10 eti-3">1 DE 2 · CUENTA</span>
+        <Titulo>¿Cómo te llamamos?</Titulo>
+        <Texto>Solo tu nombre, sin apellidos. Es lo que ven las personas con las que quedas.</Texto>
+        <Campo
+          etiqueta="Nombre de pila"
+          autoComplete="given-name"
+          maxLength={MAX_NOMBRE}
+          value={nombre}
+          onChange={(e) => { setNombre(e.target.value); setError(null) }}
+          error={error ? TEXTO_ERROR_NOMBRE[error] : undefined}
+        />
+        {/* Un fallo de red no es del nombre: va en su propia zona viva, siempre montada, como en el enlace mágico. */}
+        <div role="alert" className={noGuardado ? 'campo-error' : undefined}>
+          {noGuardado && <><AlertCircle size={16} strokeWidth={1.5} aria-hidden />{NO_GUARDADO}</>}
+        </div>
+        <Tecla type="submit" variante="principal" icono={null} disabled={enviando} aria-busy={enviando}>
+          {/* A 360 px no cabe en una línea: se parte aquí, nunca dejando «·» colgando. */}
+          <span><span style={{ whiteSpace: 'nowrap' }}>Tengo 18 años o más</span> <span style={{ whiteSpace: 'nowrap' }}>· Seguir</span></span>
+        </Tecla>
+        <Texto tenue>{MARCA} es solo para personas adultas.</Texto>
+      </form>
     </Movil>
   )
 }
@@ -306,25 +393,26 @@ function EnlaceMagico({ seguir }: { seguir: () => void }) {
   )
 }
 
-const NIVELES = [
-  ['Activo', 'CAMINAR, MOVERME'],
-  ['En marcha', 'TROTE SUAVE'],
-  ['En forma', 'FUNCIONAL'],
-  ['Potencia', 'HYROX, PÁDEL'],
-  ['Élite', 'CROSSFIT'],
+const NIVELES: [string, string, NivelId][] = [
+  ['Activo', 'CAMINAR, MOVERME', 'activo'],
+  ['En marcha', 'TROTE SUAVE', 'en_marcha'],
+  ['En forma', 'FUNCIONAL', 'en_forma'],
+  ['Potencia', 'HYROX, PÁDEL', 'potencia'],
+  ['Élite', 'CROSSFIT', 'elite'],
 ]
 
 /** Registro 2 de 2: el nivel con su nombre (R12). Al elegir pasa sola: en grupo, a «Estás dentro»; en pareja, a «Tu sitio está guardado» si el plan pide identidad, o a «Plan hecho». */
 export function Nivel() {
   const navegar = useNavigate()
   const { nivel, set, modo } = usePiloto()
+  const real = useSesionReal()
   return (
     <Movil cabecera={<Cabecera atras={true} menu={false} titulo={<PasosRegistro actual={2} />} />}>
       <span className="eti eti-10 eti-3">2 DE 2 · NIVEL</span>
       <Titulo>¿Cómo estás hoy?</Titulo>
       <Texto>Hoy, no siempre. Lo puedes cambiar cuando quieras.</Texto>
       <div role="radiogroup" aria-label="Tu nivel hoy" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {NIVELES.map(([n, d]) => {
+        {NIVELES.map(([n, d, id]) => {
           const on = nivel === n
           return (
             <button
@@ -336,6 +424,8 @@ export function Nivel() {
               onClick={() => {
                 suena.tecla()
                 set({ nivel: n })
+                // En `real`, el perfil nació sin nivel en «¿Cómo te llamamos?»: aquí se guarda (app core 2.3).
+                if (real) void datosReales.cambiarNivel(id).catch(() => {})
                 // En grupo, «Estás dentro». En pareja, la comprobación solo si el plan la pide y aún no la tienes (conexión v0.12).
                 setTimeout(() => navegar(modo === 'grupo' ? '/piloto/1/dentro' : trasApuntarseEnPareja(usePiloto.getState())), 450)
               }}

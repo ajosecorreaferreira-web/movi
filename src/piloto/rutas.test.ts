@@ -27,7 +27,7 @@ describe('NAV de app core: la navegación de abajo', () => {
     for (const r of ['3/empezamos', '3/serie', '3/pausa', '3/lo-que-te-llevas', '3/terminar-antes']) expect(navDe(`/piloto/${r}`)).toBeNull()
   })
   it('se esconde en los pasos que se cierran con la X', () => {
-    for (const r of ['1/cuenta', '1/nivel', '1/por-que', '1/consentimiento', '1/didit/2', '1/comprobando']) expect(navDe(`/piloto/${r}`)).toBeNull()
+    for (const r of ['1/cuenta', '1/como-te-llamamos', '1/nivel', '1/por-que', '1/consentimiento', '1/didit/2', '1/comprobando']) expect(navDe(`/piloto/${r}`)).toBeNull()
   })
 })
 

@@ -25,6 +25,7 @@ export type TeclaProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children
   led?: ColorLed
   /** Tecla enclavada: se queda pulsada, aluminio pulsado y LED encendido (R19). */
   enclavada?: boolean
+  /** En la principal, la flecha por defecto; `null` la quita (cuando el texto es largo, como en Paper). */
   icono?: keyof typeof ICONOS | ReactNode
   /** Solo para enseñar el estado en /ds. */
   forzarPulsada?: boolean
@@ -60,7 +61,7 @@ export function Tecla({ variante = 'secundaria', children, led, enclavada, icono
             {colorLed && <Led color={colorLed} />}
             {children}
           </span>
-          {ico ?? ICONOS.flecha}
+          {icono === null ? null : (ico ?? ICONOS.flecha)}
         </>
       ) : (
         <>

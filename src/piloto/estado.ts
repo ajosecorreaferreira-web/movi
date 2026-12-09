@@ -20,6 +20,8 @@ type Estado = {
   anaAPunto: boolean
   anaRepetiria: boolean
   nivel: string | null
+  /** «¿Cómo te llamamos?» (app core 2.3): el nombre de pila. Se cambia en Yo › Tu ficha. */
+  nombrePila: string
   pista: string
   variante: string
   /** Número de serie en curso (flujo 3). */
@@ -68,6 +70,7 @@ const INICIAL = {
   anaAPunto: true,
   anaRepetiria: true,
   nivel: null,
+  nombrePila: 'Alex', // el de la demo con Google (piloto v0.6); Apple y el correo lo dejan vacío al entrar
   pista: 'Llevo una mochila amarilla',
   variante: 'CON PESO',
   serie: 2,
