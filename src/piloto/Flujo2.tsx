@@ -73,6 +73,7 @@ export function Proximo() {
   if (quedadas.some((q) => q.con === 'ana' && q.estado === 'cancelada')) {
     return (
       <Movil cabecera={<div className="movil-cabecera" style={{ paddingLeft: 20 }}><span className="eti eti-11 eti-3">MI GENTE</span></div>} nav="MI GENTE" pie={<Tecla variante="principal" onClick={() => navegar('/piloto/1/cerca')}>Ver planes</Tecla>}>
+        <Titulo tam={34}>Mi gente</Titulo>
         <Texto>Aún no has repetido con nadie. Cuando alguien y tú digáis «repetiría», aparecerá aquí.</Texto>
       </Movil>
     )

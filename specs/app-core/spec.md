@@ -5,7 +5,7 @@
 **Cambios 0.7 (decisiones de José sobre el PR #4, 8 dic):**
 - Normas (1.6): la frase de entrada es «Así cuidamos Movi. Si alguien no las cumple, el equipo lo revisa.».
 - El bloque AYUDA de Yo › Ajustes, con «Normas», se queda y está en Paper.
-- Mi gente sin planes: «Aún no has repetido con nadie…» con la tecla VER PLANES (11.4).
+- Mi gente sin planes: título «Mi gente» y «Aún no has repetido con nadie…» con la tecla VER PLANES (11.4).
 - Revisiones (1.3): una por decisión. Si se mantiene, es definitiva en Movi y se dice adónde acudir (DSA, artículos 20 y 21).
 - La confirmación de «Algo no fue bien» depende de la prioridad (1.2): urgente y alta, 24 horas; normal, 3 días.
 
@@ -402,7 +402,7 @@ El flujo 2 cubre la pareja. En grupo cambia esto:
 1. **Sin conexión:** una franja arriba, «SIN CONEXIÓN · LO GUARDAMOS Y LO MANDAMOS AL VOLVER». Cerca muestra lo último que se cargó con su hora. El entreno funciona entero sin red una vez abierto. Las respuestas y valoraciones se guardan y se mandan al volver.
 2. **Plan lleno:** al abrirlo, «Este plan está completo.» y otros planes de esa hora y zona. Si estabas dentro, nada cambia.
 3. **Plan cancelado:** «Este plan ya no sigue.» y, si existe, otro cerca a esa hora con «ME APUNTO». Sin decir por qué ni por quién.
-4. **Sin planes:** nunca vacío (R24 de conexión). En Mi gente, sin nadie con quien hayas repetido (v0.7): «Aún no has repetido con nadie. Cuando alguien y tú digáis «repetiría», aparecerá aquí.» con la tecla «VER PLANES», que lleva a Cerca. En Cerca: «PROPONER UN PLAN» en un punto Movi, las sesiones municipales gratis y «Probar ahora · 5 min».
+4. **Sin planes:** nunca vacío (R24 de conexión). En Mi gente, sin nadie con quien hayas repetido (v0.7): el título «Mi gente» (Archivo 250 a 34 px, como «Cerca de ti»; ajuste del 8 dic, tarde), «Aún no has repetido con nadie. Cuando alguien y tú digáis «repetiría», aparecerá aquí.» con la tecla «VER PLANES», que lleva a Cerca. En Cerca: «PROPONER UN PLAN» en un punto Movi, las sesiones municipales gratis y «Probar ahora · 5 min».
 5. **Ubicación denegada:** elegir barrio, sin volver a preguntar.
 6. **No hemos podido comprobarlo (Didit):** «No hemos podido comprobar tu identidad. Pasa a veces con la luz o los reflejos.» Teclas: «PROBAR OTRA VEZ» y «EN PERSONA». Sin culpa y sin contar el motivo técnico.
 7. **Cuenta en pausa o suspendida:** una sola pantalla con el motivo, la medida, hasta cuándo y «NO ESTOY DE ACUERDO» (1.3). En la pausa preventiva, antes de la decisión: «Tu cuenta está en pausa mientras revisamos un aviso. Lo resolvemos en menos de 24 horas.» y «NO ESTOY DE ACUERDO» (v0.5). Al pulsarla, en la misma pantalla: «Hemos recibido tu petición. La revisamos en 7 días como mucho.» (v0.6). Si se mantiene, el texto de 1.3 y sin la tecla: no se puede pedir otra (v0.7).
