@@ -1,7 +1,17 @@
 # app-core/spec.md — De la demo a la app con gente de verdad
 
-**Versión:** 0.7
-**Fecha:** 2026-12-08
+**Versión:** 0.8
+**Fecha:** 2026-12-09
+**Cambios 0.8 (José, 9 dic): empieza la fase 1 real.**
+- D1 resuelta: el dominio es `movideporte.es` (`DOMINIO` en `src/lib/marca.ts`).
+- Supabase está en Zúrich (eu-central-2). Suiza no es UE, pero tiene decisión de adecuación de la Comisión Europea.
+- Nueva sección 2.2 con lo que entra en esta rama:
+  - las tablas de 2.1 como migraciones con RLS;
+  - la capa `real` de `src/lib/datos/`;
+  - las cuentas con enlace mágico;
+  - los tests de AC2 y AC3.
+- Entrar con Google, con Apple y Didit quedan para después (2.2).
+
 **Cambios 0.7 (decisiones de José sobre el PR #4, 8 dic):**
 - Normas (1.6): la frase de entrada es «Así cuidamos Movi. Si alguien no las cumple, el equipo lo revisa.».
 - El bloque AYUDA de Yo › Ajustes, con «Normas», se queda y está en Paper.
@@ -204,7 +214,7 @@ type NormaId = 'N1' | 'N2' | 'N3' | 'N4' | 'N5' | 'N6' | 'N7' | 'N8'
 
 | Pieza | Elección | Por qué |
 |---|---|---|
-| Base de datos, cuentas, tiempo real y archivos | **Supabase**, región de la UE | Postgres con reglas por fila (RLS), cuentas con Google, Apple y correo, canales en tiempo real para el chat y la señal, archivos para los audios. Datos en la UE. |
+| Base de datos, cuentas, tiempo real y archivos | **Supabase**, proyecto `movi.deporte`, región eu-central-2 (Zúrich, Suiza) | Postgres con reglas por fila (RLS), cuentas con Google, Apple y correo, canales en tiempo real para el chat y la señal, archivos para los audios. Suiza no es UE, pero tiene decisión de adecuación de la Comisión Europea: los datos pueden ir allí sin más garantías. Así lo dice la política de privacidad. |
 | Funciones de servidor | Funciones de Vercel en `api/` (ya existen) y funciones de Supabase para los webhooks | Las claves (Didit, Brevo, Supabase de servicio) viven solo en el servidor. |
 | Correo | **Brevo** (ya elegido para la lista) | Correos de cuenta, avisos y resúmenes. |
 | Avisos al móvil | **Web Push** con claves VAPID | En Android, siempre. En iPhone, solo si la app está añadida a la pantalla de inicio (iOS 16.4 o posterior): por eso el correo es siempre la alternativa. |
@@ -238,7 +248,7 @@ type NormaId = 'N1' | 'N2' | 'N3' | 'N4' | 'N5' | 'N6' | 'N7' | 'N8'
 
 ```ts
 type Perfil = {
-  id: string; nombrePila: string; creada: string
+  id: string; nombrePila: string | null; creada: string      // null: enlace mágico sin nombre (D7)
   nivel: Nivel; zona: { barrio: string; celda: string }       // A2
   mayorDeEdad: true
   estado: 'activa' | 'pausa_preventiva' | 'pausa_pareja' | 'suspendida' | 'baja'
@@ -269,6 +279,88 @@ type AvisoPrueba = { avisoId: string; chatId: string; copiado: string }   // tab
 type Suscripcion = { perfilId: string; endpoint: string; claves: { p256dh: string; auth: string } }
 type Evento = { nombre: string; perfilId?: string; fecha: string; datos?: Record<string, string | number> }
 ```
+
+### 2.2 Fase 1 real (v0.8, rama `feat/app-core-fase1`)
+
+**Qué entra:**
+- Las tablas de 2.1 como migraciones, en `supabase/migrations/`, con RLS (A1).
+- La capa `real` de `src/lib/datos/`, con Supabase.
+- Las cuentas con enlace mágico.
+- Los tests de AC2 y AC3.
+
+**Qué queda para después:**
+- Entrar con Google y con Apple (D3).
+- Didit: hasta entonces, `identidades` solo la escribe el servidor.
+- Web Push y el aviso al móvil del equipo (S3).
+- El panel del equipo con datos reales.
+- Pasar las pantallas del piloto a la capa `real`. El piloto sigue en `demo` (A4, AC4).
+
+**Variables.** Los nombres están en `.env.example`; los valores, en Vercel, en Production y Preview.
+- **El navegador** usa solo `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- **El servidor** (`api/`) usa `SUPABASE_URL` y `SUPABASE_SECRET_KEY`.
+- Las variables de la integración de Supabase en Vercel (`NEXT_PUBLIC_*`, `POSTGRES_*`) no se usan ni se borran.
+
+**Modo de datos.** `modoDatos()` devuelve `'real'` cuando existen las dos `VITE_SUPABASE_*`; si no, `'demo'`. El piloto y `/equipo` siguen en `demo` hasta que cada pantalla pase a `real` con su spec. Con el panel de demo activo (`?demo` o tres toques), el enlace mágico tampoco se manda: el piloto se recorre entero en una preview (AC4).
+
+**Tablas** (`snake_case` en la base de datos, `camelCase` en TypeScript, con los mismos nombres de 2.1):
+
+| Tabla | Tipo | Quién lee | Quién escribe |
+|---|---|---|---|
+| `perfiles` | `Perfil` | Cada persona, la suya. El equipo, todas. Lo de las demás personas se lee en la vista `perfiles_visibles` | Cada persona crea y cambia la suya: nombre, nivel, zona, `visible` y preferencias. Nunca su `estado` |
+| `equipo` | quién es del equipo | Cada persona, solo su fila (para saber si es del equipo) | Nadie desde el cliente |
+| `identidades` | `Identidad` | Cada persona, la suya. El equipo | Solo el servidor (Didit, recepción) |
+| `locales` | `Local` | Los activos los ve cualquiera, sin CIF ni acuerdo. El equipo los ve todos | El equipo |
+| `planes` | `Plan` | Con sesión y una cuenta que puede ver planes (1.3), los que no organiza ni crea alguien bloqueado en un sentido u otro (1.1), y sin nadie bloqueado dentro salvo que ya estés | Quien lo crea, con la cuenta `activa` (o `pausa_pareja` si no es en pareja). Después solo lo deja abierto o lo cancela: una quedada cancelada no vuelve. En pareja, 2 plazas |
+| `inscripciones` | `Inscripcion` | Las tuyas y las de los planes en los que estás, si tu cuenta puede ver planes | Apuntarse: las tuyas, con el filtro de cuenta, bloqueos, identidad y plazas. Salir: solo con `salir_del_plan()`. Del resto, solo la variante |
+| `bloqueos` | `Bloqueo` | Solo quien bloquea (S4) | Solo quien bloquea, sobre sí |
+| `avisos` | `Aviso` + `de` | Quien avisó, sus avisos. El equipo, en la vista `cola_equipo`, sin `de` (S4) y con `personas_distintas`, cuántas personas distintas avisaron de esa cuenta (1.4, sin decir quiénes). La persona denunciada, solo los ids de los avisos que tuvieron consecuencia (decisión o pausa preventiva), con `ids_avisos_sobre_mi()` | Quien avisa, con `de` = su cuenta. El estado lo cambia solo una decisión |
+| `decisiones` | `Decision` | El equipo. La persona afectada, las suyas (S5) | El equipo |
+| `revisiones` | `Revision` + `id`, `perfilId` y `avisoId` (`RevisionReal`) | Quien la pide. El equipo | Quien la pide, una por decisión sobre su cuenta, o una por aviso mientras está en pausa preventiva y sin decisión; el equipo la resuelve |
+| `avisos_pruebas` | `AvisoPrueba` | Solo el equipo | Solo el servidor |
+| `suscripciones` | `Suscripcion` | Cada persona, las suyas | Cada persona, las suyas |
+| `eventos` | `Evento` | Solo el equipo | Cada persona, los suyos |
+| `notificaciones` | `Notificacion` de producto + `perfilId` | Cada persona, las suyas | Solo el servidor |
+| `sesiones` | `Sesion` de 2.1 | Cada persona, las suyas. El equipo, para las métricas (13) | Cada persona, las suyas |
+
+**Lo que hace la base de datos sola:**
+- **Al llegar un aviso:**
+  - pone la prioridad de su categoría (1.3), `llego` y `estado: 'abierto'`;
+  - aplica la medida automática: pausa preventiva si es urgente y pausa de pareja si es alta. Nunca rebaja una suspensión ni una baja.
+- **Al apuntarse:** se bloquea el plan mientras se cuentan las plazas; con la última, el plan pasa a `lleno`. Al salir, vuelve a `abierto`.
+- **Al decidir el equipo:**
+  - solo sobre un aviso que no esté cerrado;
+  - cierra el aviso y cambia el estado de la cuenta con la misma tabla de gravedad de la demo;
+  - exige norma salvo con `ninguna` (1.6).
+- **Al resolver una revisión como `cambiada`:** la cuenta vuelve a `activa`, salvo que esté suspendida o de baja por otra decisión más grave que la revisada.
+- **Ninguna función ni vista devuelve `avisos.de`** a nadie más que a quien avisó (S4).
+
+**Cuentas con enlace mágico** (3, con Supabase Auth):
+- En «Registro 1 de 2 · Cuenta», con el modo `real`, «Enviarme un enlace» llama a `signInWithOtp`. La vuelta es `/piloto/1/nivel`, en el mismo origen: dominio, preview o localhost, como las URL de vuelta de Supabase.
+- Después, bajo la tecla, en vez de la línea de avisos: «Te hemos mandado un enlace a tu correo. Ábrelo en este móvil.» (texto pendiente de pintar en Paper).
+- Con un correo mal escrito: «Revisa el correo.»
+- Si falla el envío: «No hemos podido mandarlo. Prueba otra vez en un rato.»
+- Las teclas de Google y Apple siguen como en la demo hasta su bloque.
+
+**Reglas de la fase 1:**
+- **F1 —** Toda tabla de `public` tiene RLS activado y ningún permiso para `anon`, salvo `locales` activos.
+- **F2 —** El cliente nunca cambia `perfiles.estado`, `prioridad`, `llego`, ni ninguna tabla del equipo.
+- **F3 —** Las migraciones no se editan una vez aplicadas: los cambios van en una migración nueva.
+- **F4 —** Sin sesión no se ejecuta ninguna función de la base de datos. Con sesión, solo las que usan las políticas, más `salir_del_plan()` e `ids_avisos_sobre_mi()`.
+
+**Queda abierto en la fase 1 (para sus bloques o para José):**
+- **Perfil real:** `crearPerfil` existe, pero ninguna pantalla lo llama hasta que haya «Tengo 18 años o más» (D8). El nombre de pila espera a D7.
+- **Tipos y capa `real` de las demás tablas:** `Identidad`, `Local`, `AvisoPrueba`, `Suscripcion`, `Evento`, `Notificacion` y `Sesion` entran con el bloque que las usa (Didit, sitios, avisos, entreno). Las tablas y su RLS ya están.
+- **Las dos capas no comparten firma.** La demo es síncrona y la `real` asíncrona. La interfaz común se hace cuando la primera pantalla pase a `real`.
+- **Volver a un plan** del que saliste no se puede todavía, y `ha_venido` y `no_vino` (R28 de conexión) los escribirá quien organiza en su bloque (6).
+- **Pausas con fecha:** `pausa_pareja_7` y `pausa_pareja_30` aún no guardan «hasta» (11.7), ni la revisión quién la resolvió y cuándo.
+- **Borrar la cuenta (AC8):** `avisos.sobre` y `decisiones.equipo_id` no se borran en cascada. Cómo se anonimiza lo ligado a avisos se decide con el borrado.
+- **D9 — Avisos sin conocerse.** Hoy cualquiera con sesión puede avisar de cualquier cuenta, y un aviso urgente la pausa al momento (S3). ¿Se exige haber compartido plan o chat, y un límite de avisos al día? Decisión de José.
+- **D10 — `perfiles_visibles`.** Hoy lista a todas las cuentas visibles (nombre, nivel, barrio y sello) a cualquiera con sesión. ¿Se limita a quien comparte plan o aparece en un plan que ves? Decisión de José, antes de que una pantalla la use.
+
+**Pruebas:**
+- **AC2:** `tests/rls/`. Cada test carga las migraciones en un Postgres en memoria (PGlite), con el esquema mínimo de Supabase (`auth.uid()` y los roles `anon`, `authenticated` y `service_role`). Para cada tabla con datos de personas, una persona no lee lo de otra.
+- **AC2, además:** que el equipo no lee `avisos.de`, que sin sesión no se ejecuta ninguna función, que una revisión no rebaja una suspensión, que no se vuelve a entrar en un plan con `update`, que el plan se llena y que una quedada cancelada no se reabre.
+- **AC3:** `tests/claves-dist.test.ts` compila con claves de servidor falsas en el entorno y comprueba que no llegan; `npm run audit:claves`, después de `build`, busca lo mismo en el `dist/` real: los valores de las variables de servidor (si están en el entorno), las claves secretas de Supabase (`sb_secret_`), cualquier JWT con `"role":"service_role"` y los nombres `SUPABASE_SECRET_KEY` y `BREVO_API_KEY`.
 
 ---
 
@@ -501,12 +593,15 @@ Todo lo de las fases 1 a 3 entra antes del piloto. Si no da tiempo, el piloto se
 
 ## Decisiones abiertas (para José)
 
-1. **D1 — Dominio.** Hace falta antes de la fase 2: los correos de cuenta salen de él, los enlaces mágicos vuelven a él, y Didit pide un correo de empresa. Depende de la marca (Movi o Compás).
+1. **D1 — Dominio. Resuelta (José, 9 dic):** marca Movi y dominio `movideporte.es`; `movideporte.com` redirige a él. El correo es `hola@movideporte.es` y Brevo envía desde `em.movideporte.es`.
 2. **D2 — Quién revisa los avisos.** Con José solo, los plazos de 1.3 dependen de una persona. Hace falta una segunda persona de guardia, aunque sea para los urgentes.
 3. **D3 — Cuenta de Apple.** Entrar con Apple en la web pide la cuenta de desarrollador de Apple (de pago, anual). Sin ella, en iPhone se entra con Google o con correo.
 4. **D4 — Mapa fuera de Las Rozas.** En el piloto, mapa dibujado de Las Rozas sin proveedor (sección 5). Solo si Movi crece a otras zonas hay que elegir proveedor de teselas para MapLibre.
 5. **D5 — Firma en línea** para el acuerdo de los locales. Fase 2 del panel.
 6. **D6 — Fecha del piloto.** La spec del piloto dice 7 de enero. Con las fases 1 a 3 por construir, revisar si llega o se mueve a febrero.
+7. **D7 — El nombre de pila con enlace mágico.** Google da el nombre; el enlace mágico, no. R16 de conexión no deja añadir una pregunta. Mientras José decide, `nombre_pila` puede quedar vacío. Ningún perfil real sale aún en una pantalla (2.2).
+8. **D8 — «Tengo 18 años o más».** Está en 1.4 y en 3, pero ni en Paper ni en el piloto. Sin esa tecla no se crea el perfil real (`mayor_de_edad` es obligatorio).
+9. **D9 — Avisos sin conocerse** y **D10 — `perfiles_visibles`:** ver «Queda abierto en la fase 1» (2.2).
 
 ---
 
@@ -536,6 +631,7 @@ Todo lo de las fases 1 a 3 entra antes del piloto. Si no da tiempo, el piloto se
 
 ## Trazabilidad
 
+- **José, 9 dic:** dominio, Brevo, Supabase (Zúrich) y variables en Vercel; la fase 1 real empieza en la rama `feat/app-core-fase1` (2.2).
 - **Specs relacionadas (7 dic):** `specs/conexion/spec.md` v0.17, `specs/foundations/producto.md` v0.3, `specs/foundations/instrumento.md` v0.22, `specs/workout-engine.md` v1.11, `specs/prototipo-piloto/spec.md` v0.5.
 - **Cambios que pide en otras specs:**
   - Conexión (hechos en v0.15): `paseo` en `FichaCompanero.despues`; excepción a R25 para el texto de «Algo no fue bien».
