@@ -23,7 +23,7 @@ export const persona = (n: number) => `00000000-0000-0000-0000-${String(n).padSt
 export async function crearPersona(db: PGlite, n: number, extra: { estado?: string; equipo?: boolean } = {}) {
   const id = persona(n)
   await db.query('insert into auth.users (id, email) values ($1, $2)', [id, `p${n}@ejemplo.es`])
-  await db.query("insert into public.perfiles (id, nombre_pila, nivel, mayor_de_edad, estado) values ($1, $2, 'activo', true, $3)", [id, `P${n}`, extra.estado ?? 'activa'])
+  await db.query("insert into public.perfiles (id, nombre_pila, nivel, mayor_de_edad, estado) values ($1, $2, 'activo', true, $3)", [id, `P${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n - 1]}`, extra.estado ?? 'activa'])
   if (extra.equipo) await db.query('insert into public.equipo (perfil_id) values ($1)', [id])
   return id
 }
