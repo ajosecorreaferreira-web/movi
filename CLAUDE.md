@@ -13,7 +13,7 @@ La marca es «Movi» (José, 9 dic) y vive en una sola constante: `MARCA` en `sr
 - Rutas: `/` (web de la lista de espera), `/gracias`, `/privacidad`, `/aviso-legal`, `/ds` (el DS en código), `/equipo` (panel del equipo, en demo) y `/piloto/<flujo>/<pantalla>` (el piloto; panel de demo con `?demo` o tres toques en el título).
 - Datos: `src/lib/datos/` con dos versiones (A4 de app core).
   - `datos` es la demo: Zustand persistido en el navegador, clave `movi.datos-demo`. Mueve el piloto y `/equipo`.
-  - `datosReales` usa Supabase: proyecto `movi.deporte`, en Zúrich. Hoy solo la usa el enlace mágico de «Registro 1 de 2».
+  - `datosReales` usa Supabase: proyecto `movi.deporte`, en Zúrich. Hoy la usan el registro (enlace mágico, «¿Cómo te llamamos?» y el nivel) y el nombre en Yo › Tu ficha (app core 2.3).
   - `modoDatos()` da `real` cuando existen las dos `VITE_SUPABASE_*`.
 - Fase 1 real de app core en la rama `feat/app-core-fase1` (spec 2.2):
   - migraciones con RLS en `supabase/migrations/`;

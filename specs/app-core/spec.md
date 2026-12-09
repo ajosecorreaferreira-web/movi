@@ -6,7 +6,8 @@
 - D11 resuelta: «conocerse» es haber tenido un chat abierto (una quedada en pareja aceptada) o una sesión compartida con la asistencia registrada. Apuntarse a un plan de grupo no cuenta. La condición vale para todas las pausas automáticas: urgentes y de prioridad alta (identidad, dinero).
 - D12 resuelta: las iniciales sin sesión entran con Cerca real (R15 de conexión).
 - La tecla pasa a «TENGO 18 O MÁS · SEGUIR», en una línea a 360 y a 390 px.
-- El límite de 5 avisos al día se cierra contra la carrera: bloqueo de la fila del perfil y una restricción única por día y número de aviso.
+- El límite de 5 avisos al día se cierra contra la carrera: un candado por persona al contar y una restricción única por día y número de aviso.
+- Tras la auditoría de la PR #7: el aviso automático de avisos falsos llega a la cola entre 24 y 72 h después (S4), F4 lista `nos_conocemos` y `plan_visible`, el nivel no se vacía una vez elegido, y si el nivel no se guarda, la pantalla lo dice. Se abren D13 y D14.
 **Cambios 0.9 (decisiones de José sobre D7 a D10, 9 dic, tarde): rama `feat/app-core-d7-d10`, sección 2.3.**
 - D7 y D8 resueltas: después de entrar, «¿Cómo te llamamos?» con el nombre de pila y la tecla «TENGO 18 O MÁS · SEGUIR». Es parte del paso de cuenta, no un paso nuevo (R16 de conexión). Al pulsar se crea el perfil real. El nombre se cambia en Yo › Tu ficha.
 - D9 resuelta: cualquiera con sesión puede avisar, pero la pausa preventiva automática de un aviso urgente solo se aplica si quien avisa comparte o ha compartido plan o chat con esa persona; si no, el aviso entra como alta y sin pausa. Como mucho 5 avisos al día por persona. Los avisos falsos repetidos cuentan como N1.
@@ -359,7 +360,7 @@ type Evento = { nombre: string; perfilId?: string; fecha: string; datos?: Record
 - **F1 —** Toda tabla de `public` tiene RLS activado y ningún permiso para `anon`, salvo `locales` activos.
 - **F2 —** El cliente nunca cambia `perfiles.estado`, `prioridad`, `llego`, ni ninguna tabla del equipo.
 - **F3 —** Las migraciones no se editan una vez aplicadas: los cambios van en una migración nueva.
-- **F4 —** Sin sesión no se ejecuta ninguna función de la base de datos. Con sesión, solo las que usan las políticas, más `salir_del_plan()` e `ids_avisos_sobre_mi()`.
+- **F4 —** Sin sesión no se ejecuta ninguna función de la base de datos. Con sesión, solo las que usan las políticas, más `salir_del_plan()`, `ids_avisos_sobre_mi()`, `plan_visible()` y `nos_conocemos()` (v0.10). Un test compara la lista exacta.
 
 **Queda abierto en la fase 1 (para sus bloques o para José):**
 - **Perfil real:** resuelto en 2.3 (D7 y D8).
@@ -375,7 +376,7 @@ type Evento = { nombre: string; perfilId?: string; fecha: string; datos?: Record
 - **AC2, además:** que el equipo no lee `avisos.de`, que sin sesión no se ejecuta ninguna función, que una revisión no rebaja una suspensión, que no se vuelve a entrar en un plan con `update`, que el plan se llena y que una quedada cancelada no se reabre.
 - **AC3:** `tests/claves-dist.test.ts` compila con claves de servidor falsas en el entorno y comprueba que no llegan; `npm run audit:claves`, después de `build`, busca lo mismo en el `dist/` real: los valores de las variables de servidor (si están en el entorno), las claves secretas de Supabase (`sb_secret_`), cualquier JWT con `"role":"service_role"` y los nombres `SUPABASE_SECRET_KEY` y `BREVO_API_KEY`.
 
-### 2.3 Después de entrar, avisos y lo que se ve (v0.9, rama `feat/app-core-d7-d10`)
+### 2.3 Después de entrar, avisos y lo que se ve (v0.9 y v0.10, rama `feat/app-core-d7-d10`)
 
 **Principio.** Una cuenta real tiene nombre y es de una persona adulta desde el primer toque, un aviso solo pausa a alguien si viene de quien lo conoce, y nadie puede listar a todo el mundo.
 
@@ -405,7 +406,7 @@ type NombrePila = string   // sin espacios a los lados, 1 a 20 caracteres, solo 
 ```
 
 **Lo que es «conocerse» (D9, D10 y D11, v0.10).** Dos cuentas se conocen si se cumple una de estas dos:
-- **Chat abierto (quedada aceptada):** las dos están en un plan en pareja, una porque lo creó u organiza y la otra con su inscripción, en cualquier estado. En Movi el chat se abre cuando se acepta la quedada en pareja (conexión). Por eso, mientras no haya tabla de chat, es la prueba de que lo hubo.
+- **Chat abierto (quedada aceptada):** las dos cuentas están en un plan en pareja: una cuenta lo creó u organiza y la otra tiene su inscripción, en cualquier estado. En Movi el chat se abre cuando se acepta la quedada en pareja (conexión). Por eso, mientras no haya tabla de chat, es la prueba de que lo hubo.
 - **Sesión compartida con asistencia registrada:** en el mismo plan, de cualquier formato, al menos una tiene la asistencia `ha_venido` y la otra también vino (`ha_venido`) o lo creó u organiza.
 
 Apuntarse a un plan de grupo, sin más, no cuenta. La función `se_conocen(a, b)` es el único sitio donde se mira, y `nos_conocemos(otra)` la pregunta solo sobre ti. Cuando entre la tabla de chat (fase 2), la misma migración que la cree la suma a `se_conocen`, y la del sí mutuo (fase 3), a `perfiles_visibles`.
@@ -415,6 +416,8 @@ Apuntarse a un plan de grupo, sin más, no cuenta. La función `se_conocen(a, b)
 - **Pausa solo con relación (D9 y D11):** toda medida automática (la pausa preventiva del urgente y la pausa de pareja del alta) se aplica solo si quien avisa se conoce con la persona. Si no, el aviso no cambia el estado, y uno urgente se guarda con prioridad `alta`. En la cola del equipo se reconoce por su categoría urgente con prioridad alta. Su plazo y la confirmación a quien avisa son los de alta: 24 h y «Lo revisamos en menos de 24 horas.».
 - **Límite:** como mucho 5 avisos al día (día de Madrid) por persona. El sexto lo rechaza la base de datos con el código `P0001` y el mensaje «limite_avisos». Contra la carrera (v0.10): al contar, se bloquea la fila del perfil de quien avisa, y cada aviso guarda `dia` y `numero` (1 a 5) con una restricción única por persona, día y número. Dos avisos a la vez nunca pasan de 5. El texto de la pantalla entra cuando «Algo no fue bien» pase a `real`.
 - **Avisos falsos:** la decisión del equipo lleva `aviso_falso` (solo con la medida `ninguna`). Con el segundo aviso falso de la misma persona que avisó (`de`), sin ventana de tiempo, y si no hay ya uno abierto, la base de datos abre un aviso sobre ella: categoría `avisos_falsos`, prioridad normal, sin `de`, con el texto «Avisos falsos repetidos (N1).» El equipo lo decide con N1. Desde el cliente nadie crea un aviso `avisos_falsos`.
+  - Para que el equipo no relacione el aviso falso que acaba de cerrar con la cuenta que aparece (S4), el automático llega (`llego`) entre 24 y 72 h después, a una hora al azar, y `cola_equipo` no lo enseña hasta entonces. Con pocos avisos, aun así se puede deducir: ver D13.
+  - Los avisos automáticos (`filtro_automatico` y `avisos_falsos`) nunca llevan `de`.
 
 **Lo que se ve de otra persona (D10).** `perfiles_visibles` devuelve tu perfil y, de las demás cuentas visibles (`visible`, cuenta activa o en pausa de pareja, sin bloqueo en ningún sentido), solo:
 - quien sale en un plan que puedes ver (lo creó, lo organiza o está dentro);
@@ -427,7 +430,10 @@ Con sesión, el nombre de pila. Sin sesión, `perfiles_visibles` no se lee (F1).
 
 **Otros cambios de la base de datos** (migración nueva, F3):
 - `perfiles.nombre_pila` es obligatorio: recortado, 1 a 20 caracteres, sin números ni «@».
-- `perfiles.nivel` puede estar vacío. Sin nivel, `puedo_quedar()` es falso: no se crea un plan ni se apunta (R16 de conexión).
+- `perfiles.nivel` puede estar vacío hasta el paso 2; una vez elegido, se cambia pero no se vacía. Sin nivel, `puedo_quedar()` es falso: no se crea un plan ni se apunta (R16 de conexión). Si en «Registro 2 de 2» el nivel no se guarda, la pantalla dice «No hemos podido guardarlo. Prueba otra vez en un rato.» y no avanza.
+- La migración pone «Sin nombre» a un perfil que existiera sin nombre válido, para que el cambio no falle; la persona lo corrige en Tu ficha.
+- **Límite y carrera:** el candado es de aviso (`pg_advisory_xact_lock`), no de fila, para que dos personas que se avisan a la vez no se bloqueen entre sí. Los tests usan PGlite, que tiene una sola conexión: no puede crear dos avisos de verdad a la vez. Lo que garantiza F8 ante una carrera es el índice único, y eso sí se prueba.
+- **La demo** no imita D9, D11 ni F8: en el piloto, cada aviso es sobre alguien de una quedada (Ana o Lucía), y el límite no se alcanza.
 - `plan_visible(plan)` reúne la regla de `planes_leer` para que la política y la vista digan lo mismo.
 
 **Reglas de 2.3:**
@@ -439,7 +445,7 @@ Con sesión, el nombre de pila. Sin sesión, `perfiles_visibles` no se lee (F1).
 **Pruebas (AC2, tests de RLS y de función en `tests/rls/`):**
 - un perfil sin nombre, con más de 20 caracteres, con espacios a los lados, con números o con emoji no entra; uno con tilde, guion o dos nombres sí; sin nivel no se crea un plan ni se apunta;
 - un aviso urgente de alguien que se conoce pausa; de alguien que no, queda en alta y el estado no cambia; uno alta de alguien que no se conoce no pausa de pareja; uno alta de alguien que se conoce, sí;
-- se conocen: una quedada en pareja aceptada, o una sesión con asistencia registrada; no se conocen: apuntarse al mismo grupo, ni crear cada una su plan;
+- se conocen: una quedada en pareja aceptada, o una sesión con asistencia registrada; no se conocen: apuntarse al mismo grupo, ni que cada cuenta cree su plan;
 - el sexto aviso del día no entra, tampoco con dos avisos a la vez; la restricción única rechaza un número repetido;
 - dos avisos falsos de la misma persona abren un aviso `avisos_falsos` sobre ella, sin `de`; un tercero no abre otro mientras ese siga abierto; desde el cliente no se crea uno;
 - `perfiles_visibles` devuelve a quien sale en tus planes y a quien te conoce, no a una cuenta sin relación, ni a nadie sin sesión.
@@ -687,6 +693,8 @@ Todo lo de las fases 1 a 3 entra antes del piloto. Si no da tiempo, el piloto se
 9. **D10 — `perfiles_visibles`. Resuelta (José, 9 dic):** solo quien sale en tus planes, quien te conoce y tu gente (2.3).
 10. **D11 — Conocerse para pausar. Resuelta (José, 9 dic):** chat abierto (quedada en pareja aceptada) o sesión compartida con asistencia registrada; apuntarse a un grupo no cuenta; la condición vale para toda pausa automática (2.3).
 11. **D12 — Qué ve `anon`. Resuelta (José, 9 dic):** las iniciales sin sesión de R15 de conexión entran con Cerca real (2.3).
+12. **D13 — Avisos falsos frente a S4.** Para sancionar con N1 a quien avisa en falso, el equipo tiene que saber de qué cuenta se trata. El retraso de 24 a 72 h dificulta relacionarlo con el aviso falso cerrado, pero con pocos avisos se puede deducir. ¿S4 admite esta excepción frente al equipo (la DSA, artículo 23, prevé suspender a quien manda avisos manifiestamente infundados), o se quita el aviso automático y lo revisa otra persona del equipo distinta de la que decidió?
+13. **D14 — Apuntarse a una quedada en pareja abierta.** Con D11, apuntarse a la quedada en pareja de alguien ya es «chat abierto», así que quien quiera pausar a alguien puede apuntarse y avisar (los 5 al día lo frenan). ¿Basta, o se pide que la quedada haya llegado a su hora, o `ha_venido`? Además, en Movi una pausa que solo llega de quien quedó contigo deja deducir que quien avisó está entre tus quedadas: es la tensión de D9 con S4.
 
 ---
 
