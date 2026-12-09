@@ -96,6 +96,28 @@ export type RevisionReal = Revision & { id: string; perfilId: string; avisoId?: 
 
 export type ResultadoEnlace = 'enviado' | 'correo' | 'error'
 
+/**
+ * El código del correo (antes de quedar, 1). Las cifras tienen que ser las de Supabase › Authentication › Email ›
+ * «Email OTP Length»: si allí cambian, se cambian aquí y la pantalla las sigue (no da por hecho 6).
+ */
+export const CIFRAS_CODIGO = 6
+/** Caducidad del código y espera para reenviar, las de Supabase por defecto (1 hora y 60 s). */
+export const CADUCIDAD_CODIGO_S = 3600
+export const REENVIO_S = 60
+export type ResultadoCodigo = 'dentro' | 'mal' | 'caducado' | 'error'
+
+/** Solo las cifras, hasta CIFRAS_CODIGO: admite pegar «123 456» o el asunto del correo entero. */
+export const leerCodigo = (texto: string): string => (texto.match(/\d/g) ?? []).join('').slice(0, CIFRAS_CODIGO)
+
+/**
+ * Supabase responde igual (`otp_expired`) a un código mal escrito y a uno caducado. Se distinguen por el tiempo desde
+ * que se mandó: pasada la caducidad, «caducado»; antes, «mal». Cualquier otro fallo (red, límite de envíos), «error».
+ */
+export function motivoFalloCodigo(codigo: string | undefined, segundosDesdeEnvio: number): Exclude<ResultadoCodigo, 'dentro'> {
+  if (codigo !== 'otp_expired' && codigo !== 'invalid_credentials') return 'error'
+  return segundosDesdeEnvio >= CADUCIDAD_CODIGO_S ? 'caducado' : 'mal'
+}
+
 export const datosReales = {
   /**
    * Cuentas con enlace mágico (3, 2.2). La vuelta es «¿Cómo te llamamos?» (2.3), en el mismo origen (dominio, preview o localhost), que está entre
@@ -107,6 +129,15 @@ export const datosReales = {
     try {
       const { error } = await (await cliente()).auth.signInWithOtp({ email: e, options: { emailRedirectTo: vuelta, shouldCreateUser: true } })
       return error ? 'error' : 'enviado'
+    } catch {
+      return 'error'
+    }
+  },
+  /** Entrar con el código de 6 cifras del mismo correo (antes de quedar, 1): `verifyOtp` con `type: 'email'`. */
+  async entrarConCodigo(email: string, codigo: string, enviadoEn: number): Promise<ResultadoCodigo> {
+    try {
+      const { error } = await (await cliente()).auth.verifyOtp({ email: email.trim().toLowerCase(), token: codigo, type: 'email' })
+      return error ? motivoFalloCodigo(error.code, (Date.now() - enviadoEn) / 1000) : 'dentro'
     } catch {
       return 'error'
     }

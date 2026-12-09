@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aDecision, aPerfil, aPlan, modoDatos, urlSupabase, type FilaPerfil, type FilaPlan } from './real'
+import { aDecision, aPerfil, aPlan, CADUCIDAD_CODIGO_S, CIFRAS_CODIGO, leerCodigo, modoDatos, motivoFalloCodigo, urlSupabase, type FilaPerfil, type FilaPlan } from './real'
 
 describe('app core 2.2: modo de datos', () => {
   it('real solo con las dos variables públicas de Supabase', () => {
@@ -18,6 +18,24 @@ describe('app core 2.2: la URL de Supabase', () => {
       'https://x.supabase.co/rest/v1/',
       ' https://x.supabase.co/rest/v1// ',
     ]) expect(urlSupabase(url), url).toBe('https://x.supabase.co')
+  })
+})
+
+describe('antes de quedar 1: el código del correo', () => {
+  it('se queda con las cifras, también al pegar el código con espacios o el asunto entero', () => {
+    expect(CIFRAS_CODIGO).toBe(6)
+    expect(leerCodigo('123456')).toBe('123456')
+    expect(leerCodigo(' 123 456 ')).toBe('123456')
+    expect(leerCodigo('Tu código de Movi: 482913')).toBe('482913')
+    expect(leerCodigo('12345678')).toBe('123456')
+    expect(leerCodigo('abc')).toBe('')
+  })
+  it('mal antes de la caducidad, caducado después; cualquier otro fallo es error', () => {
+    expect(motivoFalloCodigo('otp_expired', 30)).toBe('mal')
+    expect(motivoFalloCodigo('otp_expired', CADUCIDAD_CODIGO_S)).toBe('caducado')
+    expect(motivoFalloCodigo('invalid_credentials', 10)).toBe('mal')
+    expect(motivoFalloCodigo('over_request_rate_limit', 10)).toBe('error')
+    expect(motivoFalloCodigo(undefined, 10)).toBe('error')
   })
 })
 

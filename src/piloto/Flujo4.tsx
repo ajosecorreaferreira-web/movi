@@ -108,7 +108,7 @@ export function Mas() {
       </div>
       <div role="radiogroup" aria-label="¿Cómo encajasteis? Del 1 (poco) al 5 (mucho)" style={{ display: 'flex', gap: 8 }}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={nota === n} className={`tecla ${nota === n ? 'enclavada' : ''}`} style={{ height: 52, flexDirection: 'column', gap: 4, padding: 0, fontSize: 14 }} onClick={() => { suena.tecla(); setNota(n) }}>
+          <button key={n} type="button" role="radio" aria-checked={nota === n} className={`tecla ${nota === n ? 'enclavada' : ''}`} style={{ height: 48, flexDirection: 'column', gap: 4, padding: 0, fontSize: 14 }} onClick={() => { suena.tecla(); setNota(n) }}>
             {nota === n && <Led color="gente" tam={7} />}
             {n}
           </button>

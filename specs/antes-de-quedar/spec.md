@@ -165,6 +165,10 @@ Hoy conviven 8 alturas (58, 56, 52, 48, 44, 38, 24 y 23 px). Pasan a ser 3:
 
 ---
 
+## Apuntes de la construcción (secciones 1 y 4, 9 dic)
+- **1:** el campo lleva la etiqueta «CÓDIGO». Si no se puede comprobar (red, límite de envíos): «No hemos podido comprobarlo. Prueba otra vez en un rato.» Supabase responde igual a un código mal y a uno caducado (`otp_expired`): se distinguen por el tiempo desde el envío (más de 1 hora, caducado). Las cifras viven en `CIFRAS_CODIGO` (`src/lib/datos/real.ts`), igual que «Email OTP Length» de Supabase. En la demo, cualquier código de 6 cifras entra. La pantalla tiene ruta propia: `/piloto/1/revisa-tu-correo`.
+- **4:** los días de la semana se dibujan a 48 de alto y, con la flecha arriba (Instrumento v0.25), pulsan en 46 de ancho a 360 px: la fila no necesita desplazarse. El interruptor se mide entero (la pista, 48). No se miden, por no ser teclas ni campos: tarjetas, filas, la pantalla negra que se toca, la navegación de abajo (64), el área de texto de «Cuéntanos» y la casilla.
+
 ## Criterios de aceptación
 
 1. Con Movi instalada en un iPhone, se entra con el código sin salir de la app; con la app Mail, el código aparece encima del teclado.
