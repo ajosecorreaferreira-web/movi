@@ -48,7 +48,8 @@ export function Tecla({ variante = 'secundaria', children, led, enclavada, icono
     <button
       type="button"
       className={clases.filter(Boolean).join(' ')}
-      aria-pressed={enclavada === undefined ? undefined : enclavada}
+      // Con role «radio», «checkbox» o «switch» el estado va en aria-checked (lo pone quien la usa), nunca aria-pressed.
+      aria-pressed={enclavada === undefined || (resto.role && ['radio', 'checkbox', 'switch'].includes(resto.role)) ? undefined : enclavada}
       onClick={(e) => {
         if (!silenciosa) suena.tecla()
         onClick?.(e)

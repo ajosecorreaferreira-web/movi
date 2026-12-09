@@ -11,7 +11,8 @@ export type Cuando = { dias: string[]; rango: Rango | null }
  * en un solo control de 44 px que se arrastra (R17), y atajos como alternativa accesible.
  * `horaMax` 18 = «hasta la puesta de sol» (la primera vez, siempre de día). `plegado`: la franja
  * aparece cuando se elige un día, como en «Cerca» de Paper. Con `hoy`, la semana fija de lunes a domingo
- * (Instrumento v0.17): días pasados apagados y sin pulsar, hoy con punto naranja y flecha a la semana siguiente.
+ * (Instrumento v0.17): días pasados apagados y sin pulsar, hoy con punto naranja y flecha a la semana siguiente, arriba a la
+ * derecha, junto a «¿CUÁNDO TE VIENE BIEN?» (v0.25: así cada día pulsa en 44 de ancho, R13).
  * `ancho` (v0.23, la web): resumen en azul a la derecha, días en 7 columnas, la franja como secuenciador de un paso
  * por hora (con `horaMax` 19, doce pasos: el de las 7 va de 7 a 8) y la escala 7 · 10 · 13 · 16 · 19 alineada con el
  * borde de cada paso. El rango va «de a hasta b horas»: MAÑANA 7–13 H son seis pasos. Atajos en dos columnas.
@@ -66,6 +67,21 @@ export function SelectorCuando({
     }
   }
 
+  // La flecha de semana va en la cabecera (R13, 9 dic): así los 7 días caben a 44 de ancho también a 360 px.
+  const flecha = hoy && (
+    <button
+      type="button"
+      className="tecla selector-semana"
+      aria-label={semana === 0 ? 'Semana siguiente' : 'Esta semana'}
+      onClick={() => {
+        suena.tecla()
+        setSemana((s) => (s === 0 ? 1 : 0))
+      }}
+    >
+      {semana === 0 ? <ChevronRight size={18} strokeWidth={1.5} aria-hidden /> : <ChevronLeft size={18} strokeWidth={1.5} aria-hidden />}
+    </button>
+  )
+
   return (
     <div className={ancho ? 'selector selector-ancho' : 'selector'}>
       {ancho ? (
@@ -77,7 +93,10 @@ export function SelectorCuando({
         </div>
       ) : (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>¿CUÁNDO TE VIENE BIEN?</span>
+        <div className="selector-cabeza-movil">
+          <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>¿CUÁNDO TE VIENE BIEN?</span>
+          {flecha}
+        </div>
         <span className="eti eti-10" aria-live="polite" style={{ letterSpacing: '0.04em' }}>
           {resumen(elegidos, valor.rango, elegidos.length || valor.rango ? planes : undefined, sol ? 'HASTA LA PUESTA DE SOL' : 'CUALQUIER HORA')}
         </span>
@@ -100,19 +119,7 @@ export function SelectorCuando({
             />
           )
         })}
-        {hoy && (
-          <button
-            type="button"
-            className="tecla selector-semana"
-            aria-label={semana === 0 ? 'Semana siguiente' : 'Esta semana'}
-            onClick={() => {
-              suena.tecla()
-              setSemana((s) => (s === 0 ? 1 : 0))
-            }}
-          >
-            {semana === 0 ? <ChevronRight size={18} strokeWidth={1.5} aria-hidden /> : <ChevronLeft size={18} strokeWidth={1.5} aria-hidden />}
-          </button>
-        )}
+        {ancho && flecha}
       </div>
 
       {abierto && (

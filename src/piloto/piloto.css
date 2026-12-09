@@ -51,7 +51,8 @@
   .tecla-nivel .desc { margin-left: auto; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
 
   .con-logo { display: inline-flex; align-items: center; gap: 10px; }
-  .casilla { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; cursor: pointer; font-size: 15px; line-height: 1.45; }
+  /* Toda la fila marca la casilla (es su <label>), y la zona pulsable rodea el cuadrado 10 px más: 44 × 44 (R13). */
+  .casilla { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; cursor: pointer; font-size: 15px; line-height: 1.45; padding: 10px; margin: -10px; }
   .casilla input { width: 24px; height: 24px; margin: 0; flex-shrink: 0; accent-color: var(--color-tinta); }
   .tabla-datos { display: flex; flex-direction: column; padding: 4px 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
   .tabla-datos > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; }
@@ -85,7 +86,8 @@
   .burbuja.no-sale { border-style: dashed; background: transparent; }
   .meta-burbuja { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: var(--color-tinta-3); }
   .chat-entrada { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 6px 0 16px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); }
-  .chat-entrada input { flex: 1; border: 0; background: transparent; font-family: var(--font-display); font-size: 16px; color: var(--color-tinta); min-width: 0; }
+  /* R13: el campo ocupa todo el alto de la caja (46 px), no solo la línea de texto. */
+  .chat-entrada input { flex: 1; align-self: stretch; border: 0; background: transparent; font-family: var(--font-display); font-size: 16px; color: var(--color-tinta); min-width: 0; }
   .chat-entrada input:focus-visible { outline: none; }
   .chat-entrada:focus-within { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
   .respuestas { display: flex; flex-wrap: wrap; gap: 8px; }

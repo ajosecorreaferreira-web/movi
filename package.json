@@ -13,7 +13,8 @@
     "audit:ancho": "node scripts/ancho-360.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "audit:claves": "node scripts/claves-dist.mjs"
+    "audit:claves": "node scripts/claves-dist.mjs",
+    "audit:a11y": "node scripts/axe-piloto.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
@@ -42,6 +43,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
     "@vitest/coverage-v8": "^4.1.8",
+    "axe-core": "^4.14.1",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
