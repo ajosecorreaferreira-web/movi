@@ -7,7 +7,7 @@ Uso:
 Formato 2 (specs/workout-engine.md, «Figura de luces»):
   - Suavizado temporal gaussiano (sigma 1,6 fotogramas) de x, y, z.
   - `ladoCercano` decidido UNA vez por pose: media de z de los hombros (0 = izquierdo, 1 = derecho).
-  - `piesFijos`: tobillo, talón y punta clavados a su mediana (sentadilla, zancada estática, remo de pie).
+  - `piesFijos`: tobillo, talón y punta clavados a su mediana (sentadilla, zancada estática, remo inclinado).
   - Huesos rígidos con su longitud mediana. La pierna (muslo + tibia) mide el percentil 95 de la distancia
     cadera–tobillo, repartida como sus medianas: de pie queda recta. De lado, la rodilla por IK de dos huesos,
     del mismo lado que en la pose clave. Codo y muñeca desde el hombro, conservando la dirección. Tronco y
@@ -25,6 +25,7 @@ SIGMA = 1.6
 SEPARACION = 0.17  # torsos entre luces
 PIE = 0.55  # largo del pie dibujado
 PIERNA_PERCENTIL = 0.95
+PIERNA_MIN = 0.75  # por debajo, la pierna no se estira en todo el clip
 L = {'hombro': (11, 12), 'codo': (13, 14), 'muneca': (15, 16), 'cadera': (23, 24), 'rodilla': (25, 26),
      'tobillo': (27, 28), 'talon': (29, 30), 'punta': (31, 32)}
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'design', 'instrumento', 'poses')
@@ -111,6 +112,10 @@ def preprocesar(pose, pies_fijos):
     for e in lados:
         m, t = largo(L['cadera'][e], L['rodilla'][e]), largo(L['rodilla'][e], L['tobillo'][e])
         pierna = percentil([dist(f[L['cadera'][e]], f[L['tobillo'][e]]) for f in F0], PIERNA_PERCENTIL)
+        # Posturas en las que la pierna nunca se estira (sentadilla en pared, puente con la pierna cruzada):
+        # el percentil la acorta y la IK la dibuja recta. Si no llega al 75 % de muslo + tibia, se usa muslo + tibia.
+        if pierna < PIERNA_MIN * (m + t):
+            pierna = 0.98 * (m + t)
         lon[('muslo', e)] = pierna * m / (m + t)
         lon[('tibia', e)] = pierna * t / (m + t)
         lon[('brazo', e)] = largo(L['hombro'][e], L['codo'][e])
@@ -184,7 +189,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('entrada')
     ap.add_argument('salida')
-    ap.add_argument('--pies-fijos', action='store_true', help='sentadilla, zancada estática, remo de pie')
+    ap.add_argument('--pies-fijos', action='store_true', help='sentadilla, zancada estática, remo inclinado')
     a = ap.parse_args()
     ruta = lambda p: p if os.path.isabs(p) else os.path.join(DIR, p)
     pose = json.load(open(ruta(a.entrada)))

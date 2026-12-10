@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { Anillo, AnilloFin, AnilloSemana, Canales, FiguraLuces, Interruptor, Led, MedidorLed, Onda, PASO_MEDIDOR, POSES, decir, suena, Tecla, useMovimientoReducido, useRepeticiones } from '@/ds'
-import { encuadrar, fotogramaAlPorcentaje, type Modo, type Pose } from '@/ds/figura'
-import { PROVISIONALES } from '@/ds/provisionales'
+import { encuadrar, type Modo, type Pose } from '@/ds/figura'
+import { ADELANTO_SILLA, encuadreComo } from '@/ds/poses'
+import { POSES_PILOTO } from './poses'
 import { usePiloto } from './estado'
 import { ENTRENO_PAREJA } from './datos'
 import { lecturasDe, medidor, type Lectura, type Sesion } from './lecturas'
@@ -17,8 +18,9 @@ const ENC_GRANDE = encuadrar(lado, GRANDE.ancho, GRANDE.alto)
 const PAR = { ancho: 150, alto: 220 }
 // Encuadre algo más estrecho que el lienzo: deja sitio a la silla de Ana, que queda detrás de la cadera.
 const ENC_PAR = encuadrar(lado, PAR.ancho - 24, PAR.alto)
-/** «A la silla»: el 55 % de la bajada (R14 de Instrumento, variante de Ana). */
-const SILLA = fotogramaAlPorcentaje(lado, 0.55)
+/** «A la silla» (la variante de Ana), con pose propia: la misma escala y el mismo suelo que tu muñeco. */
+const silla = POSES.sentadilla_silla
+const ENC_SILLA = encuadreComo(ENC_PAR, silla, PAR.ancho - 24)
 /** La voz cuenta al ritmo de la pose: una repetición por vuelta del clip (motor de entrenamiento). */
 const RITMO = lado.duracionMs
 
@@ -59,20 +61,25 @@ function useLatido(activo = true) {
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
-type Figura = { pose: Pose; nombre: string; silla?: boolean; espejo?: boolean; quieta?: boolean; modo?: Modo }
+type Figura = { pose: Pose; nombre: string; silla?: boolean; espejo?: boolean; sinClave?: boolean; modo?: Modo }
 
 /** En pausa, el muñeco se queda en la postura de inicio del ejercicio (de pie, quieto), nunca en la pose clave (v0.20). */
 const INICIO = 0
 
-function Muneco({ f, ancho, alto, pausada, inicio }: { f: Figura; ancho: number; alto: number; pausada?: boolean; inicio?: number }) {
-  if (f.pose === lado) {
-    const encuadre = ancho === GRANDE.ancho ? ENC_GRANDE : ENC_PAR
-    const fotograma = pausada ? INICIO : f.silla && f.quieta ? SILLA : undefined
+function Muneco({ f, ancho, alto, pausada, inicio, provisional }: { f: Figura; ancho: number; alto: number; pausada?: boolean; inicio?: number; provisional?: boolean }) {
+  // Sin reloj compartido (calentar), cada muñeco arranca al aparecer.
+  const [montado] = useState(() => performance.now())
+  const fotograma = pausada ? INICIO : undefined
+  if (f.silla) {
     return (
-      <FiguraLuces pose={lado} modo="bucle" pausada={pausada || f.quieta} ancho={ancho} alto={alto} encuadre={encuadre} silla={f.silla} profundidad={f.silla ? 0.55 : undefined} fotograma={fotograma} inicio={inicio} etiqueta={f.nombre} />
+      <FiguraLuces pose={f.pose} modo="bucle" pausada={pausada} ancho={ancho} alto={alto} encuadre={ENC_SILLA} silla fotograma={fotograma} inicio={(inicio ?? montado) - ADELANTO_SILLA} etiqueta={f.nombre} />
     )
   }
-  return <FiguraLuces pose={f.pose} modo={f.modo ?? 'bucle'} fotograma={pausada ? INICIO : undefined} ancho={ancho} alto={alto} espejo={f.espejo} etiqueta={`${f.nombre} (pose provisional)`} />
+  if (f.pose === lado) {
+    const encuadre = ancho === GRANDE.ancho ? ENC_GRANDE : ENC_PAR
+    return <FiguraLuces pose={lado} modo="bucle" pausada={pausada} ancho={ancho} alto={alto} encuadre={encuadre} fotograma={fotograma} inicio={inicio ?? montado} etiqueta={f.nombre} />
+  }
+  return <FiguraLuces pose={f.pose} modo={f.modo ?? 'bucle'} fotograma={fotograma} ancho={ancho} alto={alto} espejo={f.espejo} sinClave={f.sinClave} etiqueta={provisional ? `${f.nombre} (pose provisional)` : f.nombre} />
 }
 
 /**
@@ -122,12 +129,12 @@ function PantallaEntreno({
         {dos && otra ? (
           [tu, otra].map((f) => (
             <span key={f.nombre} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 1 }}>
-              <Muneco f={f} ancho={PAR.ancho} alto={PAR.alto} pausada={pausada} inicio={inicio} />
+              <Muneco f={f} ancho={PAR.ancho} alto={PAR.alto} pausada={pausada} inicio={inicio} provisional={provisional} />
               <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>{f.nombre}</span>
             </span>
           ))
         ) : (
-          <Muneco f={tu} ancho={GRANDE.ancho} alto={GRANDE.alto} pausada={pausada} inicio={inicio} />
+          <Muneco f={tu} ancho={GRANDE.ancho} alto={GRANDE.alto} pausada={pausada} inicio={inicio} provisional={provisional} />
         )}
       </div>
       {(ana || siguiente) && (
@@ -159,7 +166,7 @@ function PantallaEntreno({
   )
 }
 
-const ANA_SILLA = { variante: 'A LA SILLA', figura: { pose: lado, nombre: 'ANA · A LA SILLA', silla: true } }
+const ANA_SILLA = { variante: 'A LA SILLA', figura: { pose: silla, nombre: 'ANA · A LA SILLA', silla: true } }
 
 function Entreno({ titulo, minuto, children, pie, cabecera }: { titulo: string; minuto: number; children: ReactNode; pie: ReactNode; cabecera?: string }) {
   return (
@@ -304,9 +311,8 @@ export function Descanso() {
       <PantallaEntreno
         cifra={mmss(s)}
         meta="/ 0:45"
-        provisional
         aviso={agua ? 'BEBE UN POCO DE AGUA' : undefined}
-        tu={agua ? { pose: PROVISIONALES.beber, nombre: 'Beber agua', modo: 'una_repeticion' } : { pose: PROVISIONALES.descanso, nombre: 'Descanso', modo: 'una_repeticion' }}
+        tu={agua ? { pose: POSES_PILOTO.beber, nombre: 'Beber agua', sinClave: true, modo: 'una_repeticion' } : { pose: POSES_PILOTO.descanso, nombre: 'Descanso', sinClave: true, modo: 'una_repeticion' }}
         siguiente={`SIGUIENTE · SENTADILLA · SERIE ${serie + 1} DE 3`}
       />
     </Entreno>
@@ -340,7 +346,7 @@ export function Cambio() {
         meta={pausada ? 'EN PAUSA' : 'EMPIEZA SOLO'}
         provisional
         pausada={pausada}
-        tu={{ pose: PROVISIONALES.plancha, nombre: 'Plancha con rodillas apoyadas', modo: 'una_repeticion', espejo: true }}
+        tu={{ pose: POSES_PILOTO.plancha_rodillas, nombre: 'Plancha con rodillas apoyadas', modo: 'una_repeticion' }}
         ana={{ variante: 'LIBRE' }}
       />
     </Movil>
@@ -387,7 +393,7 @@ export function Pausa() {
   )
 }
 
-/** 08 · Reto cooperativo: plancha chocando manos, a la vez. */
+/** 08 · Reto cooperativo: plancha chocando manos, a la vez. El choque sigue sin grabar: pose provisional. */
 export function Reto() {
   const navegar = useNavigate()
   const [s] = useCuenta(30, false, () => suena.sube())
@@ -398,8 +404,8 @@ export function Reto() {
         cifra={mmss(s)}
         meta="/ 0:30 · RODILLAS APOYADAS"
         provisional
-        tu={{ pose: PROVISIONALES.plancha, nombre: 'TÚ · RODILLAS APOYADAS', espejo: true }}
-        ana={{ variante: 'LIBRE', figura: { pose: PROVISIONALES.plancha, nombre: 'ANA · LIBRE' } }}
+        tu={{ pose: POSES_PILOTO.plancha_rodillas, nombre: 'TÚ · RODILLAS APOYADAS' }}
+        ana={{ variante: 'LIBRE', figura: { pose: POSES_PILOTO.plancha_alta, nombre: 'ANA · LIBRE', espejo: true } }}
         latido={latido}
         siguiente="SIGUIENTE · ESTIRAR CON ANA"
       />
@@ -407,7 +413,7 @@ export function Reto() {
   )
 }
 
-/** 09 · Estirar con Ana (pose provisional: de pie, un brazo arriba). */
+/** 09 · Estirar con Ana (de pie, un brazo arriba). */
 export function Estirar() {
   const navegar = useNavigate()
   const [s] = useCuenta(40)
@@ -417,9 +423,8 @@ export function Estirar() {
       <PantallaEntreno
         cifra={mmss(s)}
         meta="POR LADO · RESPIRA LENTO"
-        provisional
-        tu={{ pose: PROVISIONALES.estirar, nombre: 'TÚ' }}
-        ana={{ variante: 'DE PIE', figura: { pose: PROVISIONALES.estirar, nombre: 'ANA · DE PIE' } }}
+        tu={{ pose: POSES_PILOTO.estirar, nombre: 'TÚ' }}
+        ana={{ variante: 'DE PIE', figura: { pose: POSES_PILOTO.estirar, nombre: 'ANA · DE PIE' } }}
         latido={latido}
         siguiente="SIGUIENTE · FIN DEL ENTRENO"
       />

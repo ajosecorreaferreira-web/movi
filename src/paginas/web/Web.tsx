@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEven
 import { Link, useNavigate } from 'react-router-dom'
 import { Check, Gift, Lock, Play, RotateCcw, Sun } from 'lucide-react'
 import { Campo, decir, FiguraLuces, FilaEjercicio, Interruptor, Led, Movil, Navegacion, Onda, POSES, SelectorCuando, SelloComprobada, sonidoLocal, suena, TarjetaPlan, Tecla, type Cuando } from '@/ds'
+import { encuadreComo } from '@/ds/poses'
 import { diasSemana } from '@/ds/cuando'
 import { encuadrar } from '@/ds/figura'
 import { MARCA } from '@/lib/marca'
@@ -12,6 +13,7 @@ import { CLAVE_ALTA, CLAVE_ELECCION, guardar, type Eleccion } from './almacen'
 
 const lado = POSES.sentadilla_lado
 const ENCUADRE_SERIE = encuadrar(lado, 170, 300)
+const ENCUADRE_SILLA = encuadreComo(ENCUADRE_SERIE, POSES.sentadilla_silla, 170)
 
 function leerRef(): string {
   try {
@@ -186,7 +188,7 @@ function PantallaPaso({ paso }: { paso: number }) {
         <div className="pantalla-entreno-figura">
           {[['TÚ · CON PESO', false], ['ANA · A LA SILLA', true]].map(([n, silla]) => (
             <span key={String(n)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 1 }}>
-              <FiguraLuces pose={lado} modo="una_repeticion" ancho={170} alto={300} encuadre={ENCUADRE_SERIE} silla={!!silla} profundidad={silla ? 0.55 : undefined} etiqueta={String(n)} />
+              <FiguraLuces pose={silla ? POSES.sentadilla_silla : lado} modo="una_repeticion" ancho={170} alto={300} encuadre={silla ? ENCUADRE_SILLA : ENCUADRE_SERIE} silla={!!silla} etiqueta={String(n)} />
               <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>{n}</span>
             </span>
           ))}
