@@ -47,13 +47,13 @@ describe('figura de luces · poses en formato 2', () => {
     const pie = preparar(lado).huesos.find(([a, b]) => a === 27 + c && b === 31 + c)!
     expect(pie[2]).toBeGreaterThanOrEqual(1)
     expect(pie[2]).toBeLessThanOrEqual(2)
-    // PENDIENTE: sentadilla_estandar_lado no llega a estirar la pierna (16° en lo más alto; con lado_v2 eran < 6°).
+    // PENDIENTE: de una toma con la rodilla bien estirada, para volver a 6°.
     const angulos = lado.fotogramas.map((f) => {
       const v1 = [f[25 + c][0] - f[23 + c][0], f[25 + c][1] - f[23 + c][1]]
       const v2 = [f[27 + c][0] - f[25 + c][0], f[27 + c][1] - f[25 + c][1]]
       return Math.abs(Math.atan2(v1[0] * v2[1] - v1[1] * v2[0], v1[0] * v2[0] + v1[1] * v2[1])) * (180 / Math.PI)
     })
-    expect(Math.min(...angulos)).toBeLessThan(18)
+    expect(Math.min(...angulos)).toBeLessThan(12)
   })
 
   it('la cabeza sale del hombro en la dirección del tronco, a 0,34 torsos o más', () => {
