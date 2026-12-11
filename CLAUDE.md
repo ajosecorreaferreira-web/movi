@@ -85,7 +85,7 @@ Uso ligero (José, 9 dic):
 ```
 specs/          ← foundations/instrumento.md, conexion/, web-lista/, prototipo-piloto/, workout-engine.md, decisions/
 design/         ← instrumento/ (poses JSON, referencias), web/ (referencia y fotos)
-tools/poses/    ← extraer_pose.py (vídeo → JSON) y figura_svg.py (JSON → SVG para Paper)
+tools/poses/    ← extraer_pose.py (vídeo → JSON) y figura-svg.ts (JSON → SVG para Paper; siempre con --tarjeta)
 docs/           ← contexto de producto y voz; docs/archivo/ = histórico (incluye PNG de páginas viejas de Paper)
 src/
 ├── index.css   ← tokens de Instrumento
