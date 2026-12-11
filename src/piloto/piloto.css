@@ -47,12 +47,12 @@
   .pasos-registro span.hecho { background: var(--color-tinta); }
   .pasos-registro span.actual { background: var(--color-gente); box-shadow: var(--brillo-led); }
 
-  .tecla-nivel { justify-content: flex-start; height: 52px; gap: 12px; text-transform: none; letter-spacing: 0; font-family: var(--font-display); font-size: 16px; font-weight: 400; }
+  .tecla-nivel { justify-content: flex-start; height: 48px; gap: 12px; text-transform: none; letter-spacing: 0; font-family: var(--font-display); font-size: 16px; font-weight: 400; }
   .tecla-nivel .desc { margin-left: auto; font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
 
   .con-logo { display: inline-flex; align-items: center; gap: 10px; }
   /* Toda la fila marca la casilla (es su <label>), y la zona pulsable rodea el cuadrado 10 px más: 44 × 44 (R13). */
-  .casilla { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; cursor: pointer; font-size: 15px; line-height: 1.45; padding: 10px; margin: -10px; }
+  .casilla { display: flex; gap: 12px; align-items: flex-start; min-height: 48px; cursor: pointer; font-size: 15px; line-height: 1.45; padding: 10px; margin: -10px; }
   .casilla input { width: 24px; height: 24px; margin: 0; flex-shrink: 0; accent-color: var(--color-tinta); }
   .tabla-datos { display: flex; flex-direction: column; padding: 4px 14px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); }
   .tabla-datos > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; }
@@ -94,6 +94,8 @@
   .respuestas .tecla { width: auto; height: 44px; }
 
   .tachado { text-decoration: line-through; color: var(--color-tinta-3); }
+  /* «Revisa tu correo» (antes de quedar, 1): las cifras del código, grandes y separadas, en Martian Mono. */
+  .campo-codigo { font-family: var(--font-mono); font-size: 22px; letter-spacing: 0.3em; }
   .enlace { color: var(--color-tinta); text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; min-height: 44px; }
 
   .menu-puntos { min-width: 230px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-modulo); box-shadow: var(--sombra-tecla); padding: 4px; z-index: 50; }

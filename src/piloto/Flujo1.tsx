@@ -1,12 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AlertCircle, Lock, Play, Plus, ShieldCheck } from 'lucide-react'
 import { Campo, FilaEjercicio, Interruptor, Led, Onda, SelectorCuando, SelloComprobada, suena, TarjetaEjercicio, TarjetaPlan, Tecla, POSES, type Cuando } from '@/ds'
 import { claveDe, enRango } from '@/ds/cuando'
 import { guardarVistaCerca, leerVistaCerca, usePiloto, HOY } from './estado'
 import { trasApuntarseEnPareja } from './rutas'
 import { MARCA } from '@/lib/marca'
-import { datosReales, errorNombre, limpiarNombre, MAX_NOMBRE, modoDatos, TEXTO_ERROR_NOMBRE, useDatos, YO, type ErrorNombre, type Nivel as NivelId, type ResultadoEnlace } from '@/lib/datos'
+import { CIFRAS_CODIGO, datosReales, errorNombre, leerCodigo, limpiarNombre, MAX_NOMBRE, modoDatos, REENVIO_S, TEXTO_ERROR_NOMBRE, useDatos, YO, type ErrorNombre, type Nivel as NivelId, type ResultadoCodigo, type ResultadoEnlace } from '@/lib/datos'
 import { EJERCICIOS_GRUPO, EJERCICIOS_PAREJA, ENTRENO_GRUPO, ENTRENO_PAREJA, nombreVisible, PLANES, type Plan } from './datos'
 import { AvisoGrupoBloqueo } from './Seguridad'
 import { useDemo } from './demoEstado'
@@ -234,8 +234,8 @@ export function Cuenta() {
     navegar('/piloto/1/como-te-llamamos')
   }
   const teclas = [
-    <Tecla key="g" onClick={() => seguir(NOMBRE_DEMO_GOOGLE)} style={{ height: 56, justifyContent: 'center' }}><span className="con-logo"><LogoGoogle />Continuar con Google</span></Tecla>,
-    <Tecla key="a" onClick={() => seguir()} style={{ height: 56, justifyContent: 'center' }}><span className="con-logo"><LogoApple />Continuar con Apple</span></Tecla>,
+    <Tecla key="g" onClick={() => seguir(NOMBRE_DEMO_GOOGLE)} style={{ justifyContent: 'center' }}><span className="con-logo"><LogoGoogle />Continuar con Google</span></Tecla>,
+    <Tecla key="a" onClick={() => seguir()} style={{ justifyContent: 'center' }}><span className="con-logo"><LogoApple />Continuar con Apple</span></Tecla>,
   ]
   return (
     <Movil cabecera={<Cabecera atras={true} menu={false} titulo={<PasosRegistro actual={1} />} />}>
@@ -251,7 +251,7 @@ export function Cuenta() {
         <span className="eti eti-10 eti-3">O CON TU CORREO</span>
         <span style={{ flex: 1, height: 1, background: 'var(--color-linea)' }} />
       </div>
-      <EnlaceMagico seguir={() => seguir()} />
+      <EnlaceMagico />
     </Movil>
   )
 }
@@ -340,30 +340,33 @@ export function ComoTeLlamamos() {
   )
 }
 
-const TEXTO_ENLACE: Record<ResultadoEnlace, string> = {
-  enviado: 'Te hemos mandado un enlace a tu correo. Ábrelo en este móvil.',
+const TEXTO_ENLACE: Record<Exclude<ResultadoEnlace, 'enviado'>, string> = {
   correo: 'Revisa el correo.',
   error: 'No hemos podido mandarlo. Prueba otra vez en un rato.',
 }
 
 /**
- * «O con tu correo» (app core 2.2). Con el modo `real`, manda el enlace mágico de Supabase y la vuelta es
- * «Registro 2 de 2». En `demo`, o con el panel de demo activo (`?demo`, AC4), como siempre: pasa al nivel sin mandar nada.
+ * «O con tu correo» (app core 2.2). Con el modo `real`, manda el correo de Supabase (enlace y código, antes de quedar 1)
+ * y pasa a «Revisa tu correo». En `demo`, o con el panel de demo activo (`?demo`, AC4), pasa sin mandar nada.
  * Los mensajes van en una zona viva que está siempre montada, para que el lector de pantalla los anuncie.
  */
-function EnlaceMagico({ seguir }: { seguir: () => void }) {
+function EnlaceMagico() {
+  const navegar = useNavigate()
   const [correo, setCorreo] = useState('')
   const [resultado, setResultado] = useState<ResultadoEnlace | null>(null)
   const [enviando, setEnviando] = useState(false)
-  const demo = useDemo((s) => s.activo)
-  const real = modoDatos() === 'real' && !demo
+  const real = useSesionReal()
+  // Enviado el correo (enlace y código), «Revisa tu correo» (antes de quedar, 1). En `demo` no se manda nada.
+  const aRevisar = () => navegar('/piloto/1/revisa-tu-correo', { state: { correo: correo.trim(), enviadoEn: Date.now() } satisfies EstadoRevisa })
   const enviar = async (e: FormEvent) => {
     e.preventDefault()
-    if (!real) return seguir()
+    if (!real) return aRevisar()
     setResultado(null)
     setEnviando(true)
     try {
-      setResultado(await datosReales.entrarConCorreo(correo))
+      const r = await datosReales.entrarConCorreo(correo)
+      if (r === 'enviado') return aRevisar()
+      setResultado(r)
     } finally {
       setEnviando(false)
     }
@@ -384,13 +387,102 @@ function EnlaceMagico({ seguir }: { seguir: () => void }) {
       />
       <Tecla type="submit" disabled={enviando} aria-busy={enviando}>Enviarme un enlace</Tecla>
       <div>
-        <div role="status" className="texto">{resultado === 'enviado' ? TEXTO_ENLACE.enviado : ''}</div>
         <div role="alert" className={resultado === 'error' ? 'campo-error' : undefined}>
           {resultado === 'error' && <><AlertCircle size={16} strokeWidth={1.5} aria-hidden />{TEXTO_ENLACE.error}</>}
         </div>
         {!resultado && <Texto tenue>Los avisos de tus planes te llegan por notificación o por correo.</Texto>}
       </div>
     </form>
+  )
+}
+
+type EstadoRevisa = { correo: string; enviadoEn: number }
+const TEXTO_CODIGO: Record<Exclude<ResultadoCodigo, 'dentro'>, string> = {
+  mal: `Ese código no es. Revisa las ${CIFRAS_CODIGO} cifras.`,
+  caducado: 'Ese código ya caducó. Te mandamos otro.',
+  error: 'No hemos podido comprobarlo. Prueba otra vez en un rato.',
+}
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+
+/**
+ * «Revisa tu correo» (antes de quedar, 1): el mismo correo trae el enlace y un código. El código entra solo al llegar a
+ * sus cifras, sin tecla (en iPhone con Mail aparece encima del teclado: `autocomplete="one-time-code"`). «REENVIAR»,
+ * desactivada 60 s con la cuenta atrás en azul (R17 de Instrumento). Un código caducado se reenvía solo.
+ * En `demo`, cualquier código de 6 cifras entra.
+ */
+export function RevisaTuCorreo() {
+  const navegar = useNavigate()
+  const real = useSesionReal()
+  const estado = useLocation().state as EstadoRevisa | null
+  const correo = estado?.correo || (real ? '' : 'tu@correo.es')
+  const [codigo, setCodigo] = useState('')
+  const [fallo, setFallo] = useState<Exclude<ResultadoCodigo, 'dentro'> | null>(null)
+  const [comprobando, setComprobando] = useState(false)
+  const [enviadoEn, setEnviadoEn] = useState(() => estado?.enviadoEn ?? Date.now())
+  const [ahora, setAhora] = useState(() => Date.now())
+  const espera = Math.max(0, REENVIO_S - Math.floor((ahora - enviadoEn) / 1000))
+  useEffect(() => {
+    if (espera === 0) return
+    const id = setTimeout(() => setAhora(Date.now()), 1000)
+    return () => clearTimeout(id)
+  }, [espera, ahora])
+  if (!correo) return <Navigate to="/piloto/1/cuenta" replace />
+
+  const dentro = () => {
+    usePiloto.getState().set({ nombrePila: '' })
+    navegar('/piloto/1/como-te-llamamos')
+  }
+  const reenviar = async () => {
+    suena.tecla()
+    if (real && (await datosReales.entrarConCorreo(correo)) !== 'enviado') return setFallo('error')
+    const t = Date.now()
+    setEnviadoEn(t)
+    setAhora(t)
+    setCodigo('')
+  }
+  const probar = async (c: string) => {
+    if (!real) return dentro()
+    setComprobando(true)
+    try {
+      const r = await datosReales.entrarConCodigo(correo, c, enviadoEn)
+      if (r === 'dentro') return dentro()
+      setFallo(r)
+      if (r === 'caducado') await reenviar()
+    } finally {
+      setComprobando(false)
+    }
+  }
+  return (
+    <Movil cabecera={<Cabecera atras="/piloto/1/cuenta" menu={false} titulo={<PasosRegistro actual={1} />} />}>
+      <span className="eti eti-10 eti-3">1 DE 2 · CUENTA</span>
+      <Titulo>Revisa tu correo</Titulo>
+      <Texto>Te hemos mandado un código a {correo}. Escríbelo aquí o toca el enlace del correo.</Texto>
+      <Campo
+        etiqueta="Código"
+        autoFocus
+        autoComplete="one-time-code"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        className="campo-codigo"
+        value={codigo}
+        disabled={comprobando}
+        aria-busy={comprobando}
+        onChange={(e) => {
+          const c = leerCodigo(e.target.value)
+          setCodigo(c)
+          setFallo(null)
+          if (c.length === CIFRAS_CODIGO) void probar(c)
+        }}
+        error={fallo ? TEXTO_CODIGO[fallo] : undefined}
+      />
+      <span className="eti eti-10 eti-3">¿NO LLEGA? MIRA EN SPAM</span>
+      <div className="teclas-fila">
+        <Tecla disabled={espera > 0} onClick={() => void reenviar()} aria-label={espera > 0 ? `Reenviar, en ${espera} segundos` : 'Reenviar'}>
+          Reenviar{espera > 0 && ' '}{espera > 0 && <span aria-hidden style={{ color: 'var(--color-tiempo)' }}>{mmss(espera)}</span>}
+        </Tecla>
+        <Tecla onClick={() => navegar('/piloto/1/cuenta')}>Cambiar correo</Tecla>
+      </div>
+    </Movil>
   )
 }
 

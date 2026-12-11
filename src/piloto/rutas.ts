@@ -13,7 +13,7 @@ export function trasProponerPlan({ formato, identidadComprobada }: { formato: 'p
 }
 
 /** Los pasos que se cierran con la X: el registro y la comprobación de identidad (NAV de app core, v0.5). */
-const PASOS_CON_X = [/^1\/cuenta$/, /^1\/como-te-llamamos$/, /^1\/nivel$/, /^1\/por-que$/, /^1\/consentimiento$/, /^1\/didit\//, /^1\/comprobando$/]
+const PASOS_CON_X = [/^1\/cuenta$/, /^1\/revisa-tu-correo$/, /^1\/como-te-llamamos$/, /^1\/nivel$/, /^1\/por-que$/, /^1\/consentimiento$/, /^1\/didit\//, /^1\/comprobando$/]
 
 /** Yo: tus sellos, tu ficha y los ajustes. El resto del flujo 4 es de tu gente. */
 const YO = [/^4\/sellos$/, /^4\/ajustes$/, /^4\/ficha$/, /^4\/bloqueos$/, /^4\/normas$/]

@@ -1,6 +1,8 @@
 # instrumento.md — El sistema visual de Movi
 
-**Versión:** 0.25
+**Versión:** 0.26
+**Cambios 0.26 (`specs/antes-de-quedar/spec.md` v0.1, sección 4, José, 9 dic):**
+- R11 y R13: teclas y campos se dibujan a 58, 48 o 44, ninguna otra altura. 58, la tecla principal y las del flujo 3; 48, todo lo demás que se pulsa o se rellena (también la Tecla de selección, el Interruptor, compacto incluido, y los campos); 44, lo compacto (cabecera, icono, el sello «COMPROBADA» pulsable). Lo comprueba `npm run audit:a11y`.
 **Cambios 0.25 (auditoría «cero barreras» del piloto, José, 9 dic):**
 - `C · Selector de cuándo`: la flecha de la semana sube a la línea de «¿CUÁNDO TE VIENE BIEN?», a la derecha, y el resumen va debajo, a todo el ancho. Así los 7 días ocupan la fila y cada uno pulsa en 44 de ancho también a 360 px (R13). Decisión de José.
 - Zona pulsable sin cambiar el dibujo (R13): la Tecla de selección llega a la mitad del hueco con la de al lado; en el Interruptor compacto, cada posición (38 px dibujada) pulsa hasta el borde de la pista, 44.
@@ -186,9 +188,9 @@ Los títulos y el texto se escriben como en español: mayúscula inicial, el res
 8. **R8 — Letra fina (Archivo 200–250) solo a partir de 28 px.** Texto corrido ≥ 14,5 px. Etiquetas ≥ 10 px, y nunca son la única portadora de información crítica.
 9. **R9 — Modo asistido:** sin ruedas. Teclas − y + de 56 px con el valor entre ellas, texto a 20 px, etiquetas a 14 px y una decisión por pantalla.
 10. **R10 — Sonido y vibración:** opcionales, con un solo interruptor de silencio. Cortos (≤ 150 ms salvo el fin del entreno). Nunca la única señal. Si el móvil está en silencio, Movi también. En iPhone una PWA no puede vibrar: nada depende de la vibración.
-11. **R11 — Teclas:** radio 6, alto 58 o 48. Al pulsar bajan 3 px y pierden la sombra en 60 ms.
+11. **R11 — Teclas:** radio 6, alto 58, 48 o 44 y ninguno más (v0.26): 58 la principal y las del flujo 3; 48 todo lo demás que se pulsa o se rellena, campos incluidos; 44 solo lo compacto (cabecera, icono, sello pulsable). Al pulsar bajan 3 px y pierden la sombra en 60 ms.
 12. **R12 — El nivel siempre con su nombre.** Nunca números ni puntos.
-13. **R13 — El contrato SDD sigue vigente:** tokens siempre, 44 × 44 mínimo, etiquetas visibles, nada de emoji, ninguna barra de estado dibujada.
+13. **R13 — El contrato SDD sigue vigente:** tokens siempre, 44 × 44 mínimo (de zona pulsable; los enlaces dentro de un texto son la excepción), etiquetas visibles, nada de emoji, ninguna barra de estado dibujada.
 14. **R14 — En pareja y en grupo se entrena a la vez.** Nunca por turnos ni con una persona contando o mirando. La pantalla muestra el mismo ejercicio y el mismo anillo para todos, y la variante de cada persona con su nombre («Tú · con banco», «Ana · sin banco»), nunca «más fácil». La tecla principal es «Hecho». El cierre es un bloque cooperativo.
 15. **R15 — Grabadora.** Máximo 20 s y parada automática en 0:00. El estado de grabación se indica con LED y texto («GRABANDO»), nunca solo con color. Con `prefers-reduced-motion` el anillo no gira. El recorte va en pasos de 0,5 s. Siempre hay alternativa en texto.
 16. **R16 — Figura de luces.** El cuerpo, en luces de `--color-pantalla-texto`; la articulación clave, en `--color-gente`: como mucho 2 o 3 juntas, las que trabaja el ejercicio y las de su indicación (sentadilla: las rodillas, «rodilla en la línea del pie»); nunca lo que solo se mueve de contrapeso (los hombros en la sentadilla); el error típico, en `--color-error` y siempre con el texto «Así no». Siempre sobre pantalla OLED. Con `prefers-reduced-motion`, se queda en su fotograma clave (R24 de Instrumento).
@@ -244,6 +246,7 @@ Los títulos y el texto se escriben como en español: mayúscula inicial, el res
 
 - Exploración y referencia visual: lienzo «Movi · Tres direcciones» en claude.ai, página **Sistema elegido**. Copia de las tres pantallas de referencia en `design/instrumento/referencia/`. **Donde las referencias choquen con esta spec, gana la spec.**
 - Cambios de la 0.10 (2026-11-26): decisión de José, la onda para la sesión y el muñeco para cada ejercicio. Referencias: `design/instrumento/referencia/onda-o-puntos.html` (columna «Versión onda» y tarjeta del ejercicio) y `perfil-exploracion.html` (opción 01). La partitura de la 0.9 desaparece de la interfaz; el tipo `Tramo` se queda en `specs/workout-engine.md` v1.5 y alimenta la onda. Colores de la referencia llevados a tokens: zona principal y fundido `#1D1C22` → `--color-luz-apagada-pantalla`; lo hecho `#55555A` y `#7A3518` → `--color-pantalla-apagado`.
+- Cambios de la 0.26 (2026-12-09): alturas de 58 · 48 · 44 (R11 y R13), desde la spec «Antes de quedar», sección 4.
 - Cambios de la 0.25 (2026-12-09): auditoría «cero barreras» del piloto. La flecha del Selector de cuándo, arriba; zona pulsable de 44 en la Tecla de selección y en el Interruptor compacto (R13).
 - Cambios de la 0.24 (2026-12-09): revisión de José de la preview de la PR #6. El dibujo de `C · Móvil` en proporción a W, con la excepción de radios y los tokens `--color-filo-movil` y `--sombra-movil`.
 - Cambios de la 0.23 (2026-12-09): `C · Móvil` y la variante a todo el ancho del Selector de cuándo, salidos de la web de la lista v0.3 (`specs/web-lista/spec.md`).

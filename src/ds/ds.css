@@ -58,7 +58,7 @@
   /* ── Campo ── */
   .campo { display: flex; flex-direction: column; gap: 8px; }
   .campo input {
-    height: 56px; padding: 0 16px; width: 100%;
+    height: 48px; padding: 0 16px; width: 100%;
     background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla);
     font-family: var(--font-display); font-size: 16px; color: var(--color-tinta);
   }
@@ -76,12 +76,14 @@
   .onda-plan-nombres { position: relative; height: 14px; margin-inline: 0; }
   .onda-plan-nombres > span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
   .movil-contenido > .onda-plan { margin-inline: -20px; --onda-margen: 20px; }
-  .interruptor.compacto { height: 44px; padding: 3px; gap: 3px; }
+  /* El interruptor mide 48, también el compacto (antes de quedar, 4). */
+  .interruptor.compacto { padding: 3px; gap: 3px; }
   .interruptor.compacto button { padding: 0 10px; font-size: 10px; }
-  /* R13: la tecla dibujada mide 38 de alto; la zona pulsable llega al borde del interruptor (44). El inset cuenta desde dentro del borde de 1 px. */
-  .interruptor.compacto button { position: relative; }
+  /* R13: cada posición (42 de alto en el compacto, 40 en el normal) pulsa hasta el borde de la pista, 48. El inset cuenta desde dentro del borde de 1 px. */
+  .interruptor button { position: relative; }
   .interruptor.compacto button::before { content: ''; position: absolute; inset: -4px -2px; }
-  .interruptor { display: flex; gap: 4px; padding: 4px; height: 56px; background: var(--color-pista); border-radius: var(--radio-modulo); }
+  .interruptor:not(.compacto) button::before { content: ''; position: absolute; inset: -5px -3px; }
+  .interruptor { display: flex; gap: 4px; padding: 4px; height: 48px; background: var(--color-pista); border-radius: var(--radio-modulo); }
   .interruptor button {
     flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent;
     background: transparent; border-radius: var(--radio-tecla); cursor: pointer;
@@ -90,7 +92,7 @@
   }
   .interruptor button[aria-checked="true"] { background: var(--color-aluminio-pulsado); border-color: var(--color-linea); color: var(--color-tinta); }
   /* Variantes (Instrumento v0.19): el LED arriba y centrado, como en la Tecla de selección; en el compacto, delante. */
-  .interruptor:not(.compacto) button { flex-direction: column; justify-content: flex-start; padding-top: 10px; gap: 6px; }
+  .interruptor:not(.compacto) button { flex-direction: column; justify-content: flex-start; padding-top: 7px; gap: 5px; }
   .interruptor .led-hueco { background: transparent; }
   .interruptor button:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 0; }
 
@@ -105,7 +107,8 @@
   .navegacion .led-hueco { width: 6px; height: 6px; }
 
   /* ── Tecla de selección (Instrumento v0.18): LED arriba y centrado, etiqueta debajo ── */
-  .tecla-seleccion { flex: 1 1 0; min-width: 0; height: 56px; flex-direction: column; justify-content: flex-start; gap: 4px; padding: 10px 4px 0; font-size: 10px; letter-spacing: 0.02em; }
+  /* 48 de alto (antes de quedar, 4): LED, etiqueta y número caben con 6 px arriba y 2 entre ellos. */
+  .tecla-seleccion { flex: 1 1 0; min-width: 0; height: 48px; flex-direction: column; justify-content: flex-start; gap: 2px; padding: 6px 4px 0; line-height: 12px; font-size: 10px; letter-spacing: 0.02em; }
   .tecla-seleccion:disabled { background: var(--color-aluminio); }
   /* R13: la zona pulsable llega hasta la mitad del hueco de 4 px con la tecla de al lado, sin cambiar el dibujo. */
   .tecla-seleccion::before { content: ''; position: absolute; inset: -1px -3px; }
@@ -114,7 +117,8 @@
   .tecla-seleccion .detalle { font-size: 10px; letter-spacing: 0.04em; }
   /* Dos teclas en una fila: mismo ancho y mismo alto (Instrumento v0.18). */
   .teclas-fila { display: flex; gap: 8px; }
-  .teclas-fila > .tecla { flex: 1 1 0; min-width: 0; height: 58px; padding: 0 10px; }
+  /* Teclas secundarias en fila: 48 (antes de quedar, 4; 58 es solo de la principal y del flujo 3). */
+  .teclas-fila > .tecla { flex: 1 1 0; min-width: 0; height: 48px; gap: 8px; padding: 0 10px; }
 
   /* ── Medidor LED (Instrumento v0.19): 8 cuadrados de 8 px, encendidos en naranja ── */
   .medidor { display: inline-flex; flex-direction: column; gap: 6px; }
@@ -146,8 +150,8 @@
 
   /* ── Sello comprobada (Instrumento v0.18) ── */
   .sello-comprobada { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px; border: 0; border-radius: var(--radio-tecla); background: var(--color-gente); color: var(--color-tinta); font-family: var(--font-mono); font-weight: 500; font-size: 10px; letter-spacing: 0.08em; line-height: 1; white-space: nowrap; position: relative; flex-shrink: 0; }
-  button.sello-comprobada { cursor: pointer; }
-  button.sello-comprobada::after { content: ''; position: absolute; inset: -10px -4px; }
+  /* Pulsable, se dibuja a 44 (antes de quedar, 4): la altura de lo compacto. */
+  button.sello-comprobada { cursor: pointer; height: 44px; padding: 0 12px; }
   button.sello-comprobada:focus-visible { outline: 2px solid var(--color-tinta); outline-offset: 2px; }
   .sello-comprobada.grande { height: 36px; padding: 0 12px; gap: 8px; font-size: 13px; }
 
