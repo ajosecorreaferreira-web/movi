@@ -5,6 +5,8 @@ import { POSES_PILOTO } from '../piloto/poses'
 import { ADELANTO_SILLA, encuadreComo } from './poses'
 import { PROVISIONALES } from './provisionales'
 
+const TODAS = import.meta.glob<Pose>('../../design/instrumento/poses/*.pose.json', { eager: true, import: 'default' })
+
 const lado = POSES.sentadilla_lado
 const frente = POSES.sentadilla_frente
 const N = lado.fotogramas.length
@@ -166,5 +168,62 @@ describe('cuello de 2 luces (Instrumento v0.17)', () => {
     const P = preparar(lado)
     const c = lado.ladoCercano!
     P.F.forEach((f, i) => expect(d(f[11 + c], P.cabeza[i])).toBeGreaterThanOrEqual(0.4 + 0.19 - 1e-6))
+  })
+})
+
+describe('pierna lejana (R16 y R21 de Instrumento)', () => {
+  const nombre = (r: string) => r.split('/').pop()!.replace('.pose.json', '')
+  const DE_UNA_PIERNA = /^zancada-banco|una-pierna/
+  const todas = Object.entries(TODAS).map(([r, p]) => [nombre(r), p] as const)
+  const deUna = todas.filter(([n]) => DE_UNA_PIERNA.test(n))
+
+  it('solo la llevan los movimientos de una pierna, y solo de lado', () => {
+    expect(deUna.map(([n]) => n).sort()).toEqual([
+      'elevacion-talones_una-pierna_lado', 'peso-muerto-una-pierna_apoyo_lado', 'peso-muerto-una-pierna_libre_lado',
+      'peso-muerto-una-pierna_peso_lado', 'zancada-banco_estandar_lado',
+    ])
+    for (const [n, p] of todas) expect(!!p.lejana, n).toBe(DE_UNA_PIERNA.test(n))
+    for (const p of [...Object.values(POSES_PILOTO), ...Object.values(PROVISIONALES)] as Pose[]) {
+      const f = figura(p, p.fotogramaClave, encuadrar(p, 256, 320))
+      expect([...f.lejana.luces, ...f.lejana.juntas]).toEqual([])
+    }
+    const deFrente = { ...deUna[0][1], vista: 'frente' as const, huesos: undefined }
+    expect(preparar(deFrente).lejana).toBeUndefined()
+  })
+
+  it('nunca va en naranja: la articulación clave es de la pierna cercana', () => {
+    for (const [n, p] of deUna) {
+      const P = preparar(p)
+      const lejos = 1 - P.cerca
+      expect(P.clave.length, n).toBeGreaterThan(0)
+      for (const j of P.clave) expect([23 + lejos, 25 + lejos, 27 + lejos, 31 + lejos], n).not.toContain(j)
+      const e = encuadrar(p, 256, 320)
+      for (let x = 0; x < p.fotogramas.length; x += 7) {
+        const f = figura(p, x, e)
+        expect(f.clave).toHaveLength(P.clave.length)
+        // La cadera es la misma en las dos: la rodilla y el tobillo lejanos nunca entran en la clave.
+        for (const j of f.lejana.juntas.slice(1)) expect(f.clave).not.toContain(j)
+      }
+    }
+  })
+
+  it('las mismas luces que la cercana, fijas en todo el clip y dentro del recuadro', () => {
+    for (const [n, p] of deUna) {
+      const P = preparar(p), c = P.cerca
+      const tramos = [[23, 25], [25, 27], [27, 31]].map(([a, b]) => P.huesos.find(([x, y]) => x === a + c && y === b + c)![2])
+      expect(P.lejana, n).toHaveLength(p.fotogramas.length)
+      const e = encuadrar(p, 256, 320)
+      for (let x = 0; x < p.fotogramas.length; x += 3.3) {
+        const f = figura(p, x, e)
+        expect(f.lejana.luces, n).toHaveLength(tramos.reduce((s, t) => s + t - 1, 0))
+        expect(f.lejana.juntas).toHaveLength(3)
+        for (const [px, py] of [...f.lejana.luces, ...f.lejana.juntas]) {
+          expect(px).toBeGreaterThanOrEqual(-1)
+          expect(px).toBeLessThanOrEqual(257)
+          expect(py).toBeGreaterThanOrEqual(-1)
+          expect(py).toBeLessThanOrEqual(321)
+        }
+      }
+    }
   })
 })

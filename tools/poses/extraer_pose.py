@@ -34,7 +34,10 @@ def leer(video, modelo):
         r = det.detect_for_video(img, int(i * 1000 / fps))
         if r.pose_landmarks:
             lm = r.pose_landmarks[0]
-            marcos.append([[p.x, p.y, p.z, p.visibility] for p in lm])
+            # MediaPipe da x e y entre 0 y 1 del ancho y del alto: en un vídeo vertical (1080 × 1920)
+            # la x mide 1,78 veces más de la cuenta. Se pasa todo a la escala del alto (z va con x).
+            k = frame.shape[1] / frame.shape[0]
+            marcos.append([[p.x * k, p.y, p.z * k, p.visibility] for p in lm])
         else:
             marcos.append(None)
         i += 1

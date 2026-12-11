@@ -139,13 +139,28 @@
   @media (prefers-reduced-motion: reduce) { .canales, .canal { transition: none; } }
 
   /* ── Pase (v0.20): la quedada como billete troquelado ── */
-  .pase { position: relative; padding: 6px; background: var(--color-pantalla); border-radius: var(--radio-modulo); }
-  .pase::before, .pase::after { content: ''; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--color-aluminio); }
-  .pase::before { left: -8px; }
-  .pase::after { right: -8px; }
-  .pase-borde { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 3px dotted var(--color-pantalla-texto-2); border-radius: var(--radio-tecla); }
-  .pase-cuando { font-family: var(--font-display); font-weight: 200; font-size: 40px; line-height: 42px; letter-spacing: -0.02em; color: var(--color-tiempo-pantalla); }
-  .pase-fila { display: flex; align-items: center; gap: 10px; }
+  .pase {
+    --talon: 112px;
+    --muesca: 9px;
+    position: relative; display: grid; grid-template-columns: var(--talon) minmax(0, 1fr); min-height: 172px;
+    background: var(--color-pantalla); border-radius: var(--radio-modulo);
+    /* Las dos muescas del troquel, arriba y abajo del corte: agujeros de verdad, se ve lo que haya detrás. */
+    mask:
+      radial-gradient(circle var(--muesca) at var(--talon) 0, transparent 97%, black) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--muesca) at var(--talon) 100%, transparent 97%, black) bottom / 100% 51% no-repeat;
+  }
+  /* La línea del corte: luces apagadas. */
+  .pase::before { content: ''; position: absolute; left: calc(var(--talon) - 1.5px); top: 16px; bottom: 16px; width: 3px; background: radial-gradient(circle 1.5px, var(--color-luz-apagada-pantalla) 97%, transparent) 0 0 / 3px 9px repeat-y; }
+  .pase-talon { display: flex; flex-direction: column; justify-content: space-between; padding: 18px 8px 18px 14px; }
+  .pase-talon .eti, .pase-cabecera .eti { color: var(--color-pantalla-texto-3); }
+  .pase-numero { font-family: var(--font-display); font-weight: 250; font-size: 42px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; color: var(--color-gente); }
+  .pase-cuerpo { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 18px 14px 18px 16px; }
+  .pase-cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 8px; }
+  .pase-cabecera .pase-con { display: inline-flex; align-items: center; gap: 6px; color: var(--color-pantalla-texto-2); }
+  .pase-led { width: 7px; height: 7px; border-radius: 50%; background: var(--color-gente); box-shadow: var(--brillo-led); }
+  .pase-cuando { font-family: var(--font-display); font-weight: 250; font-size: 38px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; color: var(--color-tiempo-pantalla); }
+  .pase-datos { display: flex; flex-direction: column; gap: 8px; }
+  .pase-fila { display: flex; align-items: baseline; gap: 10px; }
   .pase-fila .cuadro { width: 8px; height: 8px; flex-shrink: 0; }
 
   /* ── Sello comprobada (Instrumento v0.18) ── */

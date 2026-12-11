@@ -1,14 +1,14 @@
-"""PROTOTIPO sin aprobar (workout-engine, «Figura de luces»): la pierna lejana, sacada de la toma del otro lado.
+"""La pierna lejana, sacada de la toma del otro lado (R16 y R21 de Instrumento, aprobada el 11 dic).
 
 De lado, el detector se inventa la pierna que queda detrás. Aquí sale de otra toma del mismo ejercicio en la que esa
-pierna hace lo mismo pero es la cercana. La app no usa nada de esto.
+pierna hace lo mismo pero es la cercana. Solo para los movimientos de una pierna.
 
-Uso: python3 pierna_lejana.py base.pose.json otra.pose.json salida.json --modo pie-fijo|pierna-libre
+Uso: python3 pierna_lejana.py base.pose.json otra.pose.json salida.json --modo pie-fijo|pierna-libre|talones [--clave 24,26]
   base  toma que se ve entera (su pierna cercana y el cuerpo)
   otra  toma en la que la pierna que le falta a la base es la cercana
 Las dos crudas (formato 1) y de lado. Si miran hacia lados distintos, la otra se refleja; si miran igual, no hace falta.
 
-Tiempo: cada repetición se parte en bajada y subida por su punto más hondo, y se empareja por lo hondo que va (cadera o
+Tiempo: cada repetición se parte en ida y vuelta por su punto clave, y se empareja por lo lejos que va (cadera o
 tronco), no por el reloj. Espacio: la pierna se cuelga de la cadera de la base, a la escala de su pierna cercana; con
 `pie-fijo` (zancada con banco), el pie se clava a su mediana y la rodilla sale por IK.
 """
@@ -17,26 +17,13 @@ from preprocesar import L, ik, med, percentil, preprocesar, dist
 
 P = argparse.ArgumentParser()
 P.add_argument('base'); P.add_argument('otra'); P.add_argument('salida')
-P.add_argument('--modo', choices=['pie-fijo', 'pierna-libre'], required=True)
-P.add_argument('--aspecto', type=float, default=9 / 16, help='ancho / alto del vídeo (1: no corregir)')
+P.add_argument('--modo', choices=['pie-fijo', 'pierna-libre', 'talones'], required=True)
+P.add_argument('--clave', help='juntas en naranja, siempre de la pierna cercana')
 a = P.parse_args()
 
 
-def leer(ruta):
-    """La cruda con la proporción del vídeo corregida.
-
-    extraer_pose.py guarda x e y como fracciones del ancho y del alto, así que en un vídeo vertical todo sale ensanchado
-    (16/9): el muslo mide 0,68 torsos de pie y 1,18 en horizontal. Con x · 9/16 mide lo mismo en las dos posturas.
-    """
-    p = json.load(open(ruta))
-    F = [[[q[0] * a.aspecto, *q[1:]] for q in f] for f in p['fotogramas']]
-    m = lambda f, i, j: [(f[i][c] + f[j][c]) / 2 for c in (0, 1)]
-    torso = med([dist(m(f, 11, 12), m(f, 23, 24)) for f in F])
-    p['fotogramas'] = [[[v / torso for v in q[:3]] for q in f] for f in F]
-    return p
-
-
-A = preprocesar(leer(a.base), True)
+leer = lambda ruta: json.load(open(ruta))
+A = preprocesar(leer(a.base), a.modo != 'talones')
 B = preprocesar(leer(a.otra), a.modo == 'pie-fijo')
 ca, cb = A['ladoCercano'], B['ladoCercano']
 
@@ -52,12 +39,12 @@ print('mira', mira(A), mira(B), '-> se refleja' if espejo < 0 else '-> no hace f
 
 
 def hondura(p):
-    """Lo hondo que va cada fotograma, de 0 a 1: giro del tronco (pierna libre) o altura de la cadera (pie fijo)."""
+    """Lo lejos que va cada fotograma, de 0 a 1: giro del tronco (pierna libre) o altura de la cadera (hacia abajo con el pie fijo, hacia arriba en talones)."""
     c = p['ladoCercano']
     v = []
     for f in p['fotogramas']:
         H, S = f[23 + c], f[11 + c]
-        v.append(abs(math.atan2(S[0] - H[0], H[1] - S[1])) if a.modo == 'pierna-libre' else H[1])
+        v.append(abs(math.atan2(S[0] - H[0], H[1] - S[1])) if a.modo == 'pierna-libre' else -H[1] if a.modo == 'talones' else H[1])
     lo, hi = min(v), max(v)
     return [(x - lo) / (hi - lo) for x in v]
 
@@ -140,4 +127,8 @@ print('fotogramas', nA, '· paso máximo', round(paso, 3), '· hueco del bucle',
 print('suelo: pie cercano', round(FA[0][27 + ca][1], 2), 'pie lejano al empezar', round(cuelga[0][2][1], 2))
 A['lejana'] = [[[round(c, 4) for c in p] for p in q] for q in cuelga]
 A['fotogramaClave'] = ka
+A['ejercicio'] = a.salida.split('/')[-1].replace('.pose.json', '')
+if a.clave:
+    A['clave'] = [int(j) for j in a.clave.split(',')]
+A['origen'] = {'base': A.get('origen'), 'lejana': B.get('origen')}
 json.dump(A, open(a.salida, 'w'), ensure_ascii=False, separators=(',', ':'))

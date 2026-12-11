@@ -30,6 +30,11 @@ export type Pose = {
   /** [a, b, tramos]: luces fijas por hueso. 33 = centro de los hombros, 34 = centro de las caderas. */
   huesos?: [number, number, number][]
   cabeza?: number[][]
+  /**
+   * La pierna lejana, solo de lado y en los movimientos de una pierna (R16 y R21 de Instrumento): cadera, rodilla,
+   * tobillo y punta por fotograma. Sale de la toma del otro lado (tools/poses/pierna_lejana.py).
+   */
+  lejana?: number[][][]
 }
 
 export type Modo = 'quieta' | 'una_repeticion' | 'bucle'
@@ -68,6 +73,10 @@ export type Preparada = {
   huesos: [number, number, number][]
   juntas: number[]
   clave: number[]
+  /** Cadera, rodilla, tobillo y punta de la pierna lejana, por fotograma. Solo en los movimientos de una pierna. */
+  lejana?: Punto[][]
+  /** Tramos de la pierna lejana: los de la cercana (muslo, tibia y pie). */
+  tramosLejana: number[]
 }
 
 const cache = new WeakMap<Pose, Preparada>()
@@ -129,7 +138,10 @@ export function preparar(pose: Pose): Preparada {
   // Juntas grandes: hombro, codo, cadera, rodilla, tobillo (y cuello y pelvis de frente). Muñeca y punta del pie, no.
   const pequenas = new Set<number>([...I.mun, ...I.pie, ...I.talon])
   const juntas = [...new Set(huesos.flatMap(([a, b]) => [a, b]))].filter((j) => !clave.includes(j) && !pequenas.has(j))
-  const p: Preparada = { pose, lado, cerca, F, cabeza, huesos, juntas, clave }
+  const lejana = lado ? pose.lejana?.map((q) => q.map(([x, y]) => [x, y] as Punto)) : undefined
+  const pierna = [I.cad[cerca], I.rod[cerca], I.tob[cerca], I.pie[cerca]]
+  const tramosLejana = [0, 1, 2].map((i) => huesos.find(([a, b]) => a === pierna[i] && b === pierna[i + 1])?.[2] ?? 1)
+  const p: Preparada = { pose, lado, cerca, F, cabeza, huesos, juntas, clave, lejana, tramosLejana }
   cache.set(pose, p)
   return p
 }
@@ -140,15 +152,16 @@ const cr = (p0: number, p1: number, p2: number, p3: number, t: number) => {
 }
 
 /** Fotograma en la posición `x` (fraccionaria, con vuelta): Catmull-Rom entre los cuatro vecinos. */
-export function muestra(P: Preparada, x: number): { g: Punto[]; cabeza: Punto } {
+export function muestra(P: Preparada, x: number): { g: Punto[]; cabeza: Punto; lejana?: Punto[] } {
   const N = P.F.length
-  if (N === 1) return { g: P.F[0], cabeza: P.cabeza[0] }
+  if (N === 1) return { g: P.F[0], cabeza: P.cabeza[0], lejana: P.lejana?.[0] }
   const i = Math.floor(x), t = x - i
   const id = (k: number) => ((k % N) + N) % N
   const [a, b, c, d] = [id(i - 1), id(i), id(i + 1), id(i + 2)]
   const mezcla = (L: Punto[]) => [cr(L[a][0], L[b][0], L[c][0], L[d][0], t), cr(L[a][1], L[b][1], L[c][1], L[d][1], t)] as Punto
   const g = P.F[0].map((_, j) => mezcla(P.F.map((f) => f[j])))
-  return { g, cabeza: mezcla(P.cabeza) }
+  const L = P.lejana
+  return { g, cabeza: mezcla(P.cabeza), lejana: L?.[0].map((_, j) => mezcla(L.map((q) => q[j]))) }
 }
 
 /** Instante → posición en fotogramas (fraccionaria). Velocidad 0,5 = cámara lenta. */
@@ -209,6 +222,7 @@ export function encuadrar(pose: Pose, ancho: number, alto: number, margen = 0.08
       mira(punto(f, a))
       mira(punto(f, b))
     }
+    P.lejana?.[i].forEach(mira)
     const c = P.cabeza[i]
     mira([c[0], c[1] - 0.22])
     mira([c[0] - 0.22, c[1]])
@@ -253,6 +267,9 @@ export function cajaFotograma(pose: Pose, fotograma: number): { x0: number; x1: 
       x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1])
     }
   }
+  for (const q of P.lejana?.[k] ?? []) {
+    x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1])
+  }
   const c = P.cabeza[k]
   x0 = Math.min(x0, c[0] - RADIO_CABEZA); x1 = Math.max(x1, c[0] + RADIO_CABEZA); y0 = Math.min(y0, c[1] - RADIO_CABEZA)
   return { x0, x1, y0, y1 }
@@ -271,7 +288,15 @@ export function encuadrarTarjeta(pose: Pose, ancho: number, alto: number, margen
   return { esc, ox, oy, suelo, ancho }
 }
 
-export type Figura = { luces: Punto[]; juntas: Punto[]; clave: Punto[]; cabeza: Punto[]; cadera: Punto }
+export type Figura = {
+  luces: Punto[]
+  juntas: Punto[]
+  clave: Punto[]
+  cabeza: Punto[]
+  cadera: Punto
+  /** La pierna lejana: va detrás, en texto 3 de pantalla y nunca en naranja (R16). Vacía si no es de una pierna. */
+  lejana: { luces: Punto[]; juntas: Punto[] }
+}
 
 /**
  * Las luces de la figura en la posición `x`. Cada hueso tiene siempre las mismas luces, en posiciones fijas
@@ -279,7 +304,7 @@ export type Figura = { luces: Punto[]; juntas: Punto[]; clave: Punto[]; cabeza: 
  */
 export function figura(pose: Pose, x: number, e: Encuadre, escala = 1, espejo = false): Figura {
   const P = preparar(pose)
-  const { g, cabeza } = muestra(P, x)
+  const { g, cabeza, lejana: pl } = muestra(P, x)
   const px = (p: Punto): Punto => [espejo ? e.ancho - (e.ox + p[0] * e.esc) : e.ox + p[0] * e.esc, e.oy + p[1] * e.esc]
   const luces: Punto[] = []
   for (const [a, b, n0] of P.huesos) {
@@ -298,10 +323,19 @@ export function figura(pose: Pose, x: number, e: Encuadre, escala = 1, espejo = 
   const nc = Math.max(6, Math.round(10 * Math.min(1, escala * 1.2)))
   const anillo: Punto[] = Array.from({ length: nc }, (_, k) => [c[0] + r * Math.cos((k * 2 * Math.PI) / nc), c[1] + r * Math.sin((k * 2 * Math.PI) / nc)] as Punto)
   const cadera = px(P.lado ? g[I.cad[P.cerca]] : medio(g, 23, 24))
-  return { luces, juntas, clave, cabeza: anillo, cadera }
+  const lejana: Figura['lejana'] = { luces: [], juntas: [] }
+  if (pl) {
+    const q = pl.map(px)
+    P.tramosLejana.forEach((n0, i) => {
+      const n = Math.max(1, Math.round(n0 * escala))
+      for (let k = 1; k < n; k++) lejana.luces.push([q[i][0] + ((q[i + 1][0] - q[i][0]) * k) / n, q[i][1] + ((q[i + 1][1] - q[i][1]) * k) / n])
+    })
+    lejana.juntas = q.slice(0, 3)
+  }
+  return { luces, juntas, clave, cabeza: anillo, cadera, lejana }
 }
 
 /** Número total de luces (constante en todo el clip: ninguna aparece ni desaparece). */
 export function cuentaLuces(f: Figura): number {
-  return f.luces.length + f.juntas.length + f.clave.length + f.cabeza.length
+  return f.luces.length + f.juntas.length + f.clave.length + f.cabeza.length + f.lejana.luces.length + f.lejana.juntas.length
 }

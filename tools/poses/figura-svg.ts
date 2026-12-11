@@ -10,10 +10,9 @@
 //   --sin-clave        sin articulación clave (descanso, beber, «Por qué»)
 //   --tono=tenue|apagada   luces en texto 3 de pantalla, o apagadas
 //   --sin-suelo  --espejo  --silla
-//   --lejana           prototipo: dibuja detrás la pierna lejana si la pose la trae (pierna_lejana.py); --lejana=no
-//                      usa el mismo encuadre pero sin dibujarla
+//   --sin-lejana       sin la pierna lejana, en las poses de una pierna que la traen
 import { readFileSync } from 'node:fs'
-import { ASIENTO, ESCALA_JUNTA, SEPARACION, alturaDePie, cajaFotograma, encuadrar, encuadrarTarjeta, figura, fotogramaAlPorcentaje, type Pose } from '../../src/ds/figura.ts'
+import { ASIENTO, ESCALA_JUNTA, SEPARACION, alturaDePie, encuadrar, encuadrarTarjeta, figura, fotogramaAlPorcentaje, type Pose } from '../../src/ds/figura.ts'
 import { PROVISIONALES } from '../../src/ds/provisionales.ts'
 
 type Pt = readonly [number, number]
@@ -28,9 +27,9 @@ const hex = (t: string) => {
   return m[1]
 }
 
-const leida = (archivo.startsWith('provisional:') ? PROVISIONALES[archivo.slice(12) as keyof typeof PROVISIONALES] : JSON.parse(readFileSync(archivo, 'utf8'))) as Pose & { lejana?: number[][][] }
+const leida = (archivo.startsWith('provisional:') ? PROVISIONALES[archivo.slice(12) as keyof typeof PROVISIONALES] : JSON.parse(readFileSync(archivo, 'utf8'))) as Pose
 const error = valor('error')?.split(',').map(Number)
-const pose: typeof leida = error ? { ...leida, clave: error } : leida
+const pose: Pose = { ...leida, ...(error && { clave: error }) }
 const ancho = Number(a), alto = Number(b)
 const k = fr === undefined ? pose.fotogramaClave : Number(fr)
 const espejo = !!opcion('espejo')
@@ -41,12 +40,6 @@ if (ea && eb) {
   // Mismo centro y mismo suelo, con la escala de una tarjeta de ea × eb.
   const esc = encuadrarTarjeta(pose, ea, eb).esc
   e = { ...e, esc, ox: ancho / 2 + ((e.ox - ancho / 2) * esc) / e.esc, oy: e.suelo - 4 + ((e.oy - e.suelo + 4) * esc) / e.esc }
-}
-
-if (opcion('lejana') && pose.lejana) {
-  // Centrada con las dos piernas y en toda la repetición: así el cuerpo no salta entre dos dibujos del mismo ejercicio.
-  const xs = pose.lejana.flatMap((q) => q.map(([x]) => x)).concat(pose.fotogramas.flatMap((_, i) => { const c = cajaFotograma(pose, i); return [c.x0, c.x1] }))
-  e = { ...e, ox: ancho / 2 - ((Math.min(...xs) + Math.max(...xs)) / 2) * e.esc }
 }
 
 const separacion = SEPARACION * e.esc
@@ -81,21 +74,11 @@ if (opcion('silla')) {
   const x0 = x - 0.12 * s * e.esc, x1 = x + 0.45 * s * e.esc
   fondo += discos([...linea([x0, y], [x1, y]), ...linea([x0, y + sep], [x0, e.suelo - sep * 0.6]), ...linea([x1, y + sep], [x1, e.suelo - sep * 0.6])], r)
 }
-let lejana = ''
-if (opcion('lejana') && valor('lejana') !== 'no' && pose.lejana) {
-  const p = pose.lejana[k].map(([x, y]): Pt => [espejo ? ancho - (e.ox + x * e.esc) : e.ox + x * e.esc, e.oy + y * e.esc])
-  const tramos = pose.huesos!.filter(([, q]) => q === 25 || q === 26 || q === 27 || q === 28 || q === 31 || q === 32).map(([, , t]) => t)
-  const luces: Pt[] = []
-  for (let i = 0; i < 3; i++) {
-    const t = tramos[i]
-    for (let j = 1; j < t; j++) luces.push([p[i][0] + ((p[i + 1][0] - p[i][0]) * j) / t, p[i][1] + ((p[i + 1][1] - p[i][1]) * j) / t])
-  }
-  lejana = discos(luces, r) + discos(p.slice(0, 3), r * ESCALA_JUNTA)
-}
+const lejana = discos(f.lejana.luces, r) + discos(f.lejana.juntas, r * ESCALA_JUNTA)
 
 let svg = `<svg width="${ancho}" height="${alto}" viewBox="0 0 ${ancho} ${alto}" xmlns="http://www.w3.org/2000/svg">`
 svg += camino(fondo, 'pantalla-apagado')
-svg += camino(lejana, 'pantalla-texto-3')
+if (!opcion('sin-lejana')) svg += camino(lejana, tono === 'apagada' ? 'luz-apagada-pantalla' : 'pantalla-texto-3')
 svg += camino(discos([...f.luces, ...f.cabeza], r) + discos(f.juntas, r * ESCALA_JUNTA), luz)
 svg += camino(discos(f.clave, r * ESCALA_JUNTA), clave)
 console.log(svg + '</svg>')

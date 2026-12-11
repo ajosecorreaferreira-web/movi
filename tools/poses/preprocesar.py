@@ -1,7 +1,7 @@
 """Pose cruda (formato 1, salida de extraer_pose.py) → pose para dibujar (formato 2).
 
 Uso:
-  python3 preprocesar.py crudas/lado_v2.pose.json lado_v2.pose.json --pies-fijos
+  python3 preprocesar.py crudas/sentadilla_estandar_lado.pose.json sentadilla_estandar_lado.pose.json --pies-fijos
   (rutas relativas a design/instrumento/poses/)
 
 Formato 2 (specs/workout-engine.md, «Figura de luces»):

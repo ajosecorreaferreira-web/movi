@@ -87,6 +87,7 @@ export function FiguraLuces({
     const color = {
       luz: token(apagada ? '--color-luz-apagada-pantalla' : tenue ? '--color-pantalla-texto-3' : '--color-pantalla-texto'),
       clave: token(apagada ? '--color-luz-apagada-pantalla' : sinClave ? (tenue ? '--color-pantalla-texto-3' : '--color-pantalla-texto') : '--color-gente'),
+      lejana: token(apagada ? '--color-luz-apagada-pantalla' : '--color-pantalla-texto-3'),
       apagado: token('--color-pantalla-apagado'),
       malla: token('--color-luz-apagada-pantalla'),
     }
@@ -124,6 +125,10 @@ export function FiguraLuces({
         linea(x0, y + sep, x0, e.suelo - sep * 0.6)
         linea(x1, y + sep, x1, e.suelo - sep * 0.6)
       }
+      // La pierna lejana, detrás: donde se cruzan manda la cercana (R16 y R21 de Instrumento).
+      g.fillStyle = color.lejana
+      for (const [px, py] of f.lejana.luces) disco(px, py, r)
+      for (const [px, py] of f.lejana.juntas) disco(px, py, rJunta)
       g.fillStyle = color.luz
       for (const [px, py] of f.luces) disco(px, py, r)
       for (const [px, py] of f.cabeza) disco(px, py, r)
