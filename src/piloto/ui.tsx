@@ -164,7 +164,7 @@ export function PuntoExacto({ sitio, detalle, grande }: { sitio: string; detalle
 /** Registro en dos pasos: la cuenta y el nivel (R16 de conexión). */
 export function PasosRegistro({ actual }: { actual: 1 | 2 }) {
   return (
-    <span className="pasos-registro" aria-label={`Paso ${actual} de 2`}>
+    <span className="pasos-registro" role="img" aria-label={`Paso ${actual} de 2`}>
       {[1, 2].map((i) => (
         <span key={i} className={i < actual ? 'hecho' : i === actual ? 'actual' : ''} />
       ))}

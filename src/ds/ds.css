@@ -78,6 +78,9 @@
   .movil-contenido > .onda-plan { margin-inline: -20px; --onda-margen: 20px; }
   .interruptor.compacto { height: 44px; padding: 3px; gap: 3px; }
   .interruptor.compacto button { padding: 0 10px; font-size: 10px; }
+  /* R13: la tecla dibujada mide 38 de alto; la zona pulsable llega al borde del interruptor (44). El inset cuenta desde dentro del borde de 1 px. */
+  .interruptor.compacto button { position: relative; }
+  .interruptor.compacto button::before { content: ''; position: absolute; inset: -4px -2px; }
   .interruptor { display: flex; gap: 4px; padding: 4px; height: 56px; background: var(--color-pista); border-radius: var(--radio-modulo); }
   .interruptor button {
     flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent;
@@ -104,6 +107,8 @@
   /* ── Tecla de selección (Instrumento v0.18): LED arriba y centrado, etiqueta debajo ── */
   .tecla-seleccion { flex: 1 1 0; min-width: 0; height: 56px; flex-direction: column; justify-content: flex-start; gap: 4px; padding: 10px 4px 0; font-size: 10px; letter-spacing: 0.02em; }
   .tecla-seleccion:disabled { background: var(--color-aluminio); }
+  /* R13: la zona pulsable llega hasta la mitad del hueco de 4 px con la tecla de al lado, sin cambiar el dibujo. */
+  .tecla-seleccion::before { content: ''; position: absolute; inset: -1px -3px; }
   .tecla-seleccion .led-hueco { background: transparent; }
   .tecla-seleccion .num { font-family: var(--font-display); font-weight: 400; font-size: 16px; line-height: 16px; letter-spacing: 0; text-transform: none; }
   .tecla-seleccion .detalle { font-size: 10px; letter-spacing: 0.04em; }
@@ -149,7 +154,8 @@
   /* ── Selector de cuándo ── */
   .selector { display: flex; flex-direction: column; gap: 8px; }
   .selector-dias { display: flex; gap: 4px; }
-  .selector-semana { width: 44px; flex: 0 0 44px; height: 56px; padding: 0; }
+  .selector-semana { width: 44px; flex: 0 0 44px; height: 44px; padding: 0; }
+  .selector-cabeza-movil { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .franja { display: flex; align-items: flex-end; gap: 2px; height: 44px; padding: 0 6px 8px; background: var(--color-aluminio-claro); border: 1px solid var(--color-linea); border-radius: var(--radio-tecla); touch-action: none; cursor: pointer; }
   .franja span { flex: 1 1 0; height: 10px; background: var(--color-pista); transition: height var(--duracion-rueda) var(--muelle); }
   .franja span.on { height: 26px; background: var(--color-tiempo); }

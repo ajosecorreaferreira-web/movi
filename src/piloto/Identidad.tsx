@@ -44,6 +44,7 @@ const ICONO = { size: 20, strokeWidth: 1.5, 'aria-hidden': true } as const
 /** 08 · Por qué se comprueba (tu sitio está guardado): el último paso, comprobar que eres tú, porque el plan lo pide. */
 export function Sitio() {
   const navegar = useNavigate()
+  const n = useNombre()
   return (
     <Movil
       cabecera={<Cabecera atras={true} tiempo titulo="VIE · 8:00" derecha={<button type="button" className="tecla-texto-cabecera eti eti-11" onClick={() => navegar('/piloto/2/proximo')}>LUEGO</button>} />}
@@ -56,11 +57,11 @@ export function Sitio() {
     >
       <Etiqueta led="gente">TU SITIO ESTÁ GUARDADO</Etiqueta>
       <Titulo>Una vez, y para todos tus planes</Titulo>
-      <Texto>Ana ha pedido quedar con personas con identidad comprobada. Es lo que querría cualquiera antes de quedar a solas con alguien.</Texto>
+      <Texto>{n('Ana ha pedido quedar con personas con identidad comprobada. Es lo que querría cualquiera antes de quedar a solas con alguien.')}</Texto>
       <Lineas
         filas={[
           [<IdCard key="i" {...ICONO} />, 'Lo haces una sola vez.'],
-          [<EyeOff key="e" {...ICONO} />, `Ni Ana ni ${MARCA} ven tu DNI ni tu cara: solo el sello.`],
+          [<EyeOff key="e" {...ICONO} />, n(`Ni Ana ni ${MARCA} ven tu DNI ni tu cara: solo el sello.`)],
           [<Lock key="c" {...ICONO} />, `Lo comprueba ${PROVEEDOR_IDENTIDAD}, en la UE, y se borra en ${DIAS_BORRADO} días.`],
           [<Sun key="s" {...ICONO} />, 'Comprobar no lo garantiza todo. Por eso la primera vez es de día y en un sitio con gente.'],
         ]}

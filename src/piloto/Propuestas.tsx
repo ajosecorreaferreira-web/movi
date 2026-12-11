@@ -120,7 +120,7 @@ export function ProponerOtraCosa({ enChat }: { enChat?: boolean }) {
     >
       <Etiqueta led="gente">{n('A ANA · FUERZA EN LAS MÁQUINAS · VIE 8:00')}</Etiqueta>
       <Titulo>{enChat ? n('Propón otra cosa a Ana') : '¿Qué cambiarías?'}</Titulo>
-      {enChat && <Texto>Sin explicaciones. Ana la acepta o dice «esta vez no». Una propuesta por persona.</Texto>}
+      {enChat && <Texto>{n('Sin explicaciones. Ana la acepta o dice «esta vez no». Una propuesta por persona.')}</Texto>}
       <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)' }}>¿QUÉ CAMBIAS?</span>
       <div role="group" aria-label="Qué cambias" style={{ display: 'flex', gap: 6 }}>
         {CAMBIOS.map((c) => (
@@ -163,6 +163,7 @@ export function ProponerOtraCosa({ enChat }: { enChat?: boolean }) {
 /** Quien recibe: «Ana te propone otra hora», el antes tachado y el después con el color de su función. */
 export function TeProponen({ enChat }: { enChat?: boolean }) {
   const navegar = useNavigate()
+  const n = useNombre()
   const [t, setT] = useState<number | null>(null)
   useEffect(() => {
     if (t === null || t >= 8) return
@@ -171,7 +172,7 @@ export function TeProponen({ enChat }: { enChat?: boolean }) {
   }, [t])
   return (
     <Movil
-      cabecera={<Cerrar titulo="PROPUESTA DE ANA" a={enChat ? '/piloto/2/chat' : '/piloto/1/cerca'} />}
+      cabecera={<Cerrar titulo={n('PROPUESTA DE ANA')} a={enChat ? '/piloto/2/chat' : '/piloto/1/cerca'} />}
       pie={
         <>
           {/* Manda una respuesta amable ya escrita y no pide motivos (R33 de conexión). */}
@@ -180,8 +181,8 @@ export function TeProponen({ enChat }: { enChat?: boolean }) {
         </>
       }
     >
-      <Etiqueta led="gente">FUERZA EN LAS MÁQUINAS · CON ANA</Etiqueta>
-      <Titulo>Ana te propone otra hora</Titulo>
+      <Etiqueta led="gente">{n('FUERZA EN LAS MÁQUINAS · CON ANA')}</Etiqueta>
+      <Titulo>{n('Ana te propone otra hora')}</Titulo>
       <div className="modulo antes-despues">
         <div className="fila">
           <span className="eti eti-10 eti-3">ANTES</span>
@@ -196,9 +197,9 @@ export function TeProponen({ enChat }: { enChat?: boolean }) {
         </div>
         <span className="eti eti-10" style={{ color: 'var(--color-tinta-2)', lineHeight: '14px' }}>MISMO SITIO Y MISMO ENTRENO · SIGUE PIDIENDO IDENTIDAD COMPROBADA</span>
       </div>
-      <button type="button" className="saludo-fila" onClick={() => { suena.tecla(); setT(0) }} aria-label="Saludo de Ana, 8 segundos">
+      <button type="button" className="saludo-fila" onClick={() => { suena.tecla(); setT(0) }} aria-label={n('Saludo de Ana, 8 segundos')}>
         <span className="play"><Play size={14} strokeWidth={1.5} fill="currentColor" aria-hidden /></span>
-        <span className="eti eti-10">SALUDO DE ANA</span>
+        <span className="eti eti-10">{n('SALUDO DE ANA')}</span>
         <span className="linea" aria-hidden><span style={{ width: `${((t ?? 0) / 8) * 100}%` }} /></span>
         <span className="eti eti-10 eti-3">0:08</span>
       </button>
