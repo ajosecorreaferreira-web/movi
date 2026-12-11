@@ -1,4 +1,5 @@
 import { POSES, PROVISIONALES, type Tramo } from '@/ds'
+import { POSES_PILOTO } from './poses'
 import type { Pose } from '@/ds/figura'
 
 /**
@@ -39,9 +40,9 @@ export const SESIONES: Sesion[] = [
     id: 'fuerza-entera', titulo: 'Fuerza de cuerpo entero', minutos: 30, nivel: 'En forma', intensidad: 4, pose: POSES.sentadilla_lado,
     tramos: [t('Calentar', 5, 2), t('Fuerza', 15, 4, true), t('Reto', 5, 5), t('Estirar', 5, 1)],
     ejercicios: [
-      { nombre: 'Remo de pie', dosis: '3 × 12', pose: PROVISIONALES.remo },
+      { nombre: 'Remo inclinado', dosis: '3 × 12', pose: POSES_PILOTO.remo },
       { nombre: 'Sentadilla', dosis: '3 × 10', pose: POSES.sentadilla_lado, variante: 'CON PESO' },
-      { nombre: 'Reto: plancha', dosis: '3 × 30 S', pose: PROVISIONALES.plancha },
+      { nombre: 'Reto: plancha', dosis: '3 × 30 S', pose: POSES_PILOTO.plancha },
     ],
   },
   {
@@ -49,15 +50,15 @@ export const SESIONES: Sesion[] = [
     tramos: [t('Calentar', 5, 2), t('Caminar', 20, 3, true), t('Estirar', 5, 1)],
     ejercicios: [
       { nombre: 'Caminata a ritmo de charla', dosis: '20 MIN', pose: PROVISIONALES.caminata },
-      { nombre: 'Estiramientos', dosis: '5 MIN', pose: PROVISIONALES.estirar },
+      { nombre: 'Estiramientos', dosis: '5 MIN', pose: POSES_PILOTO.estirar },
     ],
   },
   {
-    id: 'movilidad-cadera', titulo: 'Movilidad de cadera', minutos: 10, nivel: 'En marcha', intensidad: 1, pose: PROVISIONALES.movilidad, posparto: true,
+    id: 'movilidad-cadera', titulo: 'Movilidad de cadera', minutos: 10, nivel: 'En marcha', intensidad: 1, pose: POSES_PILOTO.movilidad, posparto: true,
     tramos: [t('Movilidad', 8, 2, true), t('Estirar', 2, 1)],
     ejercicios: [
-      { nombre: 'Movilidad de cadera', dosis: '8 MIN', pose: PROVISIONALES.movilidad },
-      { nombre: 'Estiramientos', dosis: '2 MIN', pose: PROVISIONALES.estirar },
+      { nombre: 'Movilidad de cadera', dosis: '8 MIN', pose: POSES_PILOTO.movilidad },
+      { nombre: 'Estiramientos', dosis: '2 MIN', pose: POSES_PILOTO.estirar },
     ],
   },
   {
@@ -65,35 +66,35 @@ export const SESIONES: Sesion[] = [
     tramos: [t('Calentar', 5, 2), t('Caminar', 25, 3, true), t('Estirar', 10, 1)],
     ejercicios: [
       { nombre: 'Caminata a ritmo de charla', dosis: '25 MIN', pose: PROVISIONALES.caminata },
-      { nombre: 'Movilidad de cadera', dosis: '5 MIN', pose: PROVISIONALES.movilidad },
-      { nombre: 'Estiramientos', dosis: '5 MIN', pose: PROVISIONALES.estirar },
+      { nombre: 'Movilidad de cadera', dosis: '5 MIN', pose: POSES_PILOTO.movilidad },
+      { nombre: 'Estiramientos', dosis: '5 MIN', pose: POSES_PILOTO.estirar },
     ],
   },
   {
     id: 'fuerza-maquinas', titulo: 'Fuerza en las máquinas', minutos: 30, nivel: 'En forma', intensidad: 4, pose: POSES.sentadilla_lado, veces: 17,
     tramos: [t('Calentar', 5, 2), t('Fuerza', 15, 4, true), t('Reto', 5, 5), t('Estirar', 5, 1)],
     ejercicios: [
-      { nombre: 'Remo de pie', dosis: '3 × 12', pose: PROVISIONALES.remo },
+      { nombre: 'Remo inclinado', dosis: '3 × 12', pose: POSES_PILOTO.remo },
       { nombre: 'Sentadilla', dosis: '3 × 10', pose: POSES.sentadilla_lado, variante: 'CON PESO' },
-      { nombre: 'Reto: plancha', dosis: '3 × 30 S', pose: PROVISIONALES.plancha },
+      { nombre: 'Reto: plancha', dosis: '3 × 30 S', pose: POSES_PILOTO.plancha },
     ],
   },
   {
-    id: 'funcional-municipal', titulo: 'Funcional municipal', minutos: 45, nivel: 'En marcha', intensidad: 3, pose: PROVISIONALES.plancha, veces: 12,
+    id: 'funcional-municipal', titulo: 'Funcional municipal', minutos: 45, nivel: 'En marcha', intensidad: 3, pose: POSES_PILOTO.plancha, veces: 12,
     tramos: [t('Calentar', 10, 2), t('Circuito', 25, 3, true), t('Estirar', 10, 1)],
     ejercicios: [
       { nombre: 'Sentadilla', dosis: '3 × 12', pose: POSES.sentadilla_lado, variante: 'A LA SILLA' },
-      { nombre: 'Plancha', dosis: '3 × 20 S', pose: PROVISIONALES.plancha },
-      { nombre: 'Estiramientos', dosis: '10 MIN', pose: PROVISIONALES.estirar },
+      { nombre: 'Plancha', dosis: '3 × 20 S', pose: POSES_PILOTO.plancha },
+      { nombre: 'Estiramientos', dosis: '10 MIN', pose: POSES_PILOTO.estirar },
     ],
   },
   {
-    id: 'fuerza-pareja', titulo: 'Fuerza en pareja', minutos: 30, nivel: null, intensidad: 4, pose: PROVISIONALES.remo, conAlguien: true,
+    id: 'fuerza-pareja', titulo: 'Fuerza en pareja', minutos: 30, nivel: null, intensidad: 4, pose: POSES_PILOTO.remo, conAlguien: true,
     tramos: [t('Calentar', 5, 2), t('Fuerza', 15, 4, true), t('Reto', 5, 5), t('Estirar', 5, 1)],
     ejercicios: [
-      { nombre: 'Remo de pie', dosis: '3 × 12', pose: PROVISIONALES.remo },
+      { nombre: 'Remo inclinado', dosis: '3 × 12', pose: POSES_PILOTO.remo },
       { nombre: 'Sentadilla', dosis: '3 × 10 · CADA CUAL SU VARIANTE', pose: POSES.sentadilla_lado },
-      { nombre: 'Reto: plancha chocando manos', dosis: '3 × 30 S', pose: PROVISIONALES.plancha },
+      { nombre: 'Reto: plancha chocando manos', dosis: '3 × 30 S', pose: POSES_PILOTO.plancha_alta },
     ],
   },
   {
@@ -101,14 +102,14 @@ export const SESIONES: Sesion[] = [
     tramos: [t('Calentar', 5, 2), t('Caminar', 25, 3, true), t('Estirar', 10, 1)],
     ejercicios: [
       { nombre: 'Caminata a ritmo de charla', dosis: '25 MIN', pose: PROVISIONALES.caminata },
-      { nombre: 'Estiramientos', dosis: '10 MIN', pose: PROVISIONALES.estirar },
+      { nombre: 'Estiramientos', dosis: '10 MIN', pose: POSES_PILOTO.estirar },
     ],
   },
   {
-    id: 'reto-pareja', titulo: 'Reto en pareja', minutos: 15, nivel: null, intensidad: 5, pose: PROVISIONALES.plancha, conAlguien: true,
+    id: 'reto-pareja', titulo: 'Reto en pareja', minutos: 15, nivel: null, intensidad: 5, pose: POSES_PILOTO.plancha_alta, conAlguien: true,
     tramos: [t('Calentar', 3, 2), t('Reto', 9, 5, true), t('Estirar', 3, 1)],
     ejercicios: [
-      { nombre: 'Reto: plancha chocando manos', dosis: '3 × 30 S', pose: PROVISIONALES.plancha },
+      { nombre: 'Reto: plancha chocando manos', dosis: '3 × 30 S', pose: POSES_PILOTO.plancha_alta },
       { nombre: 'Sentadilla', dosis: '3 × 10 · CADA CUAL SU VARIANTE', pose: POSES.sentadilla_lado },
     ],
   },

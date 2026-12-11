@@ -5,7 +5,8 @@ import {
   POSES, Reputacion, Sello, SelloComprobada, SelloElegible, SELLOS, SelectorCuando, SenalEncuentro, suena, TarjetaEjercicio, TarjetaPlan, Tecla, TeclaSeleccion,
   useMovimientoReducido, useSonido, type Cuando, type Destino, type NombreSello, type Tramo,
 } from '@/ds'
-import { encuadrar, fotogramaAlPorcentaje } from '@/ds/figura'
+import { encuadrar } from '@/ds/figura'
+import { encuadreComo } from '@/ds/poses'
 import { MARCA } from '@/lib/marca'
 
 const ENTRENO: Tramo[] = [
@@ -84,7 +85,8 @@ export default function DS() {
   const lado = POSES.sentadilla_lado
   const frente = POSES.sentadilla_frente
   const ePareja = encuadrar(lado, 150, 170)
-  const f55 = fotogramaAlPorcentaje(lado, 0.55)
+  const silla = POSES.sentadilla_silla
+  const eSilla = encuadreComo(ePareja, silla, 150)
   const planes = (cuando.dias.length ? 2 : 3) - (cuando.rango ? 1 : 0)
 
   return (
@@ -238,7 +240,7 @@ export default function DS() {
         </Rejilla>
       </Seccion>
 
-      <Seccion id="figura" titulo="Figura de luces" codigo="C · FIGURA DE LUCES · SIEMPRE SOBRE PANTALLA · R16" nota="Poses reales (lado_v2 y frente_v3) en canvas. Quieta en la lista, una repetición en la tarjeta, en bucle durante el entreno. En pareja, Ana («a la silla») en el fotograma al 55 % de la bajada. El error típico sigue provisional hasta el rodaje.">
+      <Seccion id="figura" titulo="Figura de luces" codigo="C · FIGURA DE LUCES · SIEMPRE SOBRE PANTALLA · R16" nota="Poses reales (sentadilla_estandar_lado y sentadilla_estandar_frente) en canvas. Quieta en la lista, una repetición en la tarjeta, en bucle durante el entreno. En pareja, Ana con la pose propia de «a la silla».">
         <Rejilla min={170}>
           {[
             ['FRENTE · BUCLE', <FiguraLuces key="a" pose={frente} modo="bucle" ancho={160} alto={200} malla />],
@@ -259,7 +261,7 @@ export default function DS() {
               <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>TÚ · CON PESO</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-              <FiguraLuces pose={lado} fotograma={f55} ancho={150} alto={170} encuadre={ePareja} silla />
+              <FiguraLuces pose={silla} fotograma={silla.fotogramaClave} ancho={150} alto={170} encuadre={eSilla} silla />
               <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>ANA · A LA SILLA</span>
             </div>
           </div>

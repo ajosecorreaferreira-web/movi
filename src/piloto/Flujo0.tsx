@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { FiguraLuces, FilaEjercicio, Onda, Pestanas, POSES, PROVISIONALES, suena, Tecla, type Tramo } from '@/ds'
+import { FiguraLuces, FilaEjercicio, Onda, Pestanas, POSES, suena, Tecla, type Tramo } from '@/ds'
+import { POSES_PILOTO } from './poses'
 import { encuadrarTarjeta, type Pose } from '@/ds/figura'
 import { geometriaOnda } from '@/ds/tramos'
 import { usePiloto } from './estado'
@@ -197,13 +198,13 @@ export function FichaSesion() {
 
 const POR_ZONA = [
   { nombre: 'Sentadilla', dosis: 'PIERNAS · 5 VARIANTES', pose: POSES.sentadilla_lado },
-  { nombre: 'Remo de pie', dosis: 'ESPALDA · CON BANDA O SIN NADA', pose: PROVISIONALES.remo },
-  { nombre: 'Plancha', dosis: 'CORE · 5 VARIANTES', pose: PROVISIONALES.plancha },
+  { nombre: 'Remo inclinado', dosis: 'ESPALDA · CON BANDA O SIN NADA', pose: POSES_PILOTO.remo },
+  { nombre: 'Plancha', dosis: 'CORE · 5 VARIANTES', pose: POSES_PILOTO.plancha },
 ]
 const POR_MATERIAL = [
   { nombre: 'Sentadilla', dosis: 'SIN NADA O CON PESO', pose: POSES.sentadilla_lado },
-  { nombre: 'Plancha', dosis: 'SIN NADA', pose: PROVISIONALES.plancha },
-  { nombre: 'Remo de pie', dosis: 'CON BANDA O SIN NADA', pose: PROVISIONALES.remo },
+  { nombre: 'Plancha', dosis: 'SIN NADA', pose: POSES_PILOTO.plancha },
+  { nombre: 'Remo inclinado', dosis: 'CON BANDA O SIN NADA', pose: POSES_PILOTO.remo },
 ]
 
 /** Explorar ejercicios: la biblioteca por zona del cuerpo y por material, para aprender la técnica. */

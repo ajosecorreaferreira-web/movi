@@ -13,7 +13,7 @@ export type Plan = PlanResumen & {
 export const PLANES: Plan[] = [
   { id: 'caminata', dia: 0, hora: 16, cuando: 'HOY · 16:30', minutos: 8, titulo: 'Caminata por el pinar', sitio: 'Dehesa', gente: ['L'], quien: 'LUCÍA ORGANIZA · 3 DE 6', nivel: 'ACTIVO', pose: PROVISIONALES.caminata, ruta: '/piloto/1/plan-grupo' },
   { id: 'fuerza', dia: 1, hora: 8, cuando: 'VIE · 8:00', minutos: 6, titulo: 'Fuerza en las máquinas', sitio: 'Dehesa', gente: ['A'], quien: 'CON ANA', nivel: 'EN FORMA', pose: POSES.sentadilla_lado, ruta: '/piloto/1/plan-pareja' },
-  { id: 'funcional', dia: 2, hora: 9, cuando: 'SÁB · 9:00', minutos: 12, titulo: 'Funcional municipal', sitio: 'Parque de Lisboa', gente: ['M'], quien: 'CLASE GUIADA · 8 DE 12', nivel: 'EN MARCHA', pose: PROVISIONALES.plancha },
+  { id: 'funcional', dia: 2, hora: 9, cuando: 'SÁB · 9:00', minutos: 12, titulo: 'Funcional municipal', sitio: 'Parque de Lisboa', gente: ['M'], quien: 'CLASE GUIADA · 8 DE 12', nivel: 'EN MARCHA', pose: POSES.plancha },
 ]
 
 export const ENTRENO_PAREJA: Tramo[] = [
@@ -32,15 +32,9 @@ export const ENTRENO_GRUPO: Tramo[] = [
 export type Ejercicio = { nombre: string; dosis: string; pose: Pose }
 
 export const EJERCICIOS_PAREJA: Ejercicio[] = [
-  { nombre: 'Remo de pie', dosis: '3 × 12', pose: PROVISIONALES.remo },
+  { nombre: 'Remo inclinado', dosis: '3 × 12', pose: POSES.remo },
   { nombre: 'Sentadilla con peso', dosis: '3 × 10 · CADA CUAL SU VARIANTE', pose: POSES.sentadilla_lado },
-  { nombre: 'Reto: plancha chocando manos', dosis: '3 × 30 S', pose: PROVISIONALES.plancha },
-]
-
-export const EJERCICIOS_GRUPO: Ejercicio[] = [
-  { nombre: 'Caminata a ritmo de charla', dosis: '25 MIN', pose: PROVISIONALES.caminata },
-  { nombre: 'Movilidad de cadera', dosis: '5 MIN', pose: PROVISIONALES.movilidad },
-  { nombre: 'Estiramientos en grupo', dosis: '5 MIN', pose: PROVISIONALES.estirar },
+  { nombre: 'Reto: plancha chocando manos', dosis: '3 × 30 S', pose: POSES.plancha_alta },
 ]
 
 /** El patrón de la quedada en la señal de encuentro (12 luces de 40) y su vibración. */
