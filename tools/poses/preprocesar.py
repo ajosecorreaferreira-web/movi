@@ -16,6 +16,9 @@ Formato 2 (specs/workout-engine.md, «Figura de luces»):
   - `cabeza`: centro de la cabeza por fotograma.
   - `huesos`: [a, b, n] con un número FIJO de puntos por hueso (n tramos; 1 luz cada 0,17 torsos).
     33 = centro de los hombros, 34 = centro de las caderas (puntos virtuales).
+  - `apoyos` (opcional): banco, cajón, silla o pared. La cruda dice `tipo` (y `pie`, o `lado: "delante"` si la pared la
+    tocan las manos); aquí se calculan sus líneas, fijas en todo el clip. Para una pose ya preparada:
+      python3 preprocesar.py sentadilla_silla_lado.pose.json sentadilla_silla_lado.pose.json --solo-apoyos
 Mismo algoritmo que el panel «Propuesta» de design/instrumento/referencia/muneco-fluido.html.
 """
 import argparse, json, math, os
@@ -28,6 +31,9 @@ PIERNA_PERCENTIL = 0.95
 PIERNA_MIN = 0.75  # por debajo, la pierna no se estira en todo el clip
 L = {'hombro': (11, 12), 'codo': (13, 14), 'muneca': (15, 16), 'cadera': (23, 24), 'rodilla': (25, 26),
      'tobillo': (27, 28), 'talon': (29, 30), 'punta': (31, 32)}
+RADIO = 0.3 * SEPARACION  # radio de una luz, en torsos
+QUIETO = 0.02  # torsos por fotograma: por debajo, el pie está quieto
+CABEZA = 0.4 + 2 * 0.19  # del hombro a lo alto de la cabeza (CUELLO y RADIO_CABEZA de src/ds/figura.ts)
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'design', 'instrumento', 'poses')
 
 
@@ -85,6 +91,58 @@ def ik(H, A, Lm, Lt, signo):
     k1, k2 = [px - uy * h, py + ux * h], [px + uy * h, py - ux * h]
     cruz = lambda k: (A[0] - H[0]) * (k[1] - H[1]) - (A[1] - H[1]) * (k[0] - H[0])
     return k1 if (1 if cruz(k1) >= 0 else -1) == signo else k2
+
+
+def pie_apoyado(pose, pie):
+    """Tobillo del pie apoyado en los fotogramas en que está quieto: el que se dibuja (el de `lejana`, si es el lejano)."""
+    e = {'izq': 0, 'der': 1}[pie]
+    if pose.get('lejana') and e != pose['ladoCercano']:
+        t = [q[2] for q in pose['lejana']]
+    else:
+        t = [f[L['tobillo'][e]][:2] for f in pose['fotogramas']]
+    quietos = [p for i, p in enumerate(t) if dist(p, t[max(0, i - 1)]) < QUIETO and dist(p, t[min(len(t) - 1, i + 1)]) < QUIETO]
+    if not quietos:
+        raise ValueError(f"{pose['ejercicio']}: el pie {pie} no está quieto en ningún fotograma")
+    return quietos
+
+
+def situar_apoyos(pose):
+    """Líneas de cada apoyo, [x0, y0, x1, y1] en torsos, sacadas de la pose ya preparada. y1 = None: hasta el suelo."""
+    F, lado, c = pose['fotogramas'], pose['vista'] == 'lado', pose['ladoCercano']
+    lados = [c] if lado else [0, 1]
+    muslo = percentil([dist(f[L['cadera'][e]], f[L['rodilla'][e]]) for f in F for e in lados], PIERNA_PERCENTIL)
+    ancho = 0.6 * muslo
+    # Hacia dónde mira: del tobillo a la punta del pie cercano.
+    mira = 1 if med([f[L['punta'][c]][0] - f[L['tobillo'][c]][0] for f in F]) > 0 else -1
+    extremo = lambda juntas, s: s * (max(s * f[j][0] for f in F for j in juntas) + RADIO)
+    for a in pose['apoyos']:
+        if a['tipo'] in ('banco', 'cajon'):
+            t = pie_apoyado(pose, a['pie'])
+            x, y = sum(p[0] for p in t) / len(t), max(p[1] for p in t) + RADIO
+            x0, x1 = x - ancho / 2, x + ancho / 2
+            lineas = [[x0, y, x1, y], [x0, y, x0, None], [x1, y, x1, None]]
+        elif a['tipo'] == 'silla':
+            cadera = lambda f: f[L['cadera'][c]][:2] if lado else medio(f, 23, 24)
+            x, y = max((cadera(f) for f in F), key=lambda p: p[1])
+            # De frente, el respaldo sobresale por los dos lados de la cadera.
+            x0, x1 = x - ancho / 2, x + ancho / 2
+            lineas = [[x0, y, x1, y], [x0, y, x0, None], [x1, y, x1, None]]
+            if lado:
+                detras = x1 if mira < 0 else x0
+                lineas.append([detras, y, detras, y - ancho])
+            else:
+                lineas += [[x0, y, x0, y - ancho], [x1, y, x1, y - ancho], [x0, y - ancho, x1, y - ancho]]
+        elif a['tipo'] == 'pared':
+            alto = min(f[L['hombro'][c]][1] for f in F)
+            if a.get('lado') == 'delante':
+                x, alto = extremo(L['muneca'], mira), alto - CABEZA
+            else:
+                # Hasta el hombro: la cabeza se dibuja en la prolongación del tronco y, más arriba, la atravesaría.
+                x = extremo([L['hombro'][c], L['cadera'][c]], -mira)
+            lineas = [[x, alto, x, None]]
+        else:
+            raise ValueError(f"apoyo desconocido: {a['tipo']}")
+        a['lineas'] = [[None if v is None else round(v, 4) for v in l] for l in lineas]
 
 
 def preprocesar(pose, pies_fijos):
@@ -182,6 +240,8 @@ def preprocesar(pose, pies_fijos):
         'cabeza': [[r4(c[0]), r4(c[1])] for c in cabezas],
         'fotogramas': [[[r4(v) for v in p[:3]] for p in f] for f in F],
     })
+    if out.get('apoyos'):
+        situar_apoyos(out)
     return out
 
 
@@ -190,8 +250,13 @@ if __name__ == '__main__':
     ap.add_argument('entrada')
     ap.add_argument('salida')
     ap.add_argument('--pies-fijos', action='store_true', help='sentadilla, zancada estática, remo inclinado')
+    ap.add_argument('--solo-apoyos', action='store_true', help='la entrada ya está preparada: solo recalcula sus apoyos')
     a = ap.parse_args()
     ruta = lambda p: p if os.path.isabs(p) else os.path.join(DIR, p)
     pose = json.load(open(ruta(a.entrada)))
-    json.dump(preprocesar(pose, a.pies_fijos), open(ruta(a.salida), 'w'), ensure_ascii=False, separators=(',', ':'))
+    if a.solo_apoyos:
+        situar_apoyos(pose)
+    else:
+        pose = preprocesar(pose, a.pies_fijos)
+    json.dump(pose, open(ruta(a.salida), 'w'), ensure_ascii=False, separators=(',', ':'))
     print('ok', a.salida)

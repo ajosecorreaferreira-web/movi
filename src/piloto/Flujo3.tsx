@@ -72,7 +72,7 @@ function Muneco({ f, ancho, alto, pausada, inicio, provisional }: { f: Figura; a
   const fotograma = pausada ? INICIO : undefined
   if (f.silla) {
     return (
-      <FiguraLuces pose={f.pose} modo="bucle" pausada={pausada} ancho={ancho} alto={alto} encuadre={ENC_SILLA} silla fotograma={fotograma} inicio={(inicio ?? montado) - ADELANTO_SILLA} etiqueta={f.nombre} />
+      <FiguraLuces pose={f.pose} modo="bucle" pausada={pausada} ancho={ancho} alto={alto} encuadre={ENC_SILLA} fotograma={fotograma} inicio={(inicio ?? montado) - ADELANTO_SILLA} etiqueta={f.nombre} />
     )
   }
   if (f.pose === lado) {

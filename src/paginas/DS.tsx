@@ -266,7 +266,7 @@ export default function DS() {
               <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>TÚ · CON PESO</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-              <FiguraLuces pose={silla} fotograma={silla.fotogramaClave} ancho={150} alto={170} encuadre={eSilla} silla />
+              <FiguraLuces pose={silla} fotograma={silla.fotogramaClave} ancho={150} alto={170} encuadre={eSilla} />
               <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>ANA · A LA SILLA</span>
             </div>
           </div>
