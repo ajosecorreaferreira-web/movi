@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { alturaDePie, ASIENTO, encuadrar, ESCALA_JUNTA, figura, fotogramaAlPorcentaje, posicionEn, posicionParcial, SEPARACION, type Encuadre, type Modo, type Pose } from './figura'
+import { encuadrar, ESCALA_JUNTA, figura, luzApoyos, posicionEn, posicionParcial, SEPARACION, SUELO, type Encuadre, type Modo, type Pose } from './figura'
 import { token, useMovimientoReducido } from './movimiento'
 
 export type FiguraProps = {
@@ -23,8 +23,6 @@ export type FiguraProps = {
   sinClave?: boolean
   malla?: boolean
   suelo?: boolean
-  /** Silla en luces apagadas bajo la cadera (variante «a la silla»). */
-  silla?: boolean
   espejo?: boolean
   /** Para compartir escala entre dos figuras en pareja. */
   encuadre?: Encuadre
@@ -56,7 +54,6 @@ export function FiguraLuces({
   sinClave,
   malla,
   suelo = true,
-  silla,
   espejo,
   encuadre,
   repeticion = 0,
@@ -73,8 +70,6 @@ export function FiguraLuces({
   const sep = separacion / escala
   const r = radio ?? Math.max(0.9, sep * 0.3)
   const modoReal: Modo = reducido || fotograma !== undefined ? 'quieta' : modo
-  const altoDePie = useMemo(() => alturaDePie(pose), [pose])
-  const sillaX = useMemo(() => (silla ? figura(pose, fotogramaAlPorcentaje(pose, profundidad ?? 0.55), e, 1, espejo).cadera[0] : 0), [silla, pose, e, espejo, profundidad])
 
   useEffect(() => {
     const cv = lienzo.current
@@ -98,6 +93,7 @@ export function FiguraLuces({
       g.fill()
     }
 
+    const apoyos = luzApoyos(pose, e, sep, espejo)
     const dibujar = (x: number) => {
       g.clearRect(0, 0, ancho, alto)
       if (malla) {
@@ -107,24 +103,11 @@ export function FiguraLuces({
       const f = figura(pose, x, e, escala, espejo)
       g.fillStyle = color.apagado
       if (suelo) {
-        const n = Math.max(2, Math.round((ancho * 0.84) / (sep * 1.7)))
-        for (let i = 0; i <= n; i++) disco(ancho * 0.08 + (ancho * 0.84 * i) / n, e.suelo, r * 0.55)
+        const n = Math.max(2, Math.round((ancho * 0.84) / (sep * SUELO.separacion)))
+        for (let i = 0; i <= n; i++) disco(ancho * 0.08 + (ancho * 0.84 * i) / n, e.suelo, r * SUELO.radio)
       }
-      if (silla) {
-        // La silla, anclada al suelo y a escala del mundo (Instrumento v0.19): el asiento a un 26 % de la altura
-        // de pie y quieto durante toda la animación; x, la de la cadera en el fotograma de «a la silla».
-        const hx = sillaX
-        const y = e.suelo - ASIENTO * altoDePie * e.esc
-        const x0 = hx + (espejo ? 0.12 : -0.12) * e.esc
-        const x1 = hx + (espejo ? -0.45 : 0.45) * e.esc
-        const linea = (ax: number, ay: number, bx: number, by: number) => {
-          const k = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / sep))
-          for (let i = 0; i <= k; i++) disco(ax + ((bx - ax) * i) / k, ay + ((by - ay) * i) / k, r)
-        }
-        linea(x0, y, x1, y)
-        linea(x0, y + sep, x0, e.suelo - sep * 0.6)
-        linea(x1, y + sep, x1, e.suelo - sep * 0.6)
-      }
+      // El banco, el cajón, la silla o la pared: como el suelo, quietos y detrás de la figura (R16 de Instrumento).
+      for (const [px, py] of apoyos) disco(px, py, r * SUELO.radio)
       // La pierna lejana, detrás: donde se cruzan manda la cercana (R16 y R21 de Instrumento).
       g.fillStyle = color.lejana
       for (const [px, py] of f.lejana.luces) disco(px, py, r)
@@ -158,7 +141,7 @@ export function FiguraLuces({
     dibujar(modoReal === 'bucle' ? 0 : pose.fotogramaClave)
     raf = requestAnimationFrame(bucle)
     return () => cancelAnimationFrame(raf)
-  }, [pose, e, escala, sep, r, ancho, alto, modoReal, fotograma, velocidad, pausada, apagada, tenue, sinClave, malla, suelo, silla, espejo, repeticion, profundidad, sillaX, altoDePie, inicio])
+  }, [pose, e, escala, sep, r, ancho, alto, modoReal, fotograma, velocidad, pausada, apagada, tenue, sinClave, malla, suelo, espejo, repeticion, profundidad, inicio])
 
   return <canvas ref={lienzo} role="img" aria-label={etiqueta ?? `Figura: ${pose.ejercicio}`} style={{ width: ancho, height: alto, display: 'block' }} />
 }

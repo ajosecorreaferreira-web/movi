@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cuentaLuces, encuadrar, figura, MAX_CLAVE, posicionEn, preparar, type Pose } from './figura'
+import { cuentaLuces, encuadrar, encuadrarTarjeta, figura, luzApoyos, MAX_CLAVE, SEPARACION, posicionEn, preparar, type Pose } from './figura'
 import { POSES } from './poses'
 import { POSES_PILOTO } from '../piloto/poses'
 import { ADELANTO_SILLA, encuadreComo } from './poses'
@@ -225,5 +225,67 @@ describe('pierna lejana (R16 y R21 de Instrumento)', () => {
         }
       }
     }
+  })
+})
+
+describe('apoyos: banco, cajón, silla y pared (R16 y R21 de Instrumento)', () => {
+  const todas = Object.entries(TODAS).map(([r, p]) => [r.split('/').pop()!.replace('.pose.json', ''), p] as const)
+  const conApoyo = todas.filter(([, p]) => p.apoyos)
+  // Una luz, en torsos (su diámetro).
+  const PUNTO = 2 * 0.3 * SEPARACION
+
+  it('cada pose lleva el suyo; las demás, ninguno', () => {
+    expect(Object.fromEntries(conApoyo.map(([n, p]) => [n, p.apoyos!.map((a) => a.tipo).join()]))).toEqual({
+      'elevacion-talones_con-apoyo_lado': 'pared', 'sentadilla-pared_90_lado': 'pared', 'sentadilla-pared_media_lado': 'pared',
+      sentadilla_silla_frente: 'silla', sentadilla_silla_lado: 'silla', 'zancada-banco_estandar_lado': 'banco',
+    })
+    for (const [n, p] of todas) {
+      if (p.apoyos) continue
+      const e = encuadrar(p, 256, 320)
+      expect(luzApoyos(p, e, SEPARACION * e.esc), n).toEqual([])
+    }
+  })
+
+  it('el pie apoyado queda a 1 punto o menos de la parte de arriba del banco, siempre que está quieto', () => {
+    const casos = conApoyo.flatMap(([n, p]) => p.apoyos!.filter((a) => a.tipo === 'banco' || a.tipo === 'cajon').map((a) => [n, p, a] as const))
+    expect(casos.length).toBeGreaterThan(0)
+    for (const [n, p, a] of casos) {
+      const pie = a.pie === 'izq' ? 0 : 1
+      const tobillo = p.lejana && pie !== p.ladoCercano ? p.lejana.map((q) => q[2]) : p.fotogramas.map((f) => f[27 + pie])
+      const T = tobillo.length
+      const quietos = tobillo.filter((t, i) => d(t, tobillo[Math.max(0, i - 1)]) < 0.02 && d(t, tobillo[Math.min(T - 1, i + 1)]) < 0.02)
+      expect(quietos.length, n).toBeGreaterThan(0)
+      const [x0, y, x1] = a.lineas[0]
+      for (const [tx, ty] of quietos) {
+        expect(Math.abs(ty - y), n).toBeLessThanOrEqual(PUNTO)
+        expect(tx).toBeGreaterThan(x0)
+        expect(tx).toBeLessThan(x1)
+      }
+    }
+  })
+
+  it('caben enteros en el recuadro, también en la tarjeta, y llegan al suelo', () => {
+    for (const [n, p] of conApoyo) {
+      for (const [e, alto] of [[encuadrar(p, 256, 320), 320], [encuadrarTarjeta(p, 112, 120), 120], [encuadrarTarjeta(p, 38, 38, 3), 38]] as const) {
+        for (const espejo of [false, true]) {
+          const luces = luzApoyos(p, e, SEPARACION * e.esc, espejo)
+          expect(Math.max(...luces.map((l) => l[1])), n).toBeCloseTo(e.suelo)
+          for (const [x, y] of luces) {
+            expect(x, n).toBeGreaterThanOrEqual(0)
+            expect(x, n).toBeLessThanOrEqual(e.ancho)
+            expect(y, n).toBeGreaterThanOrEqual(0)
+            expect(y, n).toBeLessThanOrEqual(alto)
+          }
+        }
+      }
+    }
+  })
+
+  it('reflejada, «a la silla» tiene la silla detrás', () => {
+    const p = POSES.sentadilla_silla
+    const [x0, , x1] = p.apoyos![0].lineas[0]
+    const respaldo = p.apoyos![0].lineas[3][0]
+    // Mira a la izquierda: el respaldo, a la derecha del asiento.
+    expect(respaldo).toBeCloseTo(Math.max(x0, x1))
   })
 })

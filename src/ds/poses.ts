@@ -14,6 +14,7 @@ function reflejada(pose: Pose): Pose {
     ...pose,
     fotogramas: pose.fotogramas.map((f) => f.map(([x, y, z]) => [-x, y, z])),
     cabeza: pose.cabeza?.map(([x, y]) => [-x, y]),
+    apoyos: pose.apoyos?.map((a) => ({ ...a, lineas: a.lineas.map(([x0, y0, x1, y1]) => [-x0, y0, -x1, y1]) })),
   }
 }
 

@@ -13,7 +13,7 @@ tronco), no por el reloj. Espacio: la pierna se cuelga de la cadera de la base, 
 `pie-fijo` (zancada con banco), el pie se clava a su mediana y la rodilla sale por IK.
 """
 import argparse, json, math
-from preprocesar import L, ik, med, percentil, preprocesar, dist
+from preprocesar import L, ik, med, percentil, preprocesar, situar_apoyos, dist
 
 P = argparse.ArgumentParser()
 P.add_argument('base'); P.add_argument('otra'); P.add_argument('salida')
@@ -126,6 +126,9 @@ paso = max(dist(p, q) for u, v in zip(cuelga, cuelga[1:]) for p, q in zip(u, v))
 print('fotogramas', nA, '· paso máximo', round(paso, 3), '· hueco del bucle', round(max(dist(p, q) for p, q in zip(cuelga[0], cuelga[-1])), 3), '· escala', round(escala, 3), '· hondo', ka, kb)
 print('suelo: pie cercano', round(FA[0][27 + ca][1], 2), 'pie lejano al empezar', round(cuelga[0][2][1], 2))
 A['lejana'] = [[[round(c, 4) for c in p] for p in q] for q in cuelga]
+# El banco va debajo del pie lejano, que ahora ya es el bueno.
+if A.get('apoyos'):
+    situar_apoyos(A)
 A['fotogramaClave'] = ka
 A['ejercicio'] = a.salida.split('/')[-1].replace('.pose.json', '')
 if a.clave:

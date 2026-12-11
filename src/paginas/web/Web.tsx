@@ -188,7 +188,7 @@ function PantallaPaso({ paso }: { paso: number }) {
         <div className="pantalla-entreno-figura">
           {[['TÚ · CON PESO', false], ['ANA · A LA SILLA', true]].map(([n, silla]) => (
             <span key={String(n)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 1 }}>
-              <FiguraLuces pose={silla ? POSES.sentadilla_silla : lado} modo="una_repeticion" ancho={170} alto={300} encuadre={silla ? ENCUADRE_SILLA : ENCUADRE_SERIE} silla={!!silla} etiqueta={String(n)} />
+              <FiguraLuces pose={silla ? POSES.sentadilla_silla : lado} modo="una_repeticion" ancho={170} alto={300} encuadre={silla ? ENCUADRE_SILLA : ENCUADRE_SERIE} etiqueta={String(n)} />
               <span className="eti eti-10" style={{ color: 'var(--color-pantalla-texto-2)' }}>{n}</span>
             </span>
           ))}

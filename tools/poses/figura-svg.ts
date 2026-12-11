@@ -9,10 +9,10 @@
 //   --error=25,26      error típico: esas juntas en --color-error y ninguna en naranja (R16 de Instrumento)
 //   --sin-clave        sin articulación clave (descanso, beber, «Por qué»)
 //   --tono=tenue|apagada   luces en texto 3 de pantalla, o apagadas
-//   --sin-suelo  --espejo  --silla
+//   --sin-suelo  --espejo
 //   --sin-lejana       sin la pierna lejana, en las poses de una pierna que la traen
 import { readFileSync } from 'node:fs'
-import { ASIENTO, ESCALA_JUNTA, SEPARACION, alturaDePie, encuadrar, encuadrarTarjeta, figura, fotogramaAlPorcentaje, type Pose } from '../../src/ds/figura.ts'
+import { ESCALA_JUNTA, SEPARACION, SUELO, encuadrar, encuadrarTarjeta, figura, luzApoyos, type Pose } from '../../src/ds/figura.ts'
 import { PROVISIONALES } from '../../src/ds/provisionales.ts'
 
 type Pt = readonly [number, number]
@@ -53,10 +53,6 @@ const discos = (pts: readonly Pt[], radio: number) => {
   const q = Math.round(radio * 10) / 10, d = Math.round(q * 20) / 10
   return pts.map(([x, y]) => `M${n(x - q)} ${n(y)}a${q} ${q} 0 1 0 ${d} 0a${q} ${q} 0 1 0 ${-d} 0`).join('')
 }
-const linea = ([ax, ay]: Pt, [bx, by]: Pt): Pt[] => {
-  const m = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / sep))
-  return Array.from({ length: m + 1 }, (_, i) => [ax + ((bx - ax) * i) / m, ay + ((by - ay) * i) / m])
-}
 const camino = (d: string, color: string) => (d ? `<path d="${d}" fill="${hex(color)}"/>` : '')
 
 const tono = valor('tono')
@@ -64,16 +60,11 @@ const luz = tono === 'tenue' ? 'pantalla-texto-3' : tono === 'apagada' ? 'luz-ap
 const clave = error ? 'error' : tono || opcion('sin-clave') ? luz : 'gente'
 let fondo = ''
 if (!opcion('sin-suelo')) {
-  const m = Math.max(2, Math.round((ancho * 0.84) / (sep * 1.7)))
-  fondo += discos(Array.from({ length: m + 1 }, (_, i): Pt => [ancho * 0.08 + (ancho * 0.84 * i) / m, e.suelo]), r * 0.55)
+  const m = Math.max(2, Math.round((ancho * 0.84) / (sep * SUELO.separacion)))
+  fondo += discos(Array.from({ length: m + 1 }, (_, i): Pt => [ancho * 0.08 + (ancho * 0.84 * i) / m, e.suelo]), r * SUELO.radio)
 }
-if (opcion('silla')) {
-  // La misma silla que FiguraLuces: anclada al suelo, con el asiento al 26 % de la altura de pie.
-  const y = e.suelo - ASIENTO * alturaDePie(pose) * e.esc
-  const x = figura(pose, fotogramaAlPorcentaje(pose, 0.55), e, 1, espejo).cadera[0], s = espejo ? -1 : 1
-  const x0 = x - 0.12 * s * e.esc, x1 = x + 0.45 * s * e.esc
-  fondo += discos([...linea([x0, y], [x1, y]), ...linea([x0, y + sep], [x0, e.suelo - sep * 0.6]), ...linea([x1, y + sep], [x1, e.suelo - sep * 0.6])], r)
-}
+// Banco, cajón, silla o pared, si la pose los trae.
+fondo += discos(luzApoyos(pose, e, sep, espejo), r * SUELO.radio)
 const lejana = discos(f.lejana.luces, r) + discos(f.lejana.juntas, r * ESCALA_JUNTA)
 
 let svg = `<svg width="${ancho}" height="${alto}" viewBox="0 0 ${ancho} ${alto}" xmlns="http://www.w3.org/2000/svg">`

@@ -35,6 +35,21 @@ export type Pose = {
    * tobillo y punta por fotograma. Sale de la toma del otro lado (tools/poses/pierna_lejana.py).
    */
   lejana?: number[][][]
+  /** Banco, cajón, silla o pared: fijos, en luces apagadas y detrás de la figura (R16 y R21 de Instrumento). */
+  apoyos?: Apoyo[]
+}
+
+/**
+ * Las líneas las calcula tools/poses/preprocesar.py a partir de la pose: [x0, y0, x1, y1] en torsos; y1 = null, hasta
+ * el suelo. La primera de un banco, un cajón o una silla es la de arriba.
+ */
+export type Apoyo = {
+  tipo: 'banco' | 'cajon' | 'silla' | 'pared'
+  /** Banco y cajón: el pie que se apoya. */
+  pie?: 'izq' | 'der'
+  /** Pared: detrás de la espalda, salvo que la toquen las manos. */
+  lado?: 'delante'
+  lineas: [number, number, number, number | null][]
 }
 
 export type Modo = 'quieta' | 'una_repeticion' | 'bucle'
@@ -228,6 +243,10 @@ export function encuadrar(pose: Pose, ancho: number, alto: number, margen = 0.08
     mira([c[0] - 0.22, c[1]])
     mira([c[0] + 0.22, c[1]])
   })
+  for (const [ax, ay, bx, by] of lineasApoyo(pose)) {
+    mira([ax, ay])
+    mira([bx, by ?? ay])
+  }
   const mx = ancho * margen, my = alto * margen
   const esc = Math.min((ancho - 2 * mx) / (x1 - x0 || 1), (alto - 2 * my) / (y1 - y0 || 1))
   const ox = ancho / 2 - ((x0 + x1) / 2) * esc
@@ -242,19 +261,35 @@ export function encuadrar(pose: Pose, ancho: number, alto: number, margen = 0.08
  */
 export const CUERPO_TARJETA = { alto: 3.8, ancho: 3.7 }
 
-/** Caja de la pose clave (huesos y cabeza), en torsos. */
+/** Caja de la pose clave (huesos, cabeza y apoyos), en torsos. */
 export function cajaClave(pose: Pose): { x0: number; x1: number; y0: number; y1: number } {
-  return cajaFotograma(pose, pose.fotogramaClave)
+  const c = cajaFotograma(pose, pose.fotogramaClave)
+  for (const [ax, ay, bx, by] of lineasApoyo(pose)) {
+    c.x0 = Math.min(c.x0, ax, bx); c.x1 = Math.max(c.x1, ax, bx); c.y0 = Math.min(c.y0, ay, by ?? ay)
+  }
+  return c
 }
 
-/** Altura del cuerpo de pie (el primer fotograma), en torsos: la escala del mundo para los objetos. */
-export function alturaDePie(pose: Pose): number {
-  const c = cajaFotograma(pose, 0)
-  return c.y1 - c.y0
-}
+const lineasApoyo = (pose: Pose) => pose.apoyos?.flatMap((a) => a.lineas) ?? []
 
-/** Lo alto que queda el asiento de una silla: un 26 % de la altura de pie (Instrumento v0.19). */
-export const ASIENTO = 0.26
+/** Torsos entre dos luces del suelo y de los apoyos, por cada luz del cuerpo; y su radio. */
+export const SUELO = { separacion: 1.7, radio: 0.55 }
+
+/** Las luces de los apoyos, quietas en todo el clip. `separacion` es la de las luces del cuerpo, en px. */
+export function luzApoyos(pose: Pose, e: Encuadre, separacion: number, espejo = false): Punto[] {
+  const luces: Punto[] = []
+  const x = (v: number) => (espejo ? e.ancho - (e.ox + v * e.esc) : e.ox + v * e.esc)
+  for (const [ax, ay, bx, by] of lineasApoyo(pose)) {
+    const A: Punto = [x(ax), e.oy + ay * e.esc], B: Punto = [x(bx), by === null ? e.suelo : e.oy + by * e.esc]
+    const n = Math.max(1, Math.round(dist(A, B) / (separacion * SUELO.separacion)))
+    for (let k = 0; k <= n; k++) {
+      const p: Punto = [A[0] + ((B[0] - A[0]) * k) / n, A[1] + ((B[1] - A[1]) * k) / n]
+      // Las esquinas son de dos líneas: una sola luz.
+      if (!luces.some((q) => dist(p, q) < 0.5)) luces.push(p)
+    }
+  }
+  return luces
+}
 
 /** Caja de un fotograma (huesos y cabeza), en torsos. */
 export function cajaFotograma(pose: Pose, fotograma: number): { x0: number; x1: number; y0: number; y1: number } {
