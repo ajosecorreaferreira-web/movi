@@ -24,9 +24,9 @@ La marca es «Movi» (José, 9 dic) y vive en una sola constante: `MARCA` en `sr
 
 | Pieza | Spec |
 |---|---|
-| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.27) |
+| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.28) |
 | Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.18) |
-| Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.12) |
+| Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.13) |
 | Web de la lista de espera | `specs/web-lista/spec.md` (v0.4) |
 | Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.6) |
 | Producto | `specs/foundations/producto.md` (v0.3) |
@@ -85,7 +85,7 @@ Uso ligero (José, 9 dic):
 ```
 specs/          ← foundations/instrumento.md, conexion/, web-lista/, prototipo-piloto/, workout-engine.md, decisions/
 design/         ← instrumento/ (poses JSON, referencias), web/ (referencia y fotos)
-tools/poses/    ← extraer_pose.py (vídeo → JSON) y figura_svg.py (JSON → SVG para Paper)
+tools/poses/    ← extraer_pose.py (vídeo → JSON) y figura-svg.ts (JSON → SVG para Paper; siempre con --tarjeta)
 docs/           ← contexto de producto y voz; docs/archivo/ = histórico (incluye PNG de páginas viejas de Paper)
 src/
 ├── index.css   ← tokens de Instrumento

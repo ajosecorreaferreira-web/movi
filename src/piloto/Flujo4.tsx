@@ -194,7 +194,7 @@ export function Hecho() {
 }
 
 /**
- * 05 · Sí mutuo: los canales se juntan con el acorde; la quedada como pase (la única pantalla de la vista); el
+ * 05 · Sí mutuo: los canales se juntan con el acorde; la quedada como pase con talón (la única pantalla de la vista); el
  * teléfono y el correo, abiertos (R6). La misma hora y el mismo sitio, a un toque.
  */
 export function SiMutuo() {
@@ -203,7 +203,7 @@ export function SiMutuo() {
     <Movil cabecera={<Cabecera titulo="CON ANA" />} pie={<><Tecla onClick={() => navegar('/piloto/2/otro-dia')}>Otra hora</Tecla><Tecla variante="principal" onClick={() => { suena.acorde(); navegar('/piloto/2/proximo') }}>Repetir · vie 8:00</Tecla></>}>
       <Canales juntar canales={[{ nombre: 'TÚ', on: true }, { nombre: 'ANA', on: true }]} />
       <Titulo>Ana también repetiría.</Titulo>
-      <Pase cabecera="REENCUENTRO Nº 1" con="CON ANA" cuando="VIE 4 · 8:00" sitio="Junto al cartel de las máquinas · Dehesa" entreno="FUERZA EN LAS MÁQUINAS · 30 MIN" />
+      <Pase numero={1} con="CON ANA" cuando="Vie 4 · 8:00" sitio="Junto al cartel de las máquinas · Dehesa" entreno="FUERZA EN LAS MÁQUINAS · 30 MIN" />
       <div className="modulo" style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
         <LockOpen size={18} strokeWidth={1.5} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
         <span className="texto" style={{ fontSize: 15, lineHeight: '21px', color: 'var(--color-tinta)' }}>Teléfono y correo, abiertos. Podéis daros el teléfono en el chat.</span>

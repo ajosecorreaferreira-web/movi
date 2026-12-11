@@ -5,9 +5,14 @@ import {
   POSES, Reputacion, Sello, SelloComprobada, SelloElegible, SELLOS, SelectorCuando, SenalEncuentro, suena, TarjetaEjercicio, TarjetaPlan, Tecla, TeclaSeleccion,
   useMovimientoReducido, useSonido, type Cuando, type Destino, type NombreSello, type Tramo,
 } from '@/ds'
-import { encuadrar } from '@/ds/figura'
+import { encuadrar, type Pose } from '@/ds/figura'
+import zancadaBanco from '../../design/instrumento/poses/zancada-banco_estandar_lado.pose.json'
+import pesoMuertoUnaPierna from '../../design/instrumento/poses/peso-muerto-una-pierna_libre_lado.pose.json'
 import { encuadreComo } from '@/ds/poses'
 import { MARCA } from '@/lib/marca'
+
+const zancada = zancadaBanco as unknown as Pose
+const pesoMuerto = pesoMuertoUnaPierna as unknown as Pose
 
 const ENTRENO: Tramo[] = [
   { nombre: 'Calentar', minutos: 5, intensidad: 2 },
@@ -266,6 +271,13 @@ export default function DS() {
             </div>
           </div>
         </Estado>
+        <Rejilla min={170}>
+          {[['DE UNA PIERNA · ZANCADA CON BANCO', zancada], ['DE UNA PIERNA · PESO MUERTO', pesoMuerto]].map(([n, p]) => (
+            <Estado key={n as string} nombre={n as string}>
+              <div className="pantalla" style={{ padding: 6, alignItems: 'center' }}><FiguraLuces pose={p as Pose} modo="bucle" ancho={160} alto={200} malla /></div>
+            </Estado>
+          ))}
+        </Rejilla>
       </Seccion>
 
       <Seccion id="onda" titulo="Onda" codigo="C · ONDA · LA SESIÓN · R20 · SOBRE ALUMINIO, DE BORDE A BORDE" nota="Media y cortada por tramos, la única forma (Instrumento v0.18): base recta abajo, solo el contorno de arriba sube con la intensidad y 3 px de aluminio entre tramos. Con movimiento reducido, la aguja salta de tramo en tramo.">
@@ -352,9 +364,9 @@ export default function DS() {
         </Rejilla>
       </Seccion>
 
-      <Seccion id="pase" titulo="Pase" codigo="C · PASE · LA QUEDADA COMO BILLETE · SOBRE PANTALLA · R7" nota="La única pantalla de la vista. El cuándo en grande y en azul tiempo (R17); el sitio con su cuadro ocre; borde de puntos de luz y muescas, como un billete troquelado.">
+      <Seccion id="pase" titulo="Pase" codigo="C · PASE · LA QUEDADA COMO BILLETE · SOBRE PANTALLA · R7" nota="La única pantalla de la vista. El cuándo en grande y en azul tiempo (R17); el sitio con su cuadro ocre; un troquel de dos muescas y luces apagadas separa el talón, con el número de reencuentro en naranja (R1).">
         <div style={{ maxWidth: 360 }}>
-          <Pase cabecera="REENCUENTRO Nº 1" con="CON ANA" cuando="VIE 4 · 8:00" sitio="Junto al cartel de las máquinas · Dehesa" entreno="FUERZA EN LAS MÁQUINAS · 30 MIN" />
+          <Pase numero={1} con="CON ANA" cuando="Vie 4 · 8:00" sitio="Junto al cartel de las máquinas · Dehesa" entreno="FUERZA EN LAS MÁQUINAS · 30 MIN" />
         </div>
       </Seccion>
 
