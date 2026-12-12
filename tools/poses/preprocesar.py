@@ -189,7 +189,14 @@ def preprocesar(pose, pies_fijos):
         pierna = percentil([dist(f[L['cadera'][e]], f[L['tobillo'][e]]) for f in F0], PIERNA_PERCENTIL)
         # Posturas en las que la pierna nunca se estira (sentadilla en pared, puente con la pierna cruzada):
         # el percentil la acorta y la IK la dibuja recta. Si no llega al 75 % de muslo + tibia, se usa muslo + tibia.
-        if pierna < PIERNA_MIN * (m + t):
+        # Lo mismo si la cruda trae `piernaDoblada` y la rodilla no pasa de 155° en todo el clip (fondos con los pies
+        # cerca, 12 dic): el percentil la deja corta y arriba la pierna sale recta. Solo con el campo: las poses ya
+        # aprobadas no cambian si se vuelven a preparar.
+        def angulo(f):
+            A, K, T = f[L['cadera'][e]], f[L['rodilla'][e]], f[L['tobillo'][e]]
+            u, v = [A[0] - K[0], A[1] - K[1]], [T[0] - K[0], T[1] - K[1]]
+            return math.degrees(math.acos(max(-1, min(1, (u[0] * v[0] + u[1] * v[1]) / ((math.hypot(*u) * math.hypot(*v)) or 1)))))
+        if pierna < PIERNA_MIN * (m + t) or (pose.get('piernaDoblada') and percentil([angulo(f) for f in F0], PIERNA_PERCENTIL) < 155):
             pierna = 0.98 * (m + t)
         lon[('muslo', e)] = pierna * m / (m + t)
         lon[('tibia', e)] = pierna * t / (m + t)
