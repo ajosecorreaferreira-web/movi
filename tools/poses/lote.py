@@ -9,7 +9,7 @@ trabaja cada ejercicio (tabla P) y su reposo (tabla REPOSO: arriba, abajo o la p
 cadera. Los puntos de cada vídeo se guardan en la caché para volver a elegir sin leer el vídeo otra vez.
 Luego, la pierna lejana con pierna_lejana.py, como siempre.
 """
-import sys, os, json, numpy as np
+import sys, os, json, math, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from extraer_pose import rellenar_y_suavizar, normalizar, NOMBRES, leer
 from preprocesar import preprocesar
@@ -32,9 +32,10 @@ p('elevacion-talones_con-apoyo_lado elevacion-talones_una-pierna-der_lado elevac
 p('elevacion-talones_libre_lado', 'talon', 1, ['tobillo'], False)
 p('sentadilla-pared_alta_lado sentadilla-pared_media_lado sentadilla-pared_90_lado', 'cadera', 1, ['rodilla'], True, [{'tipo': 'pared'}], True)
 p('flexion_pared_lado', 'hombro', 0, ['codo'], True, PD)
-p('flexion_banco_lado flexion_banco_lado_toma2 flexion_suelo_lado', 'hombro', 1, ['codo'], True)
-p('fondos-banco_pies-cerca_lado fondos-banco_piernas-estiradas_lado', 'cadera', 1, ['codo'], True)
-p('fondos-banco_una-pierna-der_lado fondos-banco_una-pierna-izq_lado', 'cadera', 1, ['codo'], False)
+p('flexion_banco_lado flexion_banco_lado_toma2', 'hombro', 1, ['codo'], True, [{'tipo': 'banco', 'mano': True}])
+p('flexion_suelo_lado', 'hombro', 1, ['codo'], True)
+p('fondos-banco_pies-cerca_lado fondos-banco_piernas-estiradas_lado', 'cadera', 1, ['codo'], True, [{'tipo': 'banco', 'mano': True}])
+p('fondos-banco_una-pierna-der_lado fondos-banco_una-pierna-izq_lado', 'cadera', 1, ['codo'], False, [{'tipo': 'banco', 'mano': True}])
 p('press-hombros-banda_silla_lado', 'muneca', 1, ['codo'], True, [{'tipo': 'silla'}])
 p('press-hombros-banda_de-pie_lado press-hombros-banda_alterno_lado press-hombros-banda_una-mano-izq_lado2', 'muneca', 1, ['codo'], True)
 p('press-pecho-banda_estandar_lado remo-banda_de-pie_lado remo-banda_de-pie_lado_toma2 remo-banda_una-mano-der_lado remo-banda_una-mano-izq_lado', 'muneca', 0, ['codo'], True)
@@ -51,6 +52,75 @@ def nivel(s, fps, modo):
     if modo == 'alto': return np.percentile(s, 3)
     if modo == 'bajo': return np.percentile(s, 97)
     return np.median(s[: max(5, int(0.4 * fps))])  # empieza quieto (2 s en las instrucciones)
+
+PIE_LARGO = 0.36  # torsos: largo del pie dibujado de lado; con menos, la elevación de talones no se entiende
+PIE_DIR = {}  # 'cabeza' (plancha, flexión en el suelo): la punta hacia la cabeza; 'contra' (puente): al revés
+def pd(modo, nombres):
+    for n in nombres.split(): PIE_DIR[n] = modo
+pd('cabeza', 'flexion_suelo_lado plancha-chocar-manos_completa_lado plancha-chocar-manos_rodillas_lado')
+pd('contra', 'puente-gluteo_pausa_lado puente-gluteo_cruzada-der_lado puente-gluteo_cruzada-izq_lado puente-gluteo_una-pierna-alterna_lado')
+
+def suelo_de(cruda):
+    """Lo más bajo de manos y pies en la pose cruda (con el talón y la punta reales)."""
+    return round(float(np.percentile([max(f[j][1] for j in (15, 16, 27, 28, 29, 30, 31, 32)) for f in cruda['fotogramas']], 90)), 4)
+
+def pie_al_suelo(pose, nombre):
+    """De lado, el pie apunta hacia donde mira el cuerpo y la punta se queda en el suelo mientras el tobillo esté
+    cerca (talones, zancadas, plancha): así se entiende la elevación de talones. En el aire, el pie va casi plano."""
+    if pose['vista'] != 'lado': return
+    F, c = pose['fotogramas'], pose['ladoCercano']
+    modo = PIE_DIR.get(nombre, 'mira')
+    cab = lambda f: f[0]
+    if modo == 'mira':
+        d = 1 if np.median([f[0][0] - f[7 + c][0] for f in F]) > 0 else -1
+    else:
+        d = 1 if np.median([f[0][0] - f[27 + c][0] for f in F]) > 0 else -1
+        if modo == 'contra': d = -d
+    suelo = pose['suelo']
+    def punta(T):
+        dy = suelo - T[1]
+        if dy < 1.6 * PIE_LARGO:  # de puntillas (plancha, flexión) el tobillo queda más alto que el largo del pie
+            dx = math.sqrt(max(0.0, PIE_LARGO ** 2 - max(0.0, dy) ** 2)); return [T[0] + d * dx, T[1] + max(0.0, dy)]
+        return [T[0] + d * PIE_LARGO * 0.95, T[1] + PIE_LARGO * 0.3]
+    for f in F:
+        for e in (0, 1):
+            q = punta(f[27 + e]); f[31 + e][0], f[31 + e][1] = round(q[0], 4), round(q[1], 4)
+    for q in pose.get('lejana', []):
+        r = punta(q[2]); q[3] = [round(r[0], 4), round(r[1], 4)]
+
+BANDA = {}  # ancla de la banda elástica: 'pies', 'manos', 'delante', 'detras', 'lado' (+ altura: 'suelo' o 'pecho')
+def bd(ancla, nombres, altura='mano'):
+    for n in nombres.split(): BANDA[n] = (ancla, altura)
+bd('pies', 'press-hombros-banda_silla_lado press-hombros-banda_de-pie_lado press-hombros-banda_alterno_lado press-hombros-banda_una-mano-izq_lado2')
+bd('manos', 'jalon-banda_silla_frente jalon-banda_de-pie_frente apertura-banda_estandar_frente')
+bd('lado', 'pallof-banda_de-pie_frente')
+bd('detras', 'press-pecho-banda_estandar_lado', 'pecho')
+bd('delante', 'remo-banda_de-pie_lado', 'suelo')
+bd('delante', 'remo-banda_de-pie_lado_toma2 remo-banda_una-mano-der_lado remo-banda_una-mano-izq_lado', 'pecho')
+
+def banda(pose, nombre):
+    """La banda elástica: de la mano (o de las dos) a su ancla, fija en todo el clip. `punto` en torsos."""
+    if nombre not in BANDA: return
+    ancla, altura = BANDA[nombre]; F = pose['fotogramas']; lado = pose['vista'] == 'lado'; c = pose.get('ladoCercano', 1)
+    mun = [f[15 + c] for f in F] if lado else [f[j] for f in F for j in (15, 16)]
+    suelo = max(f[31 + e][1] for f in F for e in (0, 1))
+    mira = 1 if np.median([f[0][0] - f[7 + c][0] for f in F]) > 0 else -1
+    pecho = float(np.median([f[11 + c][1] for f in F])) + 0.25
+    y = {'suelo': suelo - 0.05, 'pecho': pecho, 'mano': float(np.median([m[1] for m in mun]))}[altura]
+    if ancla == 'pies':
+        p = [float(np.median([(f[27 + c][0] + f[31 + c][0]) / 2 for f in F])) if lado else 0.0, suelo]
+    elif ancla == 'manos':
+        p = None
+    elif ancla == 'lado':
+        p = [max(m[0] for m in mun) + 1.6, y]
+    else:
+        s = mira if ancla == 'delante' else -mira
+        p = [s * (max(s * m[0] for m in mun) + 1.2) if ancla == 'delante' else s * (max(s * f[k][0] for f in F for k in (11, 12, 23, 24)) + 1.0), y]
+    pose['banda'] = {'ancla': ancla, **({'punto': [round(p[0], 4), round(p[1], 4)]} if p else {})}
+
+def pies_visibles(pose):
+    """Pie de 3 tramos: la punta no lleva luz (es una junta pequeña), así que con 1 o 2 tramos de lado apenas se ve."""
+    pose['huesos'] = [[a, b, 3] if b in (31, 32) else [a, b, n] for a, b, n in pose['huesos']]
 
 def moda(s):
     """El nivel donde el cuerpo pasa más tiempo: el reposo entre repeticiones."""
@@ -102,6 +172,14 @@ def uno(npz, nombre, video, out):
              'origen': {'video': video, 'repeticion': [int(ini), int(fin)], 'fps': round(fps, 2), 'proporcion': 'x·1080/1920 (vídeo vertical)'}}
     if apoyos: cruda['apoyos'] = json.loads(json.dumps(apoyos))
     pose = preprocesar(json.loads(json.dumps(cruda)), pies)
+    if nombre.startswith('subida-banco'):  # el cajón, bajo el pie cercano, que es el que sube
+        from preprocesar import situar_apoyos
+        pose['apoyos'] = cruda['apoyos'] = [{'tipo': 'cajon', 'pie': 'der' if pose['ladoCercano'] else 'izq'}]
+        situar_apoyos(pose)
+    pose['suelo'] = suelo_de(cruda)
+    pie_al_suelo(pose, nombre)
+    pies_visibles(pose)
+    banda(pose, nombre)
     c = pose['ladoCercano'] if vista == 'lado' else 1
     idx = [J[k] + c for k in clave]
     for q in (cruda, pose):
@@ -109,6 +187,13 @@ def uno(npz, nombre, video, out):
     json.dump(cruda, open(f'{out}/crudas/{nombre}.pose.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     json.dump(pose, open(f'{out}/{nombre}.pose.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print(f'{nombre}: {nota}, {n} fotogramas, clave {fk}, cercano {pose["ladoCercano"]}')
+
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == '--pies':
+    # python3 lote.py --pies pose.json [nombre]: el pie al suelo en una pose ya hecha (después de pierna_lejana.py)
+    q = json.load(open(sys.argv[2]))
+    q['suelo'] = suelo_de(json.load(open(os.path.join(os.path.dirname(sys.argv[2]), 'crudas', os.path.basename(sys.argv[2])))))
+    pie_al_suelo(q, sys.argv[3] if len(sys.argv) > 3 else q['ejercicio']); pies_visibles(q)
+    json.dump(q, open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':')); sys.exit()
 
 if __name__ == '__main__':
     import argparse

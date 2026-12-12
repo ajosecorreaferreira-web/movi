@@ -16,8 +16,8 @@ Formato 2 (specs/workout-engine.md, «Figura de luces»):
   - `cabeza`: centro de la cabeza por fotograma.
   - `huesos`: [a, b, n] con un número FIJO de puntos por hueso (n tramos; 1 luz cada 0,17 torsos).
     33 = centro de los hombros, 34 = centro de las caderas (puntos virtuales).
-  - `apoyos` (opcional): banco, cajón, silla o pared. La cruda dice `tipo` (y `pie`, o `lado: "delante"` si la pared la
-    tocan las manos); aquí se calculan sus líneas, fijas en todo el clip. Para una pose ya preparada:
+  - `apoyos` (opcional): banco, cajón, silla o pared. La cruda dice `tipo` (y `pie`, `mano: true` si en el banco se
+    apoyan las manos, o `lado: "delante"` si la pared la tocan las manos); aquí se calculan sus líneas, fijas en todo el clip. Para una pose ya preparada:
       python3 preprocesar.py sentadilla_silla_lado.pose.json sentadilla_silla_lado.pose.json --solo-apoyos
 Mismo algoritmo que el panel «Propuesta» de design/instrumento/referencia/muneco-fluido.html.
 """
@@ -106,6 +106,14 @@ def pie_apoyado(pose, pie):
     return quietos
 
 
+def mano_apoyada(pose):
+    """Muñeca cercana en los fotogramas en que está quieta: las manos en el banco (flexión en banco, fondos)."""
+    c = pose['ladoCercano']
+    t = [f[L['muneca'][c]][:2] for f in pose['fotogramas']]
+    quietas = [p for i, p in enumerate(t) if dist(p, t[max(0, i - 1)]) < QUIETO and dist(p, t[min(len(t) - 1, i + 1)]) < QUIETO]
+    return quietas or t
+
+
 def situar_apoyos(pose):
     """Líneas de cada apoyo, [x0, y0, x1, y1] en torsos, sacadas de la pose ya preparada. y1 = None: hasta el suelo."""
     F, lado, c = pose['fotogramas'], pose['vista'] == 'lado', pose['ladoCercano']
@@ -117,7 +125,11 @@ def situar_apoyos(pose):
     extremo = lambda juntas, s: s * (max(s * f[j][0] for f in F for j in juntas) + RADIO)
     for a in pose['apoyos']:
         if a['tipo'] in ('banco', 'cajon'):
-            t = pie_apoyado(pose, a['pie'])
+            t = mano_apoyada(pose) if a.get('mano') else pie_apoyado(pose, a['pie'])
+            if a['tipo'] == 'cajon':
+                # En la subida, el pie también está quieto en el suelo: el cajón va donde está quieto arriba.
+                fondo = max(p[1] for p in t)
+                t = [p for p in t if p[1] < fondo - 0.25] or t
             x, y = sum(p[0] for p in t) / len(t), max(p[1] for p in t) + RADIO
             x0, x1 = x - ancho / 2, x + ancho / 2
             lineas = [[x0, y, x1, y], [x0, y, x0, None], [x1, y, x1, None]]

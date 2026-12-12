@@ -1,7 +1,7 @@
 # workout-engine.md — Motor de entrenamiento de Movi
 
 **Versión:** 1.15
-**Cambios 1.15 (12 dic 2026, José):** pesas en la mano (`pesas`), dibujadas como mancuernas que siguen a la muñeca; en el rodaje son dos termos pequeños.
+**Cambios 1.15 (12 dic 2026, José):** pesas en la mano (`pesas`), dibujadas como mancuernas que siguen a la muñeca; en el rodaje son dos termos pequeños. Banda elástica (`banda`) como línea de luces. De lado, pie más largo con la punta en el suelo (talones, plancha). Banco bajo las manos (`mano: true`).
 **Cambios 1.14 (11 dic 2026, José):** apoyos (banco, cajón, silla y pared) en el formato 2 y en `FiguraLuces`.
 **Cambios 1.13 (11 dic 2026, José):** pierna lejana aprobada y en `FiguraLuces`; poses con la proporción del vídeo corregida.
 **Cambios 1.12 (10 dic 2026, poses del rodaje de José):** la sentadilla, «a la silla», el remo (ahora «Remo inclinado»), la plancha (las tres), descanso, beber, estirar, la movilidad de cadera y el error típico tienen pose real; caminar y el choque de manos siguen provisionales. **Propuesta sin aprobar:** la pierna lejana en los movimientos de una pierna (ver «Figura de luces»).
@@ -347,6 +347,12 @@ type Tramo = { nombre: string; minutos: number; intensidad: 1|2|3|4|5; principal
   - En `--color-pantalla-texto-3`, como los apoyos; nunca en naranja (R16 de Instrumento): la pesa no es una articulación.
   - Entra en el encuadre (`encuadrar` y `encuadrarTarjeta`). Con movimiento reducido, en los dos fotogramas clave.
   - La llevan: peso muerto con peso y peso muerto a una pierna con peso. Cuando se graben, sentadilla con peso y las demás variantes «con peso».
+- **Banda elástica (12 dic, José).** Campo opcional `banda: { ancla: 'pies' | 'manos' | 'delante' | 'detras' | 'lado', punto?: [x, y] }`, calculado por `tools/poses/lote.py` a partir de la pose.
+  - Una línea de luces de la mano a su ancla, en cada fotograma: de lado, la mano cercana; de frente, las dos. Con `ancla: 'manos'` (jalón, apertura), entre las dos manos.
+  - El ancla queda fija en todo el clip: bajo los pies (press de hombros), delante (remo, a la altura del pecho o del suelo según la toma), detrás (press de pecho) o a un lado (Pallof, de frente).
+  - En `--color-pantalla-texto-2`, con luces de 0,8 veces el radio y algo más juntas que las del cuerpo. Nunca en naranja: el naranja es la articulación clave (R1 y R16 de Instrumento).
+- **Pies de lado (12 dic).** De lado, el pie mide 0,36 torsos, lleva 3 tramos (la punta no tiene luz) y apunta hacia donde mira el cuerpo (en plancha y flexión, hacia la cabeza; en el puente, al revés). La punta se queda en el suelo mientras el tobillo esté a menos de 1,6 pies de él: así se ve la elevación de talones y la plancha no flota. Lo hace `lote.py`.
+- **Banco bajo las manos (12 dic).** En `apoyos`, `{ tipo: 'banco', mano: true }`: el banco va bajo la muñeca cercana cuando está quieta (flexión en banco, fondos). El cajón de la subida va donde el pie está quieto arriba, no en el suelo.
 - La persona grabada no aparece: solo se guardan los puntos y el vídeo original se borra o se guarda en privado.
 - **Formato 2 de las poses (preproceso, `tools/poses/preprocesar.py`):**
   1. Suavizado temporal gaussiano de x, y y z (sigma 1,6 fotogramas).
@@ -376,6 +382,7 @@ type Pose = {
   articulacionClave: number[]             // en naranja: 1 a 3 juntas, las que trabaja el ejercicio y las de su indicación; nunca las de contrapeso (R16 de Instrumento)
   apoyos?: { tipo: 'banco' | 'cajon' | 'silla' | 'pared'; pie?: 'izq' | 'der'; lado?: 'delante'; lineas: [number, number, number, number | null][] }[]
   pesas?: { mano: 'izq' | 'der' | 'las-dos' }   // mancuernas que siguen a la muñeca
+  banda?: { ancla: 'pies' | 'manos' | 'delante' | 'detras' | 'lado'; punto?: [number, number] }
   fotogramaClave: number                  // donde se queda quieto: abajo en los dinámicos
 }
 ```

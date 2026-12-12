@@ -3,10 +3,13 @@
 De lado, el detector se inventa la pierna que queda detrás. Aquí sale de otra toma del mismo ejercicio en la que esa
 pierna hace lo mismo pero es la cercana. Solo para los movimientos de una pierna.
 
-Uso: python3 pierna_lejana.py base.pose.json otra.pose.json salida.json --modo pie-fijo|pierna-libre|talones [--clave 24,26]
+Uso: python3 pierna_lejana.py base.pose.json otra.pose.json salida.json --modo pie-fijo|pierna-libre|talones|cadera [--clave 24,26]
   base  toma que se ve entera (su pierna cercana y el cuerpo)
   otra  toma en la que la pierna que le falta a la base es la cercana
 Las dos crudas (formato 1) y de lado. Si miran hacia lados distintos, la otra se refleja; si miran igual, no hace falta.
+
+Modo `cadera` (12 dic): como pie-fijo, por la altura de la cadera, pero sin clavar ningún pie: fondos con una pierna
+arriba, zancada atrás (el pie de atrás se mueve).
 
 Tiempo: cada repetición se parte en ida y vuelta por su punto clave, y se empareja por lo lejos que va (cadera o
 tronco), no por el reloj. Espacio: la pierna se cuelga de la cadera de la base, a la escala de su pierna cercana; con
@@ -17,13 +20,13 @@ from preprocesar import L, ik, med, percentil, preprocesar, situar_apoyos, dist
 
 P = argparse.ArgumentParser()
 P.add_argument('base'); P.add_argument('otra'); P.add_argument('salida')
-P.add_argument('--modo', choices=['pie-fijo', 'pierna-libre', 'talones'], required=True)
+P.add_argument('--modo', choices=['pie-fijo', 'pierna-libre', 'talones', 'cadera'], required=True)
 P.add_argument('--clave', help='juntas en naranja, siempre de la pierna cercana')
 a = P.parse_args()
 
 
 leer = lambda ruta: json.load(open(ruta))
-A = preprocesar(leer(a.base), a.modo != 'talones')
+A = preprocesar(leer(a.base), a.modo not in ('talones', 'cadera'))
 B = preprocesar(leer(a.otra), a.modo == 'pie-fijo')
 ca, cb = A['ladoCercano'], B['ladoCercano']
 
