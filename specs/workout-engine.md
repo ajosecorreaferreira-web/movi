@@ -1,6 +1,7 @@
 # workout-engine.md — Motor de entrenamiento de Movi
 
-**Versión:** 1.14
+**Versión:** 1.15
+**Cambios 1.15 (12 dic 2026, José):** pesas en la mano (`pesas`), dibujadas como mancuernas que siguen a la muñeca; en el rodaje son dos termos pequeños.
 **Cambios 1.14 (11 dic 2026, José):** apoyos (banco, cajón, silla y pared) en el formato 2 y en `FiguraLuces`.
 **Cambios 1.13 (11 dic 2026, José):** pierna lejana aprobada y en `FiguraLuces`; poses con la proporción del vídeo corregida.
 **Cambios 1.12 (10 dic 2026, poses del rodaje de José):** la sentadilla, «a la silla», el remo (ahora «Remo inclinado»), la plancha (las tres), descanso, beber, estirar, la movilidad de cadera y el error típico tienen pose real; caminar y el choque de manos siguen provisionales. **Propuesta sin aprobar:** la pierna lejana en los movimientos de una pierna (ver «Figura de luces»).
@@ -339,6 +340,13 @@ type Tramo = { nombre: string; minutos: number; intensidad: 1|2|3|4|5; principal
   - Pared: una vertical detrás de la espalda, por el lado contrario al que mira, en el extremo de hombro y cadera, del suelo al hombro (más arriba atravesaría la cabeza). Con `lado: 'delante'`, en el extremo de las muñecas, del suelo a lo alto de la cabeza.
   - Se dibujan como la línea del suelo, antes que la figura, y entran en el encuadre (`encuadrar` y `encuadrarTarjeta`).
   - Los llevan: zancada con banco (banco, pie de atrás), «a la silla» de lado y de frente (silla), sentadilla en pared (pared) y talones con apoyo (pared delante). La subida al cajón, cuando se regrabe (cajón).
+- **Pesas (12 dic, José).** Campo opcional `pesas: { mano: 'izq' | 'der' | 'las-dos' }`, puesto en la pose cruda. En el rodaje se agarran dos termos pequeños; en el dibujo son mancuernas. Ningún otro objeto en la mano.
+  - Una mancuerna por mano con pesa: un tramo de luces perpendicular al antebrazo, centrado en la muñeca, de 0,5 torsos, con una luz a 1,45 en cada extremo (los discos). Mismo radio y separación que la figura.
+  - Al contrario que los apoyos, se mueve: sigue a la muñeca y al antebrazo en cada fotograma. Nada a mano: sale de la pose.
+  - De lado, solo la de la mano cercana (el brazo lejano no se dibuja). De frente, las de las manos que digan `mano`.
+  - En `--color-pantalla-texto-3`, como los apoyos; nunca en naranja (R16 de Instrumento): la pesa no es una articulación.
+  - Entra en el encuadre (`encuadrar` y `encuadrarTarjeta`). Con movimiento reducido, en los dos fotogramas clave.
+  - La llevan: peso muerto con peso y peso muerto a una pierna con peso. Cuando se graben, sentadilla con peso y las demás variantes «con peso».
 - La persona grabada no aparece: solo se guardan los puntos y el vídeo original se borra o se guarda en privado.
 - **Formato 2 de las poses (preproceso, `tools/poses/preprocesar.py`):**
   1. Suavizado temporal gaussiano de x, y y z (sigma 1,6 fotogramas).
@@ -367,6 +375,7 @@ type Pose = {
   cabeza: [number, number][]              // centro de la cabeza por fotograma
   articulacionClave: number[]             // en naranja: 1 a 3 juntas, las que trabaja el ejercicio y las de su indicación; nunca las de contrapeso (R16 de Instrumento)
   apoyos?: { tipo: 'banco' | 'cajon' | 'silla' | 'pared'; pie?: 'izq' | 'der'; lado?: 'delante'; lineas: [number, number, number, number | null][] }[]
+  pesas?: { mano: 'izq' | 'der' | 'las-dos' }   // mancuernas que siguen a la muñeca
   fotogramaClave: number                  // donde se queda quieto: abajo en los dinámicos
 }
 ```
