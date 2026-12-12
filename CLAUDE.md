@@ -41,7 +41,7 @@ El piloto empieza en Las Rozas de Madrid. Estrella polar: reencuentros por seman
 | Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.13) |
 | Web de la lista de espera | `specs/web-lista/spec.md` (v0.4) |
 | Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.6) |
-| Producto | `specs/foundations/producto.md` (v0.3) |
+| Producto | `specs/foundations/producto.md` (v0.4) |
 | App core: seguridad, cuentas, Mi gente | `specs/app-core/spec.md` (v0.11) |
 
 Diseño en Paper: «DS · Instrumento» y «Piloto 1» a «Piloto 4». Las páginas «Movi» y «Descartados» no se tocan nunca.

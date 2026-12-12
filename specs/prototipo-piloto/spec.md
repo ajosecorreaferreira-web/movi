@@ -8,7 +8,7 @@
 **Cambios 0.3, flujo 2 (2 dic, tarde):** sin avisos del sistema dibujados (el contexto va en el panel de demo, R26 de Instrumento); sello «COMPROBADA», Tarjeta de plan única y Tecla de selección en todo el piloto; pantallas nuevas «Llega tarde», «¿Qué hacemos?», «Entrenar por tu cuenta · hecho», «Te guardó tu parte» y «¿Qué pasó?». En el panel de demo, si Ana llega tarde.
 **Cambios 0.3 (revisión de José, 2 dic; conexión v0.12, Instrumento v0.17):** la confianza a elección («Solo con identidad comprobada» al crear un plan); pantallas nuevas «Proponer un plan», «Proponer otra cosa», «Te proponen otra cosa», «Esta vez no puede» y «Plan hecho»; Cerca con la semana fija y tarjetas iguales; onda sobre aluminio; un solo muñeco con «LADO · FRENTE»; «Por qué se comprueba» y Didit en cuatro pasos; «Identidad comprobada» sola. En el panel de demo, si el plan de Ana pide identidad y qué contesta Ana a tu propuesta.
 **Cambios 0.2:** fuera el selfie; comprobación de identidad simulada (conexión v0.11) y nuevas opciones del panel de demo. · **Estado:** aprobada (José, 7 dic)
-**Para qué:** que José pruebe en su móvil Android el ciclo completo (encontrar un plan, quedar, entrenar y repetir), con el ritmo, el sonido, la vibración y el muñeco reales. Después se usará para pruebas de uso con 5 personas del perfil principal, antes del piloto del 7 de enero.
+**Para qué:** que José pruebe en su móvil Android el ciclo completo (encontrar un plan, quedar, entrenar y repetir), con el ritmo, el sonido, la vibración y el muñeco reales. Después se usará para pruebas de uso con 5 personas de los usuarios principales, antes del piloto del 7 de enero.
 
 ---
 
