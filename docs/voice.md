@@ -183,6 +183,7 @@ Si la app fuera una persona, sería ese amigo que te llama a las 7am para salir 
 |---|---|
 | Madre reciente | Máxima calidez. Sin presión de tiempo. "20 minutos es suficiente." |
 | Persona mayor (60+) | Claro, respetuoso, sin jerga. Más espacio entre ideas. |
-| Adolescente tímido | Cercano pero sin intentar ser "cool forzado". Directo. |
-| Usuario fit (50 años) | Más técnico, más reto. Puede aguantar más exigencia. |
+| Quien se muda o se separa | Cercano y sin lástima: el plan es lo nuevo, no lo que se perdió. «Esta semana hay tres planes cerca de casa». |
+| Quien vuelve a moverse | Sin culpa por el tiempo parado: «Se empieza por donde estés». |
+| Deportista que se aburre | Novedad y reto: rutas y ejercicios nuevos, alguien de su nivel. Más técnico, puede aguantar más exigencia. |
 | Organizador de quedada | Liderazgo suave. "Tú decides. Nosotros gestionamos." |

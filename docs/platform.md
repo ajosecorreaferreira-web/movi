@@ -19,7 +19,7 @@ La app de usuario es una Progressive Web App instalable. No hay app nativa — l
 - Deployment inmediato (sin review de App Store)
 - Una sola base de código para iOS y Android
 - Actualizaciones al instante sin acción del usuario
-- Menor barrera de instalación para usuarios no tech-savvy (la madre postparto no debería ir al App Store)
+- Menor barrera de instalación para usuarios no tech-savvy (una madre reciente o una persona mayor no debería tener que ir al App Store)
 
 ### Plataforma secundaria: Panel Admin Desktop
 

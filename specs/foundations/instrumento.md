@@ -1,6 +1,7 @@
 # instrumento.md — El sistema visual de Movi
 
-**Versión:** 0.27
+**Versión:** 0.28
+**Cambios 0.28 (José, 12 dic; usuarios principales):** el principio deja de hablar de «el usuario principal» y nombra los seis de `docs/audience.md` v3.1. No cambia ninguna regla.
 **Cambios 0.27 (José, 10 dic; poses del rodaje):** «a la silla» tiene pose propia (fuera el 55 % de la bajada) y el error típico deja de ser provisional. **Propuesta sin aprobar:** la pierna lejana en los movimientos de una pierna (R16 y R21).
 **Cambios 0.26 (`specs/antes-de-quedar/spec.md` v0.1, sección 4, José, 9 dic):**
 - R11 y R13: teclas y campos se dibujan a 58, 48 o 44, ninguna otra altura. 58, la tecla principal y las del flujo 3; 48, todo lo demás que se pulsa o se rellena (también la Tecla de selección, el Interruptor, compacto incluido, y los campos); 44, lo compacto (cabecera, icono, el sello «COMPROBADA» pulsable). Lo comprueba `npm run audit:a11y`.
@@ -46,7 +47,7 @@
 
 Movi se usa como un instrumento: cada control es un objeto físico que se ve, se oye y se siente, y cada color dice qué función tiene, para que se pueda usar sin leer.
 
-Del mundo Teenage Engineering tomamos el **carácter** (color con función, tipografía técnica, controles físicos, sonido, humor), no lo críptico. El usuario principal es una madre con un carrito y hay un modo para personas mayores: todo control lleva etiqueta legible y mide al menos 44 px.
+Del mundo Teenage Engineering tomamos el **carácter** (color con función, tipografía técnica, controles físicos, sonido, humor), no lo críptico. Entre los usuarios principales hay madres recientes con carrito y personas mayores (con su modo asistido), además de quien se muda, quien se separa, quien vuelve a moverse y deportistas que buscan un empuje (`docs/audience.md`): todo control lleva etiqueta legible y mide al menos 44 px.
 
 ---
 

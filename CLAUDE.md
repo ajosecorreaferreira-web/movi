@@ -7,6 +7,18 @@ Repo: github.com/ajosecorreaferreira-web/movi · Despliegue: Vercel (una preview
 
 La marca es «Movi» (José, 9 dic) y vive en una sola constante: `MARCA` en `src/lib/marca.ts`. Ahí viven también `DOMINIO` (`movideporte.es`; `movideporte.com` redirige) y `CONTACTO` (`hola@movideporte.es`). Nunca escribas ninguno a mano en el código.
 
+## Para quién es (usuarios principales)
+Movi es para cualquier adulto que quiere moverse con otras personas. Los usuarios principales son:
+1. Madres recientes (3 a 6 meses posparto).
+2. Personas mayores.
+3. Personas que se mudan de ciudad por trabajo y empiezan de cero.
+4. Personas que se separan y tienen que mudarse o rehacer su grupo social.
+5. Adultos que vuelven a moverse o a hacer deporte.
+6. Deportistas aburridos de la monotonía (siempre las mismas rutas y ejercicios) o que entrenan sin nadie y quieren un empuje.
+
+Otros perfiles: jóvenes de 18 a 34, quien viaja por trabajo, quien tiene perro y quien sale con sus hijos. Solo mayores de 18. Detalle y evidencia en `docs/audience.md` (v3.1).
+El piloto empieza en Las Rozas de Madrid. Estrella polar: reencuentros por semana.
+
 ## Estado (2026-12-09)
 - **Instrumento** está en `main` (PR #2 y #3). El piloto (v0.5) y la seguridad de app core v0.7 en demo (PR #4) también.
 - Todo lo anterior (estilo Amanecer, shadcn, Plus Jakarta, las 25 pantallas viejas) está en la etiqueta **`antes-de-instrumento`**. Docs y specs históricos, en `docs/archivo/`.
@@ -24,9 +36,9 @@ La marca es «Movi» (José, 9 dic) y vive en una sola constante: `MARCA` en `sr
 
 | Pieza | Spec |
 |---|---|
-| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.27) |
+| Sistema visual Instrumento | `specs/foundations/instrumento.md` (v0.28) |
 | Conexión: primera vez, encuentro, después de entrenar | `specs/conexion/spec.md` (v0.18) |
-| Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.12) |
+| Motor de entrenamiento, poses, figura de luces | `specs/workout-engine.md` (v1.13) |
 | Web de la lista de espera | `specs/web-lista/spec.md` (v0.4) |
 | Piloto en el móvil | `specs/prototipo-piloto/spec.md` (v0.6) |
 | Producto | `specs/foundations/producto.md` (v0.3) |
