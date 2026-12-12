@@ -118,6 +118,29 @@ def banda(pose, nombre):
         p = [s * (max(s * m[0] for m in mun) + 1.2) if ancla == 'delante' else s * (max(s * f[k][0] for f in F for k in (11, 12, 23, 24)) + 1.0), y]
     pose['banda'] = {'ancla': ancla, **({'punto': [round(p[0], 4), round(p[1], 4)]} if p else {})}
 
+BRAZO, ANTEBRAZO = 0.57, 0.52  # torsos: mediana de las poses del 10 y 11 dic
+
+def brazos_a_medida(pose):
+    """Mismo largo de brazo en todas las poses: de lado, el brazo que apunta a la cámara sale corto (0,44)."""
+    for f in pose['fotogramas']:
+        for e in (0, 1):
+            H, C, M = f[11 + e], f[13 + e], f[15 + e]
+            v = [C[0] - H[0], C[1] - H[1]]; n = math.hypot(*v) or 1
+            C2 = [H[0] + v[0] * BRAZO / n, H[1] + v[1] * BRAZO / n]
+            w = [M[0] - C[0], M[1] - C[1]]; m = math.hypot(*w) or 1
+            f[13 + e][:2] = [round(C2[0], 4), round(C2[1], 4)]
+            f[15 + e][:2] = [round(C2[0] + w[0] * ANTEBRAZO / m, 4), round(C2[1] + w[1] * ANTEBRAZO / m, 4)]
+
+def lejana_de_pie(pose):
+    """Zancada atrás: de pie, las dos piernas juntas. La pierna lejana va hacia la cercana según sube la cadera."""
+    F, L, c = pose['fotogramas'], pose.get('lejana'), pose['ladoCercano']
+    if not L: return
+    y = [f[23 + c][1] for f in F]; lo, hi = min(y), max(y)
+    for f, q in zip(F, L):
+        w = ((f[23 + c][1] - lo) / ((hi - lo) or 1)) ** 0.7  # 0 de pie, 1 abajo
+        for i, j in ((1, 25), (2, 27), (3, 31)):
+            q[i] = [round(f[j + c][0] * (1 - w) + q[i][0] * w, 4), round(f[j + c][1] * (1 - w) + q[i][1] * w, 4)]
+
 def pies_visibles(pose):
     """Pie de 3 tramos: la punta no lleva luz (es una junta pequeña), así que con 1 o 2 tramos de lado apenas se ve."""
     pose['huesos'] = [[a, b, 3] if b in (31, 32) else [a, b, n] for a, b, n in pose['huesos']]
@@ -176,6 +199,7 @@ def uno(npz, nombre, video, out):
         from preprocesar import situar_apoyos
         pose['apoyos'] = cruda['apoyos'] = [{'tipo': 'cajon', 'pie': 'der' if pose['ladoCercano'] else 'izq'}]
         situar_apoyos(pose)
+    brazos_a_medida(pose)
     pose['suelo'] = suelo_de(cruda)
     pie_al_suelo(pose, nombre)
     pies_visibles(pose)
@@ -191,8 +215,11 @@ def uno(npz, nombre, video, out):
 if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == '--pies':
     # python3 lote.py --pies pose.json [nombre]: el pie al suelo en una pose ya hecha (después de pierna_lejana.py)
     q = json.load(open(sys.argv[2]))
+    brazos_a_medida(q)
     q['suelo'] = suelo_de(json.load(open(os.path.join(os.path.dirname(sys.argv[2]), 'crudas', os.path.basename(sys.argv[2])))))
-    pie_al_suelo(q, sys.argv[3] if len(sys.argv) > 3 else q['ejercicio']); pies_visibles(q)
+    nombre = sys.argv[3] if len(sys.argv) > 3 else q['ejercicio']
+    if nombre.startswith('zancada-atras'): lejana_de_pie(q)
+    pie_al_suelo(q, nombre); pies_visibles(q)
     json.dump(q, open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':')); sys.exit()
 
 if __name__ == '__main__':

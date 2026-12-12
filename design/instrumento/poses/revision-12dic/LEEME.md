@@ -1,6 +1,6 @@
 # Poses del rodaje del 12 dic · en revisión
 
-43 poses (formato 2) y sus crudas. Ninguna está en la app todavía: esperan a que José las revise en `galeria.html` (cada muñeco en bucle, con el código de la app; se rehace con `node tools/poses/galeria-animada.ts`).
+41 poses (formato 2) y las 43 crudas. Ninguna está en la app todavía: esperan a que José las revise en `galeria.html` (cada muñeco en bucle, con el código de la app; se rehace con `node tools/poses/galeria-animada.ts`).
 
 Hechas con `tools/poses/lote.py` (lista en `tools/poses/lote-12dic.txt`) y `pierna_lejana.py`, con la proporción del vídeo vertical corregida.
 
@@ -10,8 +10,12 @@ Hechas con `tools/poses/lote.py` (lista en `tools/poses/lote-12dic.txt`) y `pier
 - **Banco bajo las manos** en flexión en banco y fondos; **cajón** en las dos subidas.
 - **Pierna lejana en gris en las dos versiones** de talones, puente cruzado, fondos y zancada atrás (antes solo en una). Fondos y zancada atrás con el modo nuevo `cadera` de `pierna_lejana.py` (sin clavar el pie).
 
+## Tercera vuelta
+- **Brazos a medida:** brazo 0,57 y antebrazo 0,52 torsos en todas (la mediana de las poses del 10 y 11 dic); de lado, el brazo que apunta a la cámara salía corto (0,44).
+- **Zancadas:** muslo 0,76–0,83 y tibia 0,75–0,82 torsos, como la zancada con banco del 10 dic (0,82 y 0,77).
+- **Zancada atrás:** de pie, la pierna lejana se junta con la cercana; abajo, va atrás. Queda solo la de la pierna derecha (`zancada-atras_der_lado`): la izquierda es su espejo (`--espejo`), y sus crudas se quedan para sacar la pierna lejana.
+
 ## Pendiente
-- Puente cruzado y zancada atrás: la pierna lejana todavía no casa bien en todos los fotogramas.
 - Plancha chocando manos: de una toma solo sale una mano; hay que grabarla alternando las dos.
 - Press de hombros alterno: de lado no se ve el brazo lejano (propuesta: brazo lejano en gris, como la pierna).
 - Zancadas: comparar proporciones con las del 10 dic.
