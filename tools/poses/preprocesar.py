@@ -16,8 +16,8 @@ Formato 2 (specs/workout-engine.md, «Figura de luces»):
   - `cabeza`: centro de la cabeza por fotograma.
   - `huesos`: [a, b, n] con un número FIJO de puntos por hueso (n tramos; 1 luz cada 0,17 torsos).
     33 = centro de los hombros, 34 = centro de las caderas (puntos virtuales).
-  - `apoyos` (opcional): banco, cajón, silla o pared. La cruda dice `tipo` (y `pie`, o `lado: "delante"` si la pared la
-    tocan las manos); aquí se calculan sus líneas, fijas en todo el clip. Para una pose ya preparada:
+  - `apoyos` (opcional): banco, cajón, silla, pared o palo (bajo la mano: talones con apoyo). La cruda dice `tipo` (y `pie`, `mano: true` si en el banco se
+    apoyan las manos, o `lado: "delante"` si la pared la tocan las manos); aquí se calculan sus líneas, fijas en todo el clip. Para una pose ya preparada:
       python3 preprocesar.py sentadilla_silla_lado.pose.json sentadilla_silla_lado.pose.json --solo-apoyos
 Mismo algoritmo que el panel «Propuesta» de design/instrumento/referencia/muneco-fluido.html.
 """
@@ -106,6 +106,14 @@ def pie_apoyado(pose, pie):
     return quietos
 
 
+def mano_apoyada(pose):
+    """Muñeca cercana en los fotogramas en que está quieta: las manos en el banco (flexión en banco, fondos)."""
+    c = pose['ladoCercano']
+    t = [f[L['muneca'][c]][:2] for f in pose['fotogramas']]
+    quietas = [p for i, p in enumerate(t) if dist(p, t[max(0, i - 1)]) < QUIETO and dist(p, t[min(len(t) - 1, i + 1)]) < QUIETO]
+    return quietas or t
+
+
 def situar_apoyos(pose):
     """Líneas de cada apoyo, [x0, y0, x1, y1] en torsos, sacadas de la pose ya preparada. y1 = None: hasta el suelo."""
     F, lado, c = pose['fotogramas'], pose['vista'] == 'lado', pose['ladoCercano']
@@ -117,7 +125,11 @@ def situar_apoyos(pose):
     extremo = lambda juntas, s: s * (max(s * f[j][0] for f in F for j in juntas) + RADIO)
     for a in pose['apoyos']:
         if a['tipo'] in ('banco', 'cajon'):
-            t = pie_apoyado(pose, a['pie'])
+            t = mano_apoyada(pose) if a.get('mano') else pie_apoyado(pose, a['pie'])
+            if a['tipo'] == 'cajon':
+                # En la subida, el pie también está quieto en el suelo: el cajón va donde está quieto arriba.
+                fondo = max(p[1] for p in t)
+                t = [p for p in t if p[1] < fondo - 0.25] or t
             x, y = sum(p[0] for p in t) / len(t), max(p[1] for p in t) + RADIO
             x0, x1 = x - ancho / 2, x + ancho / 2
             lineas = [[x0, y, x1, y], [x0, y, x0, None], [x1, y, x1, None]]
@@ -132,6 +144,11 @@ def situar_apoyos(pose):
                 lineas.append([detras, y, detras, y - ancho])
             else:
                 lineas += [[x0, y, x0, y - ancho], [x1, y, x1, y - ancho], [x0, y - ancho, x1, y - ancho]]
+        elif a['tipo'] == 'palo':
+            # Un palo o el respaldo de una silla bajo la mano cercana: de su punto quieto al suelo.
+            t = mano_apoyada(pose)
+            x, y = sum(p[0] for p in t) / len(t), sum(p[1] for p in t) / len(t) + RADIO
+            lineas = [[x, y, x, None]]
         elif a['tipo'] == 'pared':
             alto = min(f[L['hombro'][c]][1] for f in F)
             if a.get('lado') == 'delante':
@@ -172,7 +189,14 @@ def preprocesar(pose, pies_fijos):
         pierna = percentil([dist(f[L['cadera'][e]], f[L['tobillo'][e]]) for f in F0], PIERNA_PERCENTIL)
         # Posturas en las que la pierna nunca se estira (sentadilla en pared, puente con la pierna cruzada):
         # el percentil la acorta y la IK la dibuja recta. Si no llega al 75 % de muslo + tibia, se usa muslo + tibia.
-        if pierna < PIERNA_MIN * (m + t):
+        # Lo mismo si la cruda trae `piernaDoblada` y la rodilla no pasa de 155° en todo el clip (fondos con los pies
+        # cerca, 12 dic): el percentil la deja corta y arriba la pierna sale recta. Solo con el campo: las poses ya
+        # aprobadas no cambian si se vuelven a preparar.
+        def angulo(f):
+            A, K, T = f[L['cadera'][e]], f[L['rodilla'][e]], f[L['tobillo'][e]]
+            u, v = [A[0] - K[0], A[1] - K[1]], [T[0] - K[0], T[1] - K[1]]
+            return math.degrees(math.acos(max(-1, min(1, (u[0] * v[0] + u[1] * v[1]) / ((math.hypot(*u) * math.hypot(*v)) or 1)))))
+        if pierna < PIERNA_MIN * (m + t) or (pose.get('piernaDoblada') and percentil([angulo(f) for f in F0], PIERNA_PERCENTIL) < 155):
             pierna = 0.98 * (m + t)
         lon[('muslo', e)] = pierna * m / (m + t)
         lon[('tibia', e)] = pierna * t / (m + t)

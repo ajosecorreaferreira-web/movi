@@ -1,6 +1,7 @@
 # workout-engine.md — Motor de entrenamiento de Movi
 
-**Versión:** 1.14
+**Versión:** 1.15
+**Cambios 1.15 (12 dic 2026, José):** pesas en la mano (`pesas`), dibujadas como mancuernas que siguen a la muñeca; en el rodaje son dos termos pequeños. Banda elástica (`banda`) como línea de luces. De lado, pie más largo con la punta en el suelo (talones, plancha). Banco bajo las manos (`mano: true`).
 **Cambios 1.14 (11 dic 2026, José):** apoyos (banco, cajón, silla y pared) en el formato 2 y en `FiguraLuces`.
 **Cambios 1.13 (11 dic 2026, José):** pierna lejana aprobada y en `FiguraLuces`; poses con la proporción del vídeo corregida.
 **Cambios 1.12 (10 dic 2026, poses del rodaje de José):** la sentadilla, «a la silla», el remo (ahora «Remo inclinado»), la plancha (las tres), descanso, beber, estirar, la movilidad de cadera y el error típico tienen pose real; caminar y el choque de manos siguen provisionales. **Propuesta sin aprobar:** la pierna lejana en los movimientos de una pierna (ver «Figura de luces»).
@@ -339,6 +340,21 @@ type Tramo = { nombre: string; minutos: number; intensidad: 1|2|3|4|5; principal
   - Pared: una vertical detrás de la espalda, por el lado contrario al que mira, en el extremo de hombro y cadera, del suelo al hombro (más arriba atravesaría la cabeza). Con `lado: 'delante'`, en el extremo de las muñecas, del suelo a lo alto de la cabeza.
   - Se dibujan como la línea del suelo, antes que la figura, y entran en el encuadre (`encuadrar` y `encuadrarTarjeta`).
   - Los llevan: zancada con banco (banco, pie de atrás), «a la silla» de lado y de frente (silla), sentadilla en pared (pared) y talones con apoyo (pared delante). La subida al cajón, cuando se regrabe (cajón).
+- **Pesas (12 dic, José).** Campo opcional `pesas: { mano: 'izq' | 'der' | 'las-dos' }`, puesto en la pose cruda. En el rodaje se agarran dos termos pequeños; en el dibujo son mancuernas. Ningún otro objeto en la mano.
+  - Una mancuerna por mano con pesa: un tramo de luces perpendicular al antebrazo, centrado en la muñeca, de 0,5 torsos, con una luz a 1,45 en cada extremo (los discos). Mismo radio y separación que la figura.
+  - Al contrario que los apoyos, se mueve: sigue a la muñeca y al antebrazo en cada fotograma. Nada a mano: sale de la pose.
+  - De lado, solo la de la mano cercana (el brazo lejano no se dibuja). De frente, las de las manos que digan `mano`.
+  - En `--color-pantalla-texto-3`, como los apoyos; nunca en naranja (R16 de Instrumento): la pesa no es una articulación.
+  - Entra en el encuadre (`encuadrar` y `encuadrarTarjeta`). Con movimiento reducido, en los dos fotogramas clave.
+  - La llevan: peso muerto con peso y peso muerto a una pierna con peso. Cuando se graben, sentadilla con peso y las demás variantes «con peso».
+- **Banda elástica (12 dic, José).** Campo opcional `banda: { ancla: 'pies' | 'manos' | 'delante' | 'detras' | 'lado', punto?: [x, y] }`, calculado por `tools/poses/lote.py` a partir de la pose.
+  - Una línea de luces de la mano a su ancla, en cada fotograma: de lado, la mano cercana; de frente, las dos. Con `ancla: 'manos'` (jalón, apertura), entre las dos manos.
+  - El ancla queda fija en todo el clip: bajo los pies (press de hombros), delante (remo, a la altura del pecho o del suelo según la toma), detrás (press de pecho) o a un lado (Pallof, de frente).
+  - Línea fina: luces de 0,42 veces el radio, a un tercio de la separación del cuerpo, en `--color-gente` al 60 % (José, 12 dic). Excepción a R1 y R16 de Instrumento decidida por José: se distingue de la articulación clave por el tamaño y la opacidad.
+- **Pies de lado (12 dic).** De lado, el pie mide 0,36 torsos, lleva 3 tramos (la punta no tiene luz) y apunta hacia donde mira el cuerpo (en plancha y flexión, hacia la cabeza; en el puente, al revés). La punta se queda en el suelo mientras el tobillo esté a menos de 1,6 pies de él: así se ve la elevación de talones y la plancha no flota. Lo hace `lote.py`.
+- **Huesos de referencia y apoyos quietos (12 dic).** `lote.py` dibuja de lado con muslo 0,80, tibia 0,78, brazo 0,605 y antebrazo 0,475 torsos; la mano o el pie que no se mueve se clava y la junta del medio sale por IK; en tabla (flexión, plancha), la pierna va recta. De frente, sin tocar.
+- **Palo (12 dic).** En `apoyos`, `{ tipo: 'palo' }`: una vertical de la mano cercana al suelo (talones con apoyo).
+- **Banco bajo las manos (12 dic).** En `apoyos`, `{ tipo: 'banco', mano: true }`: el banco va bajo la muñeca cercana cuando está quieta (flexión en banco, fondos). El cajón de la subida va donde el pie está quieto arriba, no en el suelo.
 - La persona grabada no aparece: solo se guardan los puntos y el vídeo original se borra o se guarda en privado.
 - **Formato 2 de las poses (preproceso, `tools/poses/preprocesar.py`):**
   1. Suavizado temporal gaussiano de x, y y z (sigma 1,6 fotogramas).
@@ -367,6 +383,8 @@ type Pose = {
   cabeza: [number, number][]              // centro de la cabeza por fotograma
   articulacionClave: number[]             // en naranja: 1 a 3 juntas, las que trabaja el ejercicio y las de su indicación; nunca las de contrapeso (R16 de Instrumento)
   apoyos?: { tipo: 'banco' | 'cajon' | 'silla' | 'pared'; pie?: 'izq' | 'der'; lado?: 'delante'; lineas: [number, number, number, number | null][] }[]
+  pesas?: { mano: 'izq' | 'der' | 'las-dos' }   // mancuernas que siguen a la muñeca
+  banda?: { ancla: 'pies' | 'manos' | 'delante' | 'detras' | 'lado'; punto?: [number, number] }
   fotogramaClave: number                  // donde se queda quieto: abajo en los dinámicos
 }
 ```
