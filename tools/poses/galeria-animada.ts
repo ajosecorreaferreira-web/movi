@@ -26,7 +26,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.pose.json')).sort())
     const g = figura(pose, k, e)
     let s = camino(suelo + apoyos, 'pantalla-apagado')
     s += camino(discos(g.lejana.luces, r) + discos(g.lejana.juntas, r * ESCALA_JUNTA), 'pantalla-texto-3')
-    if (pose.banda) s += camino(discos(bandaLuces(pose, k, e, sep), r * 0.8), 'pantalla-texto-2')
+    if (pose.banda) s += `<path d="${discos(bandaLuces(pose, k, e, sep), r * 0.42)}" fill="${hex('gente')}" opacity="0.6"/>`
     s += camino(discos([...g.luces, ...g.cabeza], r) + discos(g.juntas, r * ESCALA_JUNTA), 'pantalla-texto')
     s += camino(discos(g.clave, r * ESCALA_JUNTA), 'gente')
     frames.push(s)
@@ -37,7 +37,7 @@ function bandaLuces(pose: any, k: number, e: any, sep: number) {
   const f = pose.fotogramas[k], P = (p: number[]) => [e.ox + p[0] * e.esc, e.oy + p[1] * e.esc] as const
   const out: (readonly [number, number])[] = []
   for (const [a, b] of tramosBanda(pose, f)) {
-    const A = P(a), B = P(b), d = Math.hypot(B[0] - A[0], B[1] - A[1]), m = Math.max(1, Math.round(d / (sep * 0.9)))
+    const A = P(a), B = P(b), d = Math.hypot(B[0] - A[0], B[1] - A[1]), m = Math.max(1, Math.round(d / (sep * 0.32)))
     for (let i = 0; i <= m; i++) out.push([A[0] + ((B[0] - A[0]) * i) / m, A[1] + ((B[1] - A[1]) * i) / m])
   }
   return out

@@ -350,8 +350,10 @@ type Tramo = { nombre: string; minutos: number; intensidad: 1|2|3|4|5; principal
 - **Banda elástica (12 dic, José).** Campo opcional `banda: { ancla: 'pies' | 'manos' | 'delante' | 'detras' | 'lado', punto?: [x, y] }`, calculado por `tools/poses/lote.py` a partir de la pose.
   - Una línea de luces de la mano a su ancla, en cada fotograma: de lado, la mano cercana; de frente, las dos. Con `ancla: 'manos'` (jalón, apertura), entre las dos manos.
   - El ancla queda fija en todo el clip: bajo los pies (press de hombros), delante (remo, a la altura del pecho o del suelo según la toma), detrás (press de pecho) o a un lado (Pallof, de frente).
-  - En `--color-pantalla-texto-2`, con luces de 0,8 veces el radio y algo más juntas que las del cuerpo. Nunca en naranja: el naranja es la articulación clave (R1 y R16 de Instrumento).
+  - Línea fina: luces de 0,42 veces el radio, a un tercio de la separación del cuerpo, en `--color-gente` al 60 % (José, 12 dic). Excepción a R1 y R16 de Instrumento decidida por José: se distingue de la articulación clave por el tamaño y la opacidad.
 - **Pies de lado (12 dic).** De lado, el pie mide 0,36 torsos, lleva 3 tramos (la punta no tiene luz) y apunta hacia donde mira el cuerpo (en plancha y flexión, hacia la cabeza; en el puente, al revés). La punta se queda en el suelo mientras el tobillo esté a menos de 1,6 pies de él: así se ve la elevación de talones y la plancha no flota. Lo hace `lote.py`.
+- **Huesos de referencia y apoyos quietos (12 dic).** `lote.py` dibuja de lado con muslo 0,80, tibia 0,78, brazo 0,605 y antebrazo 0,475 torsos; la mano o el pie que no se mueve se clava y la junta del medio sale por IK; en tabla (flexión, plancha), la pierna va recta. De frente, sin tocar.
+- **Palo (12 dic).** En `apoyos`, `{ tipo: 'palo' }`: una vertical de la mano cercana al suelo (talones con apoyo).
 - **Banco bajo las manos (12 dic).** En `apoyos`, `{ tipo: 'banco', mano: true }`: el banco va bajo la muñeca cercana cuando está quieta (flexión en banco, fondos). El cajón de la subida va donde el pie está quieto arriba, no en el suelo.
 - La persona grabada no aparece: solo se guardan los puntos y el vídeo original se borra o se guarda en privado.
 - **Formato 2 de las poses (preproceso, `tools/poses/preprocesar.py`):**

@@ -16,7 +16,7 @@ Formato 2 (specs/workout-engine.md, «Figura de luces»):
   - `cabeza`: centro de la cabeza por fotograma.
   - `huesos`: [a, b, n] con un número FIJO de puntos por hueso (n tramos; 1 luz cada 0,17 torsos).
     33 = centro de los hombros, 34 = centro de las caderas (puntos virtuales).
-  - `apoyos` (opcional): banco, cajón, silla o pared. La cruda dice `tipo` (y `pie`, `mano: true` si en el banco se
+  - `apoyos` (opcional): banco, cajón, silla, pared o palo (bajo la mano: talones con apoyo). La cruda dice `tipo` (y `pie`, `mano: true` si en el banco se
     apoyan las manos, o `lado: "delante"` si la pared la tocan las manos); aquí se calculan sus líneas, fijas en todo el clip. Para una pose ya preparada:
       python3 preprocesar.py sentadilla_silla_lado.pose.json sentadilla_silla_lado.pose.json --solo-apoyos
 Mismo algoritmo que el panel «Propuesta» de design/instrumento/referencia/muneco-fluido.html.
@@ -144,6 +144,11 @@ def situar_apoyos(pose):
                 lineas.append([detras, y, detras, y - ancho])
             else:
                 lineas += [[x0, y, x0, y - ancho], [x1, y, x1, y - ancho], [x0, y - ancho, x1, y - ancho]]
+        elif a['tipo'] == 'palo':
+            # Un palo o el respaldo de una silla bajo la mano cercana: de su punto quieto al suelo.
+            t = mano_apoyada(pose)
+            x, y = sum(p[0] for p in t) / len(t), sum(p[1] for p in t) / len(t) + RADIO
+            lineas = [[x, y, x, None]]
         elif a['tipo'] == 'pared':
             alto = min(f[L['hombro'][c]][1] for f in F)
             if a.get('lado') == 'delante':
