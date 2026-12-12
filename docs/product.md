@@ -1,7 +1,7 @@
 # product.md — Qué es Movi
 
-**Versión:** 2.0  
-**Fecha:** Julio 2026
+**Versión:** 2.1  
+**Fecha:** Julio 2026 (para quién, 12 dic 2026)
 
 ---
 
@@ -10,6 +10,21 @@
 La soledad es la pandemia silenciosa de nuestro tiempo. Pero decirle a alguien "descarga esta app para hacer amigos" no funciona — hay demasiada presión, demasiada exposición, demasiado riesgo de rechazo.
 
 El deporte resuelve eso. Cuando quedas para entrenar, el objetivo declarado es el ejercicio. La conexión surge sola, sin presión, sin la incomodidad de "quedar para conocerse".
+
+---
+
+## Para quién
+
+Para cualquier adulto que quiere moverse con otras personas. Los usuarios principales son seis:
+
+1. Madres recientes (3 a 6 meses posparto).
+2. Personas mayores.
+3. Personas que se mudan de ciudad por trabajo y empiezan de cero.
+4. Personas que se separan y tienen que mudarse o rehacer su grupo social.
+5. Adultos que vuelven a moverse o a hacer deporte.
+6. Deportistas aburridos de la monotonía (siempre las mismas rutas y ejercicios) o que entrenan sin nadie y quieren un empuje.
+
+Detalle, otros perfiles y evidencia en `docs/audience.md`.
 
 ---
 

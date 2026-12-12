@@ -1,7 +1,8 @@
 # producto.md — Hábito, métricas y límites
 
-**Versión:** 0.3
-**Fecha:** 2026-12-03
+**Versión:** 0.4
+**Fecha:** 2026-12-12
+**Cambios 0.4 (José, 12 dic):** sección «Para quién» con los seis usuarios principales (`docs/audience.md` v3.1). No cambia ninguna regla.
 **Cambios 0.3 (pedido por `specs/app-core/spec.md` v0.4, 3 dic):** `Notificacion.motivo` con los motivos de la sección 10 de app core, más `canal` y `enviada`. R10 solo para personas mayores: Movi es para personas adultas.
 **Cambios 0.2 (pedido por `specs/app-core/spec.md`, 2 dic):** R3 aclara que los avisos de una quedada en curso no cuentan para el límite de uno al día.
 **Estado:** aprobada por José (26 nov 2026)
@@ -12,6 +13,21 @@
 ## Principio
 
 Movi engancha con una persona que te espera, no con notificaciones: cada sesión deja puesta la siguiente, se celebra la relación y la vuelta, y si un día quedáis sin abrir la app, eso cuenta como éxito.
+
+---
+
+## Para quién
+
+Movi es para cualquier adulto que quiere moverse con otras personas. Los usuarios principales son:
+
+1. Madres recientes (3 a 6 meses posparto).
+2. Personas mayores.
+3. Personas que se mudan de ciudad por trabajo y empiezan de cero.
+4. Personas que se separan y tienen que mudarse o rehacer su grupo social.
+5. Adultos que vuelven a moverse o a hacer deporte.
+6. Deportistas aburridos de la monotonía (siempre las mismas rutas y ejercicios) o que entrenan sin nadie y quieren un empuje.
+
+Otros perfiles, evidencia y quién paga en cada caso: `docs/audience.md` (v3.1). Solo mayores de 18.
 
 ---
 
